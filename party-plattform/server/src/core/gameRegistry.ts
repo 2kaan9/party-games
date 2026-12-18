@@ -4,6 +4,7 @@
   CodenamesSettings,
   GameId,
   GameMetadata,
+  HigherLowerSettings,
   PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
@@ -17,6 +18,7 @@ import { WavelengthGame } from '../games/wavelength/WavelengthGame';
 import { CodenamesGame } from '../games/codenames/CodenamesGame';
 import { QuizDuellGame } from '../games/quizDuell/QuizDuellGame';
 import { PantomimeGame } from '../games/pantomime/PantomimeGame';
+import { HigherLowerGame } from '../games/higherLower/HigherLowerGame';
 
 export interface GameStartOptions {
   chameleonSettings?: ChameleonSettings;
@@ -26,6 +28,7 @@ export interface GameStartOptions {
   codenamesAssignments?: Record<string, CodenamesPlayerAssignment>;
   quizDuellSettings?: QuizDuellSettings;
   pantomimeSettings?: PantomimeSettings;
+  higherLowerSettings?: HigherLowerSettings;
 }
 
 export const AVAILABLE_GAMES: GameMetadata[] = [
@@ -85,6 +88,14 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     maxPlayers: 10,
     implemented: true,
   },
+  {
+    id: 'higher-lower',
+    name: 'Higher/Lower',
+    tagline: 'Schätze blitzschnell, ob der rechte Wert höher oder tiefer liegt – baue Streaks für Bonuspunkte.',
+    minPlayers: 2,
+    maxPlayers: 10,
+    implemented: true,
+  },
 ];
 
 export function createGameInstance(
@@ -111,6 +122,8 @@ export function createGameInstance(
       return new QuizDuellGame(ctx, options?.quizDuellSettings);
     case 'pantomime':
       return new PantomimeGame(ctx, options?.pantomimeSettings);
+    case 'higher-lower':
+      return new HigherLowerGame(ctx, options?.higherLowerSettings);
     default:
       return null;
   }

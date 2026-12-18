@@ -7,6 +7,7 @@ import {
   CodenamesSettings,
   CodenamesTeam,
   GameId,
+  HigherLowerSettings,
   PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
@@ -170,6 +171,15 @@ export default function App() {
     });
   };
 
+  const handleUpdateHigherLowerSettings = (
+    partial: Partial<HigherLowerSettings>
+  ) => {
+    setError(null);
+    socket.emit('room:updateHigherLowerSettings', partial, (res: ActionResult) => {
+      if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
+    });
+  };
+
   const handleSetCodenamesAssignment = (
     team: CodenamesTeam,
     role: CodenamesRole,
@@ -260,6 +270,7 @@ export default function App() {
           onUpdateCodenamesSettings={handleUpdateCodenamesSettings}
           onUpdateQuizDuellSettings={handleUpdateQuizDuellSettings}
           onUpdatePantomimeSettings={handleUpdatePantomimeSettings}
+          onUpdateHigherLowerSettings={handleUpdateHigherLowerSettings}
           onSetCodenamesAssignment={handleSetCodenamesAssignment}
           onRandomizeCodenamesTeams={handleRandomizeCodenamesTeams}
         />

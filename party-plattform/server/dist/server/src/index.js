@@ -58,6 +58,9 @@ io.on('connection', (socket) => {
     socket.on('room:updatePantomimeSettings', (payload, callback) => {
         callback?.(roomManager.updatePantomimeSettings(socket.id, payload));
     });
+    socket.on('room:updateHigherLowerSettings', (payload, callback) => {
+        callback?.(roomManager.updateHigherLowerSettings(socket.id, payload));
+    });
     socket.on('room:setCodenamesAssignment', (payload, callback) => {
         callback?.(roomManager.setCodenamesAssignment(socket.id, payload));
     });

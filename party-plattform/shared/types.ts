@@ -8,7 +8,8 @@ export type GameId =
   | 'wavelength'
   | 'codenames'
   | 'quiz-duell'
-  | 'pantomime';
+  | 'pantomime'
+  | 'higher-lower';
 
 export interface GameMetadata {
   id: GameId;
@@ -421,7 +422,7 @@ export interface PantomimeClientState {
   isActor: boolean;
   category: string | null;
   difficulty: PantomimeDifficulty | null;
-  secretWord: string | null; // ANTI-CHEAT: In ACTING nur für den Darsteller!
+  secretWord: string | null;
   skipsLeft: number;
   roundDurationMs: number;
   endsAt: number | null;
@@ -434,6 +435,65 @@ export interface PantomimeClientState {
   roundSummary: PantomimePlayerSummary[];
 }
 
+// ==========================================
+// SPIEL 8: HIGHER/LOWER
+// ==========================================
+
+export type HigherLowerTheme = 'normal' | 'anime' | 'gemischt';
+export type HigherLowerChoice = 'higher' | 'lower';
+export type HigherLowerPhase = 'GUESS' | 'REVEAL' | 'RESULT';
+
+export interface HigherLowerSettings {
+  theme: HigherLowerTheme;
+  rounds: 8 | 12 | 16;
+}
+
+export interface HigherLowerCard {
+  id: string;
+  metricGroup: string;
+  metricLabel: string;
+  unit: string;
+  title: string;
+  value: number | null; // ANTI-CHEAT: Auf der rechten Karte in GUESS strikt null!
+}
+
+export interface HigherLowerPlayerReveal {
+  playerId: string;
+  name: string;
+  choice: HigherLowerChoice | null;
+  isCorrect: boolean;
+  points: number;
+  streakBonus: number;
+  currentStreak: number;
+}
+
+export interface HigherLowerPlayerSummary {
+  playerId: string;
+  name: string;
+  roundDelta: number;
+  matchScore: number;
+  correctCount: number;
+  currentStreak: number;
+  bestStreak: number;
+}
+
+export interface HigherLowerClientState {
+  phase: HigherLowerPhase;
+  round: number;
+  totalRounds: number;
+  settings: HigherLowerSettings;
+  leftCard: HigherLowerCard | null;
+  rightCard: HigherLowerCard | null;
+  guessDurationMs: number;
+  endsAt: number | null;
+  hasGuessed: boolean;
+  myGuess: HigherLowerChoice | null;
+  guessedPlayerIds: string[];
+  correctChoice: HigherLowerChoice | null;
+  playerReveals: HigherLowerPlayerReveal[];
+  leaderboard: HigherLowerPlayerSummary[];
+}
+
 export type ActiveGameClientState =
   | BluffPoolClientState
   | ChameleonClientState
@@ -441,7 +501,8 @@ export type ActiveGameClientState =
   | WavelengthClientState
   | CodenamesClientState
   | QuizDuellClientState
-  | PantomimeClientState;
+  | PantomimeClientState
+  | HigherLowerClientState;
 
 export interface ClientRoomState {
   roomCode: string;
@@ -456,6 +517,7 @@ export interface ClientRoomState {
   codenamesAssignments: Record<string, CodenamesPlayerAssignment>;
   quizDuellSettings: QuizDuellSettings;
   pantomimeSettings: PantomimeSettings;
+  higherLowerSettings: HigherLowerSettings;
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }

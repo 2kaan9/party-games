@@ -18,6 +18,7 @@ import {
   CodenamesSettings,
   CodenamesTeam,
   GameId,
+  HigherLowerSettings,
   PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
@@ -37,6 +38,7 @@ interface LobbyScreenProps {
   onUpdateCodenamesSettings: (partial: Partial<CodenamesSettings>) => void;
   onUpdateQuizDuellSettings: (partial: Partial<QuizDuellSettings>) => void;
   onUpdatePantomimeSettings: (partial: Partial<PantomimeSettings>) => void;
+  onUpdateHigherLowerSettings: (partial: Partial<HigherLowerSettings>) => void;
   onSetCodenamesAssignment: (
     team: CodenamesTeam,
     role: CodenamesRole,
@@ -55,6 +57,7 @@ const WAVELENGTH_ROUND_OPTIONS = [4, 6, 8, 10];
 const QUIZ_ROUND_OPTIONS = [5, 10, 15];
 const PANTOMIME_SECOND_OPTIONS = [45, 60, 90] as const;
 const PANTOMIME_SKIP_OPTIONS = [1, 2, 3] as const;
+const HIGHER_LOWER_ROUND_OPTIONS = [8, 12, 16] as const;
 
 export function LobbyScreen({
   roomState,
@@ -67,6 +70,7 @@ export function LobbyScreen({
   onUpdateCodenamesSettings,
   onUpdateQuizDuellSettings,
   onUpdatePantomimeSettings,
+  onUpdateHigherLowerSettings,
   onSetCodenamesAssignment,
   onRandomizeCodenamesTeams,
 }: LobbyScreenProps) {
@@ -81,6 +85,7 @@ export function LobbyScreen({
   const cnSettings = roomState.codenamesSettings;
   const qdSettings = roomState.quizDuellSettings;
   const pmSettings = roomState.pantomimeSettings;
+  const hlSettings = roomState.higherLowerSettings;
   const cnAssignments = roomState.codenamesAssignments;
   const myCnAssign = cnAssignments[roomState.myPlayerId];
 
@@ -479,6 +484,59 @@ export function LobbyScreen({
                                 </button>
                               ))}
                             </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Lobby-Einstellungen: Higher/Lower */}
+                    {game.id === 'higher-lower' && (
+                      <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <SlidersHorizontal className="h-3.5 w-3.5 text-teal-400" />
+                          <span>Einstellungen</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {THEME_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdateHigherLowerSettings({ theme: opt.value })
+                              }
+                              className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
+                                hlSettings.theme === opt.value
+                                  ? 'bg-teal-600 text-white'
+                                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                              } disabled:cursor-default`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                        <div>
+                          <span className="mb-1.5 block text-xs text-slate-400">
+                            Anzahl Vergleiche
+                          </span>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {HIGHER_LOWER_ROUND_OPTIONS.map((count) => (
+                              <button
+                                key={count}
+                                type="button"
+                                disabled={!isHost}
+                                onClick={() =>
+                                  onUpdateHigherLowerSettings({ rounds: count })
+                                }
+                                className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
+                                  hlSettings.rounds === count
+                                    ? 'bg-teal-600 text-white'
+                                    : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                                } disabled:cursor-default`}
+                              >
+                                {count} Runden
+                              </button>
+                            ))}
                           </div>
                         </div>
                       </div>

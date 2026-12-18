@@ -9,6 +9,7 @@ const WavelengthGame_1 = require("../games/wavelength/WavelengthGame");
 const CodenamesGame_1 = require("../games/codenames/CodenamesGame");
 const QuizDuellGame_1 = require("../games/quizDuell/QuizDuellGame");
 const PantomimeGame_1 = require("../games/pantomime/PantomimeGame");
+const HigherLowerGame_1 = require("../games/higherLower/HigherLowerGame");
 exports.AVAILABLE_GAMES = [
     {
         id: 'bluff-pool',
@@ -66,6 +67,14 @@ exports.AVAILABLE_GAMES = [
         maxPlayers: 10,
         implemented: true,
     },
+    {
+        id: 'higher-lower',
+        name: 'Higher/Lower',
+        tagline: 'Schätze blitzschnell, ob der rechte Wert höher oder tiefer liegt – baue Streaks für Bonuspunkte.',
+        minPlayers: 2,
+        maxPlayers: 10,
+        implemented: true,
+    },
 ];
 function createGameInstance(gameId, ctx, options) {
     switch (gameId) {
@@ -83,6 +92,8 @@ function createGameInstance(gameId, ctx, options) {
             return new QuizDuellGame_1.QuizDuellGame(ctx, options?.quizDuellSettings);
         case 'pantomime':
             return new PantomimeGame_1.PantomimeGame(ctx, options?.pantomimeSettings);
+        case 'higher-lower':
+            return new HigherLowerGame_1.HigherLowerGame(ctx, options?.higherLowerSettings);
         default:
             return null;
     }

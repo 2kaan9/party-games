@@ -9,6 +9,7 @@ import {
   CodenamesSettings,
   CodenamesTeam,
   GameId,
+  HigherLowerSettings,
   PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
@@ -129,6 +130,13 @@ io.on('connection', (socket) => {
     'room:updatePantomimeSettings',
     (payload: Partial<PantomimeSettings>, callback?: (res: ActionResult) => void) => {
       callback?.(roomManager.updatePantomimeSettings(socket.id, payload));
+    }
+  );
+
+  socket.on(
+    'room:updateHigherLowerSettings',
+    (payload: Partial<HigherLowerSettings>, callback?: (res: ActionResult) => void) => {
+      callback?.(roomManager.updateHigherLowerSettings(socket.id, payload));
     }
   );
 
