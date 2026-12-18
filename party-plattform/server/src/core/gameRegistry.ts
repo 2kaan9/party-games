@@ -4,6 +4,7 @@
   CodenamesSettings,
   GameId,
   GameMetadata,
+  PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
   WavelengthSettings,
@@ -15,6 +16,7 @@ import { QuestionImposterGame } from '../games/questionImposter/QuestionImposter
 import { WavelengthGame } from '../games/wavelength/WavelengthGame';
 import { CodenamesGame } from '../games/codenames/CodenamesGame';
 import { QuizDuellGame } from '../games/quizDuell/QuizDuellGame';
+import { PantomimeGame } from '../games/pantomime/PantomimeGame';
 
 export interface GameStartOptions {
   chameleonSettings?: ChameleonSettings;
@@ -23,6 +25,7 @@ export interface GameStartOptions {
   codenamesSettings?: CodenamesSettings;
   codenamesAssignments?: Record<string, CodenamesPlayerAssignment>;
   quizDuellSettings?: QuizDuellSettings;
+  pantomimeSettings?: PantomimeSettings;
 }
 
 export const AVAILABLE_GAMES: GameMetadata[] = [
@@ -76,11 +79,11 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
   },
   {
     id: 'pantomime',
-    name: 'Pantomime / Erklär-Bär',
-    tagline: '60 Sekunden auf der Uhr: Erklären oder vormachen im Discord-Call.',
+    name: 'Pantomime',
+    tagline: 'Stelle Begriffe im Discord-Video-Call dar – wer zuerst errät, kassiert Zeitbonus.',
     minPlayers: 2,
-    maxPlayers: 8,
-    implemented: false,
+    maxPlayers: 10,
+    implemented: true,
   },
 ];
 
@@ -106,6 +109,8 @@ export function createGameInstance(
       );
     case 'quiz-duell':
       return new QuizDuellGame(ctx, options?.quizDuellSettings);
+    case 'pantomime':
+      return new PantomimeGame(ctx, options?.pantomimeSettings);
     default:
       return null;
   }

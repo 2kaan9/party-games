@@ -4,6 +4,7 @@
   ChameleonClientState,
   ClientRoomState,
   CodenamesClientState,
+  PantomimeClientState,
   QuestionImposterClientState,
   QuizDuellClientState,
   WavelengthClientState,
@@ -14,6 +15,7 @@ import { QuestionImposterView } from './questionImposter/QuestionImposterView';
 import { WavelengthView } from './wavelength/WavelengthView';
 import { CodenamesView } from './codenames/CodenamesView';
 import { QuizDuellView } from './quizDuell/QuizDuellView';
+import { PantomimeView } from './pantomime/PantomimeView';
 
 interface GameRouterProps {
   roomState: ClientRoomState;
@@ -81,6 +83,15 @@ export function GameRouter({
         <QuizDuellView
           roomState={roomState}
           gameState={roomState.gameState as QuizDuellClientState}
+          onGameAction={onGameAction}
+          onEndGame={onEndGame}
+        />
+      );
+    case 'pantomime':
+      return (
+        <PantomimeView
+          roomState={roomState}
+          gameState={roomState.gameState as PantomimeClientState}
           onGameAction={onGameAction}
           onEndGame={onEndGame}
         />

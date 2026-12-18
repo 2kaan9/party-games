@@ -155,7 +155,6 @@ export interface QuestionImposterSettings {
 }
 
 export type QuestionImposterPhase = 'ANSWER' | 'REVEAL_AND_VOTE' | 'RESULT';
-
 export type QuestionImposterOutcome = 'IMPOSTER_CAUGHT' | 'IMPOSTER_ESCAPED';
 
 export interface QuestionImposterAnswerEntry {
@@ -376,10 +375,63 @@ export interface QuizDuellClientState {
   hasAnswered: boolean;
   myOptionIndex: number | null;
   answeredPlayerIds: string[];
-  correctIndex: number | null; // ANTI-CHEAT: In QUESTION strikt null!
+  correctIndex: number | null;
   optionVoteCounts: number[];
   playerReveals: QuizDuellPlayerReveal[];
   leaderboard: QuizDuellPlayerSummary[];
+}
+
+// ==========================================
+// SPIEL 7: PANTOMIME
+// ==========================================
+
+export type PantomimeTheme = 'normal' | 'anime' | 'gemischt';
+export type PantomimeDifficulty = 'easy' | 'medium' | 'hard';
+export type PantomimePhase = 'READY' | 'ACTING' | 'REVEAL' | 'RESULT';
+
+export interface PantomimeSettings {
+  theme: PantomimeTheme;
+  roundSeconds: 45 | 60 | 90;
+  skipsAllowed: 1 | 2 | 3;
+}
+
+export interface PantomimeGuessEntry {
+  id: string;
+  playerId: string;
+  playerName: string;
+  text: string;
+  timestamp: number;
+}
+
+export interface PantomimePlayerSummary {
+  playerId: string;
+  name: string;
+  roundDelta: number;
+  matchScore: number;
+  guessedCount: number;
+}
+
+export interface PantomimeClientState {
+  phase: PantomimePhase;
+  round: number;
+  totalRounds: number;
+  settings: PantomimeSettings;
+  actorId: string;
+  actorName: string;
+  isActor: boolean;
+  category: string | null;
+  difficulty: PantomimeDifficulty | null;
+  secretWord: string | null; // ANTI-CHEAT: In ACTING nur für den Darsteller!
+  skipsLeft: number;
+  roundDurationMs: number;
+  endsAt: number | null;
+  liveGuesses: PantomimeGuessEntry[];
+  winnerId: string | null;
+  winnerName: string | null;
+  winnerPoints: number;
+  actorPoints: number;
+  timeExpired: boolean;
+  roundSummary: PantomimePlayerSummary[];
 }
 
 export type ActiveGameClientState =
@@ -388,7 +440,8 @@ export type ActiveGameClientState =
   | QuestionImposterClientState
   | WavelengthClientState
   | CodenamesClientState
-  | QuizDuellClientState;
+  | QuizDuellClientState
+  | PantomimeClientState;
 
 export interface ClientRoomState {
   roomCode: string;
@@ -402,6 +455,7 @@ export interface ClientRoomState {
   codenamesSettings: CodenamesSettings;
   codenamesAssignments: Record<string, CodenamesPlayerAssignment>;
   quizDuellSettings: QuizDuellSettings;
+  pantomimeSettings: PantomimeSettings;
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }

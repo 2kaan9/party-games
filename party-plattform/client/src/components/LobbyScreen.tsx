@@ -18,6 +18,7 @@ import {
   CodenamesSettings,
   CodenamesTeam,
   GameId,
+  PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
   WavelengthSettings,
@@ -35,6 +36,7 @@ interface LobbyScreenProps {
   onUpdateWavelengthSettings: (partial: Partial<WavelengthSettings>) => void;
   onUpdateCodenamesSettings: (partial: Partial<CodenamesSettings>) => void;
   onUpdateQuizDuellSettings: (partial: Partial<QuizDuellSettings>) => void;
+  onUpdatePantomimeSettings: (partial: Partial<PantomimeSettings>) => void;
   onSetCodenamesAssignment: (
     team: CodenamesTeam,
     role: CodenamesRole,
@@ -51,6 +53,8 @@ const THEME_OPTIONS: { value: ChameleonTheme; label: string }[] = [
 
 const WAVELENGTH_ROUND_OPTIONS = [4, 6, 8, 10];
 const QUIZ_ROUND_OPTIONS = [5, 10, 15];
+const PANTOMIME_SECOND_OPTIONS = [45, 60, 90] as const;
+const PANTOMIME_SKIP_OPTIONS = [1, 2, 3] as const;
 
 export function LobbyScreen({
   roomState,
@@ -62,6 +66,7 @@ export function LobbyScreen({
   onUpdateWavelengthSettings,
   onUpdateCodenamesSettings,
   onUpdateQuizDuellSettings,
+  onUpdatePantomimeSettings,
   onSetCodenamesAssignment,
   onRandomizeCodenamesTeams,
 }: LobbyScreenProps) {
@@ -75,6 +80,7 @@ export function LobbyScreen({
   const wlSettings = roomState.wavelengthSettings;
   const cnSettings = roomState.codenamesSettings;
   const qdSettings = roomState.quizDuellSettings;
+  const pmSettings = roomState.pantomimeSettings;
   const cnAssignments = roomState.codenamesAssignments;
   const myCnAssign = cnAssignments[roomState.myPlayerId];
 
@@ -391,6 +397,88 @@ export function LobbyScreen({
                                 {count} Fragen
                               </button>
                             ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Lobby-Einstellungen: Pantomime */}
+                    {game.id === 'pantomime' && (
+                      <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <SlidersHorizontal className="h-3.5 w-3.5 text-fuchsia-400" />
+                          <span>Einstellungen</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {THEME_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdatePantomimeSettings({ theme: opt.value })
+                              }
+                              className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
+                                pmSettings.theme === opt.value
+                                  ? 'bg-fuchsia-600 text-white'
+                                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                              } disabled:cursor-default`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <span className="mb-1 block text-[11px] text-slate-400">
+                              Zeit pro Zug
+                            </span>
+                            <div className="grid grid-cols-3 gap-1">
+                              {PANTOMIME_SECOND_OPTIONS.map((sec) => (
+                                <button
+                                  key={sec}
+                                  type="button"
+                                  disabled={!isHost}
+                                  onClick={() =>
+                                    onUpdatePantomimeSettings({ roundSeconds: sec })
+                                  }
+                                  className={`rounded-lg px-1.5 py-1.5 font-mono text-xs font-bold transition ${
+                                    pmSettings.roundSeconds === sec
+                                      ? 'bg-fuchsia-600 text-white'
+                                      : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                                  } disabled:cursor-default`}
+                                >
+                                  {sec}s
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <span className="mb-1 block text-[11px] text-slate-400">
+                              Überspringen
+                            </span>
+                            <div className="grid grid-cols-3 gap-1">
+                              {PANTOMIME_SKIP_OPTIONS.map((skips) => (
+                                <button
+                                  key={skips}
+                                  type="button"
+                                  disabled={!isHost}
+                                  onClick={() =>
+                                    onUpdatePantomimeSettings({
+                                      skipsAllowed: skips,
+                                    })
+                                  }
+                                  className={`rounded-lg px-1.5 py-1.5 font-mono text-xs font-bold transition ${
+                                    pmSettings.skipsAllowed === skips
+                                      ? 'bg-fuchsia-600 text-white'
+                                      : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                                  } disabled:cursor-default`}
+                                >
+                                  {skips}×
+                                </button>
+                              ))}
+                            </div>
                           </div>
                         </div>
                       </div>

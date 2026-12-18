@@ -8,6 +8,8 @@ const EMPTY_ROOM_TTL_MS = 10 * 60 * 1000;
 const VALID_THEMES = ['normal', 'anime', 'gemischt'];
 const VALID_WAVELENGTH_ROUNDS = [4, 6, 8, 10];
 const VALID_QUIZ_ROUNDS = [5, 10, 15];
+const VALID_PANTOMIME_SECONDS = [45, 60, 90];
+const VALID_PANTOMIME_SKIPS = [1, 2, 3];
 const VALID_TEAMS = ['red', 'blue'];
 const VALID_ROLES = ['spymaster', 'operative'];
 function shuffle(items) {
@@ -74,6 +76,7 @@ class RoomManager {
             codenamesSettings: { theme: 'normal', assassinEnabled: true },
             codenamesAssignments: new Map(),
             quizDuellSettings: { theme: 'normal', rounds: 10 },
+            pantomimeSettings: { theme: 'normal', roundSeconds: 60, skipsAllowed: 2 },
             activeGameId: null,
             activeGame: null,
             cleanupTimer: null,
@@ -282,6 +285,34 @@ class RoomManager {
         this.broadcastRoomState(room);
         return { ok: true };
     }
+    updatePantomimeSettings(socketId, partial) {
+        const ctx = this.getHostSession(socketId);
+        if (!ctx.ok || !ctx.data)
+            return { ok: false, error: ctx.error };
+        const { room } = ctx.data;
+        if (partial.theme !== undefined) {
+            if (!VALID_THEMES.includes(partial.theme)) {
+                return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
+            }
+            room.pantomimeSettings.theme = partial.theme;
+        }
+        if (partial.roundSeconds !== undefined) {
+            const secs = Number(partial.roundSeconds);
+            if (!VALID_PANTOMIME_SECONDS.includes(secs)) {
+                return { ok: false, error: 'Ungültige Rundendauer ausgewählt.' };
+            }
+            room.pantomimeSettings.roundSeconds = secs;
+        }
+        if (partial.skipsAllowed !== undefined) {
+            const skips = Number(partial.skipsAllowed);
+            if (!VALID_PANTOMIME_SKIPS.includes(skips)) {
+                return { ok: false, error: 'Ungültige Skip-Anzahl ausgewählt.' };
+            }
+            room.pantomimeSettings.skipsAllowed = skips;
+        }
+        this.broadcastRoomState(room);
+        return { ok: true };
+    }
     setCodenamesAssignment(socketId, payload) {
         const session = this.socketToSession.get(socketId);
         if (!session)
@@ -414,6 +445,7 @@ class RoomManager {
             codenamesSettings: { ...room.codenamesSettings },
             codenamesAssignments: assignmentsRecord,
             quizDuellSettings: { ...room.quizDuellSettings },
+            pantomimeSettings: { ...room.pantomimeSettings },
         });
         if (!instance) {
             return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
@@ -471,6 +503,7 @@ class RoomManager {
                 codenamesSettings: { ...room.codenamesSettings },
                 codenamesAssignments: assignmentsRecord,
                 quizDuellSettings: { ...room.quizDuellSettings },
+                pantomimeSettings: { ...room.pantomimeSettings },
                 activeGameId: room.activeGameId,
                 gameState: personalizedGameState,
             };

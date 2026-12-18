@@ -7,6 +7,7 @@ import {
   CodenamesSettings,
   CodenamesTeam,
   GameId,
+  PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
   WavelengthSettings,
@@ -162,6 +163,13 @@ export default function App() {
     });
   };
 
+  const handleUpdatePantomimeSettings = (partial: Partial<PantomimeSettings>) => {
+    setError(null);
+    socket.emit('room:updatePantomimeSettings', partial, (res: ActionResult) => {
+      if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
+    });
+  };
+
   const handleSetCodenamesAssignment = (
     team: CodenamesTeam,
     role: CodenamesRole,
@@ -251,6 +259,7 @@ export default function App() {
           onUpdateWavelengthSettings={handleUpdateWavelengthSettings}
           onUpdateCodenamesSettings={handleUpdateCodenamesSettings}
           onUpdateQuizDuellSettings={handleUpdateQuizDuellSettings}
+          onUpdatePantomimeSettings={handleUpdatePantomimeSettings}
           onSetCodenamesAssignment={handleSetCodenamesAssignment}
           onRandomizeCodenamesTeams={handleRandomizeCodenamesTeams}
         />

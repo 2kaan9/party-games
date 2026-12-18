@@ -9,6 +9,7 @@ import {
   CodenamesSettings,
   CodenamesTeam,
   GameId,
+  PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
   WavelengthSettings,
@@ -45,8 +46,7 @@ io.on('connection', (socket) => {
       payload: { playerId: string; playerName: string },
       callback?: (res: ActionResult<{ roomCode: string }>) => void
     ) => {
-      const result = roomManager.createRoom(socket, payload.playerId, payload.playerName);
-      callback?.(result);
+      callback?.(roomManager.createRoom(socket, payload.playerId, payload.playerName));
     }
   );
 
@@ -56,13 +56,9 @@ io.on('connection', (socket) => {
       payload: { roomCode: string; playerId: string; playerName: string },
       callback?: (res: ActionResult<{ roomCode: string }>) => void
     ) => {
-      const result = roomManager.joinRoom(
-        socket,
-        payload.roomCode,
-        payload.playerId,
-        payload.playerName
+      callback?.(
+        roomManager.joinRoom(socket, payload.roomCode, payload.playerId, payload.playerName)
       );
-      callback?.(result);
     }
   );
 
@@ -72,13 +68,14 @@ io.on('connection', (socket) => {
       payload: { roomCode: string; playerId: string; playerName?: string },
       callback?: (res: ActionResult<{ roomCode: string }>) => void
     ) => {
-      const result = roomManager.reconnectPlayer(
-        socket,
-        payload.roomCode,
-        payload.playerId,
-        payload.playerName
+      callback?.(
+        roomManager.reconnectPlayer(
+          socket,
+          payload.roomCode,
+          payload.playerId,
+          payload.playerName
+        )
       );
-      callback?.(result);
     }
   );
 
@@ -87,8 +84,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('room:resetScores', (callback?: (res: ActionResult) => void) => {
-    const result = roomManager.resetScores(socket.id);
-    callback?.(result);
+    callback?.(roomManager.resetScores(socket.id));
   });
 
   socket.on(
@@ -126,6 +122,13 @@ io.on('connection', (socket) => {
     'room:updateQuizDuellSettings',
     (payload: Partial<QuizDuellSettings>, callback?: (res: ActionResult) => void) => {
       callback?.(roomManager.updateQuizDuellSettings(socket.id, payload));
+    }
+  );
+
+  socket.on(
+    'room:updatePantomimeSettings',
+    (payload: Partial<PantomimeSettings>, callback?: (res: ActionResult) => void) => {
+      callback?.(roomManager.updatePantomimeSettings(socket.id, payload));
     }
   );
 

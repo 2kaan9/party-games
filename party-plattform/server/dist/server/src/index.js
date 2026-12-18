@@ -26,23 +26,19 @@ const roomManager = new RoomManager_1.RoomManager(io);
 io.on('connection', (socket) => {
     console.log(`[Socket] Verbunden: ${socket.id}`);
     socket.on('room:create', (payload, callback) => {
-        const result = roomManager.createRoom(socket, payload.playerId, payload.playerName);
-        callback?.(result);
+        callback?.(roomManager.createRoom(socket, payload.playerId, payload.playerName));
     });
     socket.on('room:join', (payload, callback) => {
-        const result = roomManager.joinRoom(socket, payload.roomCode, payload.playerId, payload.playerName);
-        callback?.(result);
+        callback?.(roomManager.joinRoom(socket, payload.roomCode, payload.playerId, payload.playerName));
     });
     socket.on('room:reconnect', (payload, callback) => {
-        const result = roomManager.reconnectPlayer(socket, payload.roomCode, payload.playerId, payload.playerName);
-        callback?.(result);
+        callback?.(roomManager.reconnectPlayer(socket, payload.roomCode, payload.playerId, payload.playerName));
     });
     socket.on('room:leave', () => {
         roomManager.leaveRoom(socket.id);
     });
     socket.on('room:resetScores', (callback) => {
-        const result = roomManager.resetScores(socket.id);
-        callback?.(result);
+        callback?.(roomManager.resetScores(socket.id));
     });
     socket.on('room:updateChameleonSettings', (payload, callback) => {
         callback?.(roomManager.updateChameleonSettings(socket.id, payload));
@@ -58,6 +54,9 @@ io.on('connection', (socket) => {
     });
     socket.on('room:updateQuizDuellSettings', (payload, callback) => {
         callback?.(roomManager.updateQuizDuellSettings(socket.id, payload));
+    });
+    socket.on('room:updatePantomimeSettings', (payload, callback) => {
+        callback?.(roomManager.updatePantomimeSettings(socket.id, payload));
     });
     socket.on('room:setCodenamesAssignment', (payload, callback) => {
         callback?.(roomManager.setCodenamesAssignment(socket.id, payload));

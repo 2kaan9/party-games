@@ -8,6 +8,7 @@ const QuestionImposterGame_1 = require("../games/questionImposter/QuestionImpost
 const WavelengthGame_1 = require("../games/wavelength/WavelengthGame");
 const CodenamesGame_1 = require("../games/codenames/CodenamesGame");
 const QuizDuellGame_1 = require("../games/quizDuell/QuizDuellGame");
+const PantomimeGame_1 = require("../games/pantomime/PantomimeGame");
 exports.AVAILABLE_GAMES = [
     {
         id: 'bluff-pool',
@@ -59,11 +60,11 @@ exports.AVAILABLE_GAMES = [
     },
     {
         id: 'pantomime',
-        name: 'Pantomime / Erklär-Bär',
-        tagline: '60 Sekunden auf der Uhr: Erklären oder vormachen im Discord-Call.',
+        name: 'Pantomime',
+        tagline: 'Stelle Begriffe im Discord-Video-Call dar – wer zuerst errät, kassiert Zeitbonus.',
         minPlayers: 2,
-        maxPlayers: 8,
-        implemented: false,
+        maxPlayers: 10,
+        implemented: true,
     },
 ];
 function createGameInstance(gameId, ctx, options) {
@@ -80,6 +81,8 @@ function createGameInstance(gameId, ctx, options) {
             return new CodenamesGame_1.CodenamesGame(ctx, options?.codenamesSettings, options?.codenamesAssignments);
         case 'quiz-duell':
             return new QuizDuellGame_1.QuizDuellGame(ctx, options?.quizDuellSettings);
+        case 'pantomime':
+            return new PantomimeGame_1.PantomimeGame(ctx, options?.pantomimeSettings);
         default:
             return null;
     }
