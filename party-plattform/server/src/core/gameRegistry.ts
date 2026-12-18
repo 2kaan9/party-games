@@ -1,5 +1,7 @@
 ﻿import {
   ChameleonSettings,
+  CodenamesPlayerAssignment,
+  CodenamesSettings,
   GameId,
   GameMetadata,
   QuestionImposterSettings,
@@ -10,11 +12,14 @@ import { BluffPoolGame } from '../games/bluffPool/BluffPoolGame';
 import { ChameleonGame } from '../games/chameleon/ChameleonGame';
 import { QuestionImposterGame } from '../games/questionImposter/QuestionImposterGame';
 import { WavelengthGame } from '../games/wavelength/WavelengthGame';
+import { CodenamesGame } from '../games/codenames/CodenamesGame';
 
 export interface GameStartOptions {
   chameleonSettings?: ChameleonSettings;
   questionImposterSettings?: QuestionImposterSettings;
   wavelengthSettings?: WavelengthSettings;
+  codenamesSettings?: CodenamesSettings;
+  codenamesAssignments?: Record<string, CodenamesPlayerAssignment>;
 }
 
 export const AVAILABLE_GAMES: GameMetadata[] = [
@@ -56,7 +61,7 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     tagline: 'Zwei Teams, zwei Geheimdienstchefs, 25 Wörter – und ein tödlicher Attentäter.',
     minPlayers: 4,
     maxPlayers: 8,
-    implemented: false,
+    implemented: true,
   },
   {
     id: 'quiz-duell',
@@ -90,6 +95,12 @@ export function createGameInstance(
       return new QuestionImposterGame(ctx, options?.questionImposterSettings);
     case 'wavelength':
       return new WavelengthGame(ctx, options?.wavelengthSettings);
+    case 'codenames':
+      return new CodenamesGame(
+        ctx,
+        options?.codenamesSettings,
+        options?.codenamesAssignments
+      );
     default:
       return null;
   }

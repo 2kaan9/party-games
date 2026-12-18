@@ -5,6 +5,9 @@ import { Server } from 'socket.io';
 import {
   ActionResult,
   ChameleonSettings,
+  CodenamesRole,
+  CodenamesSettings,
+  CodenamesTeam,
   GameId,
   QuestionImposterSettings,
   WavelengthSettings,
@@ -89,12 +92,8 @@ io.on('connection', (socket) => {
 
   socket.on(
     'room:updateChameleonSettings',
-    (
-      payload: Partial<ChameleonSettings>,
-      callback?: (res: ActionResult) => void
-    ) => {
-      const result = roomManager.updateChameleonSettings(socket.id, payload);
-      callback?.(result);
+    (payload: Partial<ChameleonSettings>, callback?: (res: ActionResult) => void) => {
+      callback?.(roomManager.updateChameleonSettings(socket.id, payload));
     }
   );
 
@@ -104,33 +103,50 @@ io.on('connection', (socket) => {
       payload: Partial<QuestionImposterSettings>,
       callback?: (res: ActionResult) => void
     ) => {
-      const result = roomManager.updateQuestionImposterSettings(socket.id, payload);
-      callback?.(result);
+      callback?.(roomManager.updateQuestionImposterSettings(socket.id, payload));
     }
   );
 
   socket.on(
     'room:updateWavelengthSettings',
+    (payload: Partial<WavelengthSettings>, callback?: (res: ActionResult) => void) => {
+      callback?.(roomManager.updateWavelengthSettings(socket.id, payload));
+    }
+  );
+
+  socket.on(
+    'room:updateCodenamesSettings',
+    (payload: Partial<CodenamesSettings>, callback?: (res: ActionResult) => void) => {
+      callback?.(roomManager.updateCodenamesSettings(socket.id, payload));
+    }
+  );
+
+  socket.on(
+    'room:setCodenamesAssignment',
     (
-      payload: Partial<WavelengthSettings>,
+      payload: { targetPlayerId?: string; team: CodenamesTeam; role: CodenamesRole },
       callback?: (res: ActionResult) => void
     ) => {
-      const result = roomManager.updateWavelengthSettings(socket.id, payload);
-      callback?.(result);
+      callback?.(roomManager.setCodenamesAssignment(socket.id, payload));
+    }
+  );
+
+  socket.on(
+    'room:randomizeCodenamesTeams',
+    (callback?: (res: ActionResult) => void) => {
+      callback?.(roomManager.randomizeCodenamesTeams(socket.id));
     }
   );
 
   socket.on(
     'room:startGame',
     (payload: { gameId: GameId }, callback?: (res: ActionResult) => void) => {
-      const result = roomManager.startGame(socket.id, payload.gameId);
-      callback?.(result);
+      callback?.(roomManager.startGame(socket.id, payload.gameId));
     }
   );
 
   socket.on('room:endGame', (callback?: (res: ActionResult) => void) => {
-    const result = roomManager.endGame(socket.id);
-    callback?.(result);
+    callback?.(roomManager.endGame(socket.id));
   });
 
   socket.on(
@@ -139,8 +155,7 @@ io.on('connection', (socket) => {
       payload: { type: string; data?: unknown },
       callback?: (res: ActionResult) => void
     ) => {
-      const result = roomManager.handleGameAction(socket.id, payload.type, payload.data);
-      callback?.(result);
+      callback?.(roomManager.handleGameAction(socket.id, payload.type, payload.data));
     }
   );
 

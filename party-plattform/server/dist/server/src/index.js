@@ -45,28 +45,31 @@ io.on('connection', (socket) => {
         callback?.(result);
     });
     socket.on('room:updateChameleonSettings', (payload, callback) => {
-        const result = roomManager.updateChameleonSettings(socket.id, payload);
-        callback?.(result);
+        callback?.(roomManager.updateChameleonSettings(socket.id, payload));
     });
     socket.on('room:updateQuestionImposterSettings', (payload, callback) => {
-        const result = roomManager.updateQuestionImposterSettings(socket.id, payload);
-        callback?.(result);
+        callback?.(roomManager.updateQuestionImposterSettings(socket.id, payload));
     });
     socket.on('room:updateWavelengthSettings', (payload, callback) => {
-        const result = roomManager.updateWavelengthSettings(socket.id, payload);
-        callback?.(result);
+        callback?.(roomManager.updateWavelengthSettings(socket.id, payload));
+    });
+    socket.on('room:updateCodenamesSettings', (payload, callback) => {
+        callback?.(roomManager.updateCodenamesSettings(socket.id, payload));
+    });
+    socket.on('room:setCodenamesAssignment', (payload, callback) => {
+        callback?.(roomManager.setCodenamesAssignment(socket.id, payload));
+    });
+    socket.on('room:randomizeCodenamesTeams', (callback) => {
+        callback?.(roomManager.randomizeCodenamesTeams(socket.id));
     });
     socket.on('room:startGame', (payload, callback) => {
-        const result = roomManager.startGame(socket.id, payload.gameId);
-        callback?.(result);
+        callback?.(roomManager.startGame(socket.id, payload.gameId));
     });
     socket.on('room:endGame', (callback) => {
-        const result = roomManager.endGame(socket.id);
-        callback?.(result);
+        callback?.(roomManager.endGame(socket.id));
     });
     socket.on('game:action', (payload, callback) => {
-        const result = roomManager.handleGameAction(socket.id, payload.type, payload.data);
-        callback?.(result);
+        callback?.(roomManager.handleGameAction(socket.id, payload.type, payload.data));
     });
     socket.on('disconnect', () => {
         console.log(`[Socket] Getrennt: ${socket.id}`);

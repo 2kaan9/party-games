@@ -241,7 +241,7 @@ export interface WavelengthClientState {
   clueGiverName: string;
   isClueGiver: boolean;
   clueText: string | null;
-  target: number | null; // ANTI-CHEAT: In CLUE & GUESS nur für Hinweisgeber sichtbar!
+  target: number | null;
   endsAt: number | null;
   hasGuessed: boolean;
   myGuess: number | null;
@@ -252,11 +252,92 @@ export interface WavelengthClientState {
   roundSummary: WavelengthPlayerSummary[];
 }
 
+// ==========================================
+// SPIEL 5: CODENAMES
+// ==========================================
+
+export type CodenamesTheme = 'normal' | 'anime' | 'gemischt';
+export type CodenamesTeam = 'red' | 'blue';
+export type CodenamesRole = 'spymaster' | 'operative';
+export type CodenamesCardColor = 'red' | 'blue' | 'neutral' | 'assassin';
+export type CodenamesPhase = 'CLUE' | 'GUESS' | 'RESULT';
+export type CodenamesWinReason =
+  | 'ALL_FOUND'
+  | 'OPPONENT_COMPLETED'
+  | 'ASSASSIN';
+
+export interface CodenamesSettings {
+  theme: CodenamesTheme;
+  assassinEnabled: boolean;
+}
+
+export interface CodenamesPlayerAssignment {
+  team: CodenamesTeam;
+  role: CodenamesRole;
+}
+
+export interface CodenamesClientCard {
+  index: number;
+  word: string;
+  revealed: boolean;
+  revealedByTeam: CodenamesTeam | null;
+  color: CodenamesCardColor | null; // ANTI-CHEAT: null für Ermittler, solange unaufgedeckt!
+}
+
+export interface CodenamesClue {
+  word: string | null;
+  count: number;
+  team: CodenamesTeam;
+  spymasterName: string;
+}
+
+export interface CodenamesPlayerInfo {
+  playerId: string;
+  name: string;
+  connected: boolean;
+  team: CodenamesTeam;
+  role: CodenamesRole;
+}
+
+export interface CodenamesLogEntry {
+  id: string;
+  text: string;
+}
+
+export interface CodenamesPlayerSummary {
+  playerId: string;
+  name: string;
+  team: CodenamesTeam;
+  roundDelta: number;
+  matchScore: number;
+}
+
+export interface CodenamesClientState {
+  phase: CodenamesPhase;
+  round: number;
+  settings: CodenamesSettings;
+  startingTeam: CodenamesTeam;
+  activeTeam: CodenamesTeam;
+  myTeam: CodenamesTeam;
+  myRole: CodenamesRole;
+  board: CodenamesClientCard[];
+  redRemaining: number;
+  blueRemaining: number;
+  currentClue: CodenamesClue | null;
+  guessesRemaining: number;
+  players: CodenamesPlayerInfo[];
+  logs: CodenamesLogEntry[];
+  winnerTeam: CodenamesTeam | null;
+  winReason: CodenamesWinReason | null;
+  roundSummary: CodenamesPlayerSummary[];
+}
+
 export type ActiveGameClientState =
   | BluffPoolClientState
   | ChameleonClientState
   | QuestionImposterClientState
-  | WavelengthClientState;
+  | WavelengthClientState
+  | CodenamesClientState;
 
 export interface ClientRoomState {
   roomCode: string;
@@ -267,6 +348,8 @@ export interface ClientRoomState {
   chameleonSettings: ChameleonSettings;
   questionImposterSettings: QuestionImposterSettings;
   wavelengthSettings: WavelengthSettings;
+  codenamesSettings: CodenamesSettings;
+  codenamesAssignments: Record<string, CodenamesPlayerAssignment>;
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }

@@ -3,14 +3,15 @@ import {
   ActionResult,
   ActiveGameClientState,
   ChameleonSettings,
-  ChameleonTheme,
   ClientRoomState,
+  CodenamesPlayerAssignment,
+  CodenamesRole,
+  CodenamesSettings,
+  CodenamesTeam,
   GameId,
   PublicPlayer,
   QuestionImposterSettings,
-  QuestionImposterTheme,
   WavelengthSettings,
-  WavelengthTheme,
 } from '../../../shared/types';
 import { GameContext, GameModule, InternalPlayer } from './GameModule';
 import { AVAILABLE_GAMES, createGameInstance } from './gameRegistry';
@@ -22,6 +23,8 @@ interface Room {
   chameleonSettings: ChameleonSettings;
   questionImposterSettings: QuestionImposterSettings;
   wavelengthSettings: WavelengthSettings;
+  codenamesSettings: CodenamesSettings;
+  codenamesAssignments: Map<string, CodenamesPlayerAssignment>;
   activeGameId: GameId | null;
   activeGame: GameModule | null;
   cleanupTimer: NodeJS.Timeout | null;
@@ -30,12 +33,19 @@ interface Room {
 const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_PLAYERS_PER_ROOM = 8;
 const EMPTY_ROOM_TTL_MS = 10 * 60 * 1000;
-const VALID_THEMES: (ChameleonTheme & QuestionImposterTheme & WavelengthTheme)[] = [
-  'normal',
-  'anime',
-  'gemischt',
-];
+const VALID_THEMES = ['normal', 'anime', 'gemischt'] as const;
 const VALID_WAVELENGTH_ROUNDS = [4, 6, 8, 10];
+const VALID_TEAMS: CodenamesTeam[] = ['red', 'blue'];
+const VALID_ROLES: CodenamesRole[] = ['spymaster', 'operative'];
+
+function shuffle<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 export class RoomManager {
   private rooms = new Map<string, Room>();
@@ -59,6 +69,20 @@ export class RoomManager {
 
   private sanitizeName(raw: string): string {
     return raw.trim().replace(/\s+/g, ' ').slice(0, 18);
+  }
+
+  private autoAssignPlayerToCodenames(room: Room, playerId: string): void {
+    const entries = Array.from(room.codenamesAssignments.values());
+    const redCount = entries.filter((a) => a.team === 'red').length;
+    const blueCount = entries.filter((a) => a.team === 'blue').length;
+    const team: CodenamesTeam = redCount <= blueCount ? 'red' : 'blue';
+    const hasSpymaster = entries.some(
+      (a) => a.team === team && a.role === 'spymaster'
+    );
+    room.codenamesAssignments.set(playerId, {
+      team,
+      role: hasSpymaster ? 'operative' : 'spymaster',
+    });
   }
 
   public createRoom(
@@ -86,21 +110,17 @@ export class RoomManager {
       code,
       hostId: playerId,
       players: new Map([[playerId, player]]),
-      chameleonSettings: {
-        theme: 'normal',
-        lastChance: true,
-      },
-      questionImposterSettings: {
-        theme: 'normal',
-      },
-      wavelengthSettings: {
-        theme: 'normal',
-        rounds: 6,
-      },
+      chameleonSettings: { theme: 'normal', lastChance: true },
+      questionImposterSettings: { theme: 'normal' },
+      wavelengthSettings: { theme: 'normal', rounds: 6 },
+      codenamesSettings: { theme: 'normal', assassinEnabled: true },
+      codenamesAssignments: new Map(),
       activeGameId: null,
       activeGame: null,
       cleanupTimer: null,
     };
+
+    this.autoAssignPlayerToCodenames(room, playerId);
 
     this.rooms.set(code, room);
     this.socketToSession.set(socket.id, { roomCode: code, playerId });
@@ -160,6 +180,7 @@ export class RoomManager {
       score: 0,
       connected: true,
     });
+    this.autoAssignPlayerToCodenames(room, playerId);
 
     this.socketToSession.set(socket.id, { roomCode: code, playerId });
     this.broadcastRoomState(room);
@@ -212,6 +233,7 @@ export class RoomManager {
     if (!room) return;
 
     room.players.delete(session.playerId);
+    room.codenamesAssignments.delete(session.playerId);
 
     if (room.players.size === 0) {
       this.destroyRoom(room);
@@ -259,14 +281,12 @@ export class RoomManager {
     if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
 
     const { room } = ctx.data;
-
     if (partial.theme !== undefined) {
       if (!VALID_THEMES.includes(partial.theme)) {
         return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
       }
       room.chameleonSettings.theme = partial.theme;
     }
-
     if (partial.lastChance !== undefined) {
       room.chameleonSettings.lastChance = Boolean(partial.lastChance);
     }
@@ -283,7 +303,6 @@ export class RoomManager {
     if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
 
     const { room } = ctx.data;
-
     if (partial.theme !== undefined) {
       if (!VALID_THEMES.includes(partial.theme)) {
         return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
@@ -303,14 +322,12 @@ export class RoomManager {
     if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
 
     const { room } = ctx.data;
-
     if (partial.theme !== undefined) {
       if (!VALID_THEMES.includes(partial.theme)) {
         return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
       }
       room.wavelengthSettings.theme = partial.theme;
     }
-
     if (partial.rounds !== undefined) {
       const rounds = Number(partial.rounds);
       if (!VALID_WAVELENGTH_ROUNDS.includes(rounds)) {
@@ -318,6 +335,106 @@ export class RoomManager {
       }
       room.wavelengthSettings.rounds = rounds;
     }
+
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  public updateCodenamesSettings(
+    socketId: string,
+    partial: Partial<CodenamesSettings>
+  ): ActionResult {
+    const ctx = this.getHostSession(socketId);
+    if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
+
+    const { room } = ctx.data;
+    if (partial.theme !== undefined) {
+      if (!VALID_THEMES.includes(partial.theme)) {
+        return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
+      }
+      room.codenamesSettings.theme = partial.theme;
+    }
+    if (partial.assassinEnabled !== undefined) {
+      room.codenamesSettings.assassinEnabled = Boolean(partial.assassinEnabled);
+    }
+
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  public setCodenamesAssignment(
+    socketId: string,
+    payload: { targetPlayerId?: string; team: CodenamesTeam; role: CodenamesRole }
+  ): ActionResult {
+    const session = this.socketToSession.get(socketId);
+    if (!session) return { ok: false, error: 'Nicht mit einem Raum verbunden.' };
+
+    const room = this.rooms.get(session.roomCode);
+    if (!room) return { ok: false, error: 'Raum existiert nicht mehr.' };
+
+    if (room.activeGame) {
+      return { ok: false, error: 'Teams können nur in der Lobby geändert werden.' };
+    }
+
+    const targetId = payload.targetPlayerId ?? session.playerId;
+    if (targetId !== session.playerId && room.hostId !== session.playerId) {
+      return { ok: false, error: 'Nur der Host darf andere Spieler verschieben.' };
+    }
+
+    if (!room.players.has(targetId)) {
+      return { ok: false, error: 'Spieler nicht im Raum gefunden.' };
+    }
+
+    if (!VALID_TEAMS.includes(payload.team) || !VALID_ROLES.includes(payload.role)) {
+      return { ok: false, error: 'Ungültige Team- oder Rollenwahl.' };
+    }
+
+    // Pro Team maximal 1 Geheimdienstchef: bisherigen Chef zum Ermittler machen
+    if (payload.role === 'spymaster') {
+      for (const [pid, assign] of room.codenamesAssignments.entries()) {
+        if (pid !== targetId && assign.team === payload.team && assign.role === 'spymaster') {
+          room.codenamesAssignments.set(pid, {
+            team: payload.team,
+            role: 'operative',
+          });
+        }
+      }
+    }
+
+    room.codenamesAssignments.set(targetId, {
+      team: payload.team,
+      role: payload.role,
+    });
+
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  public randomizeCodenamesTeams(socketId: string): ActionResult {
+    const ctx = this.getHostSession(socketId);
+    if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
+
+    const { room } = ctx.data;
+    const shuffled = shuffle(Array.from(room.players.values()));
+    room.codenamesAssignments.clear();
+
+    const half = Math.ceil(shuffled.length / 2);
+    const redGroup = shuffled.slice(0, half);
+    const blueGroup = shuffled.slice(half);
+
+    redGroup.forEach((p, idx) => {
+      room.codenamesAssignments.set(p.id, {
+        team: 'red',
+        role: idx === 0 ? 'spymaster' : 'operative',
+      });
+    });
+
+    blueGroup.forEach((p, idx) => {
+      room.codenamesAssignments.set(p.id, {
+        team: 'blue',
+        role: idx === 0 ? 'spymaster' : 'operative',
+      });
+    });
 
     this.broadcastRoomState(room);
     return { ok: true };
@@ -346,12 +463,42 @@ export class RoomManager {
       return { ok: false, error: 'Dieses Spiel ist noch nicht freigeschaltet.' };
     }
 
-    const connectedCount = Array.from(room.players.values()).filter((p) => p.connected).length;
-    if (connectedCount < meta.minPlayers) {
+    const connectedPlayers = Array.from(room.players.values()).filter((p) => p.connected);
+    if (connectedPlayers.length < meta.minPlayers) {
       return {
         ok: false,
         error: `Für "${meta.name}" werden mindestens ${meta.minPlayers} verbundene Spieler benötigt.`,
       };
+    }
+
+    // Für Codenames: Sicherstellen, dass beide Teams je 1 Geheimdienstchef & >=1 Ermittler haben
+    if (gameId === 'codenames') {
+      for (const p of connectedPlayers) {
+        if (!room.codenamesAssignments.has(p.id)) {
+          this.autoAssignPlayerToCodenames(room, p.id);
+        }
+      }
+
+      const checkTeam = (team: CodenamesTeam) => {
+        const members = connectedPlayers.filter(
+          (p) => room.codenamesAssignments.get(p.id)?.team === team
+        );
+        const chefs = members.filter(
+          (p) => room.codenamesAssignments.get(p.id)?.role === 'spymaster'
+        );
+        const ops = members.filter(
+          (p) => room.codenamesAssignments.get(p.id)?.role === 'operative'
+        );
+        return chefs.length === 1 && ops.length >= 1;
+      };
+
+      if (!checkTeam('red') || !checkTeam('blue')) {
+        return {
+          ok: false,
+          error:
+            'Für Codenames braucht jedes Team genau 1 Geheimdienstchef und mind. 1 Ermittler. Nutze ggf. „Zufällig mischen“.',
+        };
+      }
     }
 
     room.activeGame?.destroy();
@@ -368,10 +515,17 @@ export class RoomManager {
       endGame: () => this.stopActiveGame(room),
     };
 
+    const assignmentsRecord: Record<string, CodenamesPlayerAssignment> = {};
+    for (const [pid, assign] of room.codenamesAssignments.entries()) {
+      assignmentsRecord[pid] = { ...assign };
+    }
+
     const instance = createGameInstance(gameId, gameContext, {
       chameleonSettings: { ...room.chameleonSettings },
       questionImposterSettings: { ...room.questionImposterSettings },
       wavelengthSettings: { ...room.wavelengthSettings },
+      codenamesSettings: { ...room.codenamesSettings },
+      codenamesAssignments: assignmentsRecord,
     });
     if (!instance) {
       return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
@@ -419,6 +573,11 @@ export class RoomManager {
       isHost: p.id === room.hostId,
     }));
 
+    const assignmentsRecord: Record<string, CodenamesPlayerAssignment> = {};
+    for (const [pid, assign] of room.codenamesAssignments.entries()) {
+      assignmentsRecord[pid] = { ...assign };
+    }
+
     for (const player of room.players.values()) {
       if (!player.connected || !player.socketId) continue;
 
@@ -435,6 +594,8 @@ export class RoomManager {
         chameleonSettings: { ...room.chameleonSettings },
         questionImposterSettings: { ...room.questionImposterSettings },
         wavelengthSettings: { ...room.wavelengthSettings },
+        codenamesSettings: { ...room.codenamesSettings },
+        codenamesAssignments: assignmentsRecord,
         activeGameId: room.activeGameId,
         gameState: personalizedGameState,
       };

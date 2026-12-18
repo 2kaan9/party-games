@@ -1,8 +1,11 @@
 ﻿import {
   Crown,
+  Eye,
   Lock,
   Play,
   RotateCcw,
+  Search,
+  Shuffle,
   SlidersHorizontal,
   Trophy,
   Users,
@@ -11,6 +14,9 @@ import {
   ChameleonSettings,
   ChameleonTheme,
   ClientRoomState,
+  CodenamesRole,
+  CodenamesSettings,
+  CodenamesTeam,
   GameId,
   QuestionImposterSettings,
   WavelengthSettings,
@@ -26,6 +32,13 @@ interface LobbyScreenProps {
     partial: Partial<QuestionImposterSettings>
   ) => void;
   onUpdateWavelengthSettings: (partial: Partial<WavelengthSettings>) => void;
+  onUpdateCodenamesSettings: (partial: Partial<CodenamesSettings>) => void;
+  onSetCodenamesAssignment: (
+    team: CodenamesTeam,
+    role: CodenamesRole,
+    targetPlayerId?: string
+  ) => void;
+  onRandomizeCodenamesTeams: () => void;
 }
 
 const THEME_OPTIONS: { value: ChameleonTheme; label: string }[] = [
@@ -44,14 +57,28 @@ export function LobbyScreen({
   onUpdateChameleonSettings,
   onUpdateQuestionImposterSettings,
   onUpdateWavelengthSettings,
+  onUpdateCodenamesSettings,
+  onSetCodenamesAssignment,
+  onRandomizeCodenamesTeams,
 }: LobbyScreenProps) {
   const isHost = roomState.hostId === roomState.myPlayerId;
   const connectedCount = roomState.players.filter((p) => p.connected).length;
   const sortedPlayers = [...roomState.players].sort((a, b) => b.score - a.score);
   const hasAnyScore = roomState.players.some((p) => p.score > 0);
+
   const chamSettings = roomState.chameleonSettings;
   const qiSettings = roomState.questionImposterSettings;
   const wlSettings = roomState.wavelengthSettings;
+  const cnSettings = roomState.codenamesSettings;
+  const cnAssignments = roomState.codenamesAssignments;
+  const myCnAssign = cnAssignments[roomState.myPlayerId];
+
+  const redMembers = roomState.players.filter(
+    (p) => cnAssignments[p.id]?.team === 'red'
+  );
+  const blueMembers = roomState.players.filter(
+    (p) => cnAssignments[p.id]?.team === 'blue'
+  );
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6">
@@ -102,11 +129,6 @@ export function LobbyScreen({
                         className={`h-2.5 w-2.5 shrink-0 rounded-full ${
                           player.connected ? 'bg-emerald-400' : 'bg-slate-600'
                         }`}
-                        title={
-                          player.connected
-                            ? 'Online'
-                            : 'Offline (wartet auf Reconnect)'
-                        }
                       />
                       <span className="truncate font-semibold text-white">
                         {player.name}
@@ -117,10 +139,7 @@ export function LobbyScreen({
                         )}
                       </span>
                       {player.isHost && (
-                        <span
-                          title="Raum-Host"
-                          className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-bold text-amber-300"
-                        >
+                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-bold text-amber-300">
                           <Crown className="h-3 w-3" />
                           Host
                         </span>
@@ -150,28 +169,27 @@ export function LobbyScreen({
 
         {/* Rechte Spalte: Spielauswahl + Einstellungen */}
         <section className="lg:col-span-8">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-xl font-extrabold text-white">
-                Minispiel wählen
-              </h2>
-              <p className="text-sm text-slate-400">
-                {isHost
-                  ? 'Du bist der Host. Wähle ein Spiel und passe ggf. die Optionen an.'
-                  : 'Warte darauf, dass der Host ein Minispiel startet…'}
-              </p>
-            </div>
+          <div className="mb-4">
+            <h2 className="text-xl font-extrabold text-white">Minispiel wählen</h2>
+            <p className="text-sm text-slate-400">
+              {isHost
+                ? 'Du bist der Host. Wähle ein Spiel und passe ggf. die Optionen an.'
+                : 'Warte darauf, dass der Host ein Minispiel startet (bei Codenames kannst du schon dein Team wählen).'}
+            </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             {roomState.availableGames.map((game) => {
               const enoughPlayers = connectedCount >= game.minPlayers;
               const canStart = isHost && game.implemented && enoughPlayers;
+              const isCodenames = game.id === 'codenames';
 
               return (
                 <div
                   key={game.id}
                   className={`flex flex-col justify-between rounded-2xl border p-5 transition ${
+                    isCodenames ? 'sm:col-span-2' : ''
+                  } ${
                     game.implemented
                       ? 'border-slate-700 bg-slate-900/90 hover:border-indigo-500/60'
                       : 'border-slate-800/70 bg-slate-900/40 opacity-60'
@@ -179,9 +197,7 @@ export function LobbyScreen({
                 >
                   <div>
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <h3 className="text-lg font-bold text-white">
-                        {game.name}
-                      </h3>
+                      <h3 className="text-lg font-bold text-white">{game.name}</h3>
                       {game.implemented ? (
                         <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
                           Bereit
@@ -195,44 +211,32 @@ export function LobbyScreen({
                     </div>
                     <p className="text-sm text-slate-400">{game.tagline}</p>
 
-                    {/* Lobby-Einstellungen für Das Chamäleon */}
+                    {/* Lobby-Einstellungen: Das Chamäleon */}
                     {game.id === 'chameleon' && (
                       <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
                         <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                           <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-400" />
                           <span>Einstellungen</span>
                         </div>
-
-                        <div>
-                          <span className="mb-1.5 block text-xs text-slate-400">
-                            Wortpaket
-                          </span>
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {THEME_OPTIONS.map((opt) => {
-                              const active = chamSettings.theme === opt.value;
-                              return (
-                                <button
-                                  key={opt.value}
-                                  type="button"
-                                  disabled={!isHost}
-                                  onClick={() =>
-                                    onUpdateChameleonSettings({
-                                      theme: opt.value,
-                                    })
-                                  }
-                                  className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                                    active
-                                      ? 'bg-indigo-600 text-white'
-                                      : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-                                  } disabled:cursor-default`}
-                                >
-                                  {opt.label}
-                                </button>
-                              );
-                            })}
-                          </div>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {THEME_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdateChameleonSettings({ theme: opt.value })
+                              }
+                              className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
+                                chamSettings.theme === opt.value
+                                  ? 'bg-indigo-600 text-white'
+                                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                              } disabled:cursor-default`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
                         </div>
-
                         <div className="flex items-center justify-between pt-0.5">
                           <span className="text-xs text-slate-300">
                             Letzte Chance (Wort erraten)
@@ -245,7 +249,7 @@ export function LobbyScreen({
                                 lastChance: !chamSettings.lastChance,
                               })
                             }
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold transition ${
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                               chamSettings.lastChance
                                 ? 'bg-emerald-500/20 text-emerald-300'
                                 : 'bg-slate-800 text-slate-400'
@@ -257,111 +261,300 @@ export function LobbyScreen({
                       </div>
                     )}
 
-                    {/* Lobby-Einstellungen für Fragen-Imposter */}
+                    {/* Lobby-Einstellungen: Fragen-Imposter */}
                     {game.id === 'question-imposter' && (
-                      <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                      <div className="mt-4 space-y-2.5 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
                         <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                           <SlidersHorizontal className="h-3.5 w-3.5 text-violet-400" />
-                          <span>Einstellungen</span>
+                          <span>Fragenpaket</span>
                         </div>
-
-                        <div>
-                          <span className="mb-1.5 block text-xs text-slate-400">
-                            Fragenpaket
-                          </span>
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {THEME_OPTIONS.map((opt) => {
-                              const active = qiSettings.theme === opt.value;
-                              return (
-                                <button
-                                  key={opt.value}
-                                  type="button"
-                                  disabled={!isHost}
-                                  onClick={() =>
-                                    onUpdateQuestionImposterSettings({
-                                      theme: opt.value,
-                                    })
-                                  }
-                                  className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                                    active
-                                      ? 'bg-violet-600 text-white'
-                                      : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-                                  } disabled:cursor-default`}
-                                >
-                                  {opt.label}
-                                </button>
-                              );
-                            })}
-                          </div>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {THEME_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdateQuestionImposterSettings({ theme: opt.value })
+                              }
+                              className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
+                                qiSettings.theme === opt.value
+                                  ? 'bg-violet-600 text-white'
+                                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                              } disabled:cursor-default`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
                         </div>
                       </div>
                     )}
 
-                    {/* Lobby-Einstellungen für Wavelength */}
+                    {/* Lobby-Einstellungen: Wavelength */}
                     {game.id === 'wavelength' && (
                       <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
                         <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                           <SlidersHorizontal className="h-3.5 w-3.5 text-sky-400" />
                           <span>Einstellungen</span>
                         </div>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {THEME_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdateWavelengthSettings({ theme: opt.value })
+                              }
+                              className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
+                                wlSettings.theme === opt.value
+                                  ? 'bg-sky-600 text-white'
+                                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                              } disabled:cursor-default`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-4 gap-1.5">
+                          {WAVELENGTH_ROUND_OPTIONS.map((count) => (
+                            <button
+                              key={count}
+                              type="button"
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdateWavelengthSettings({ rounds: count })
+                              }
+                              className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
+                                wlSettings.rounds === count
+                                  ? 'bg-sky-600 text-white'
+                                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                              } disabled:cursor-default`}
+                            >
+                              {count} R.
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
-                        <div>
-                          <span className="mb-1.5 block text-xs text-slate-400">
-                            Spektrum-Paket
-                          </span>
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {THEME_OPTIONS.map((opt) => {
-                              const active = wlSettings.theme === opt.value;
-                              return (
+                    {/* Lobby-Einstellungen + Team-/Rollenwahl: Codenames */}
+                    {isCodenames && (
+                      <div className="mt-4 space-y-4 rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            <SlidersHorizontal className="h-3.5 w-3.5 text-rose-400" />
+                            <span>Einstellungen & Teams</span>
+                          </div>
+
+                          {isHost && (
+                            <button
+                              type="button"
+                              onClick={onRandomizeCodenamesTeams}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-bold text-slate-200 transition hover:border-indigo-400 hover:text-white"
+                            >
+                              <Shuffle className="h-3.5 w-3.5" />
+                              <span>Zufällig mischen</span>
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Theme + Attentäter */}
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div>
+                            <span className="mb-1.5 block text-xs text-slate-400">
+                              Wortpaket
+                            </span>
+                            <div className="grid grid-cols-3 gap-1.5">
+                              {THEME_OPTIONS.map((opt) => (
                                 <button
                                   key={opt.value}
                                   type="button"
                                   disabled={!isHost}
                                   onClick={() =>
-                                    onUpdateWavelengthSettings({
-                                      theme: opt.value,
-                                    })
+                                    onUpdateCodenamesSettings({ theme: opt.value })
                                   }
                                   className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                                    active
-                                      ? 'bg-sky-600 text-white'
-                                      : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                                    cnSettings.theme === opt.value
+                                      ? 'bg-rose-600 text-white'
+                                      : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
                                   } disabled:cursor-default`}
                                 >
                                   {opt.label}
                                 </button>
-                              );
-                            })}
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2">
+                            <span className="text-xs text-slate-300">
+                              Schwarzer Attentäter
+                            </span>
+                            <button
+                              type="button"
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdateCodenamesSettings({
+                                  assassinEnabled: !cnSettings.assassinEnabled,
+                                })
+                              }
+                              className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                                cnSettings.assassinEnabled
+                                  ? 'bg-emerald-500/20 text-emerald-300'
+                                  : 'bg-slate-800 text-slate-400'
+                              } disabled:cursor-default`}
+                            >
+                              {cnSettings.assassinEnabled ? 'An' : 'Aus'}
+                            </button>
                           </div>
                         </div>
 
-                        <div>
-                          <span className="mb-1.5 block text-xs text-slate-400">
-                            Rundenanzahl
-                          </span>
-                          <div className="grid grid-cols-4 gap-1.5">
-                            {WAVELENGTH_ROUND_OPTIONS.map((count) => {
-                              const active = wlSettings.rounds === count;
-                              return (
-                                <button
-                                  key={count}
-                                  type="button"
-                                  disabled={!isHost}
-                                  onClick={() =>
-                                    onUpdateWavelengthSettings({
-                                      rounds: count,
-                                    })
-                                  }
-                                  className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
-                                    active
-                                      ? 'bg-sky-600 text-white'
-                                      : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-                                  } disabled:cursor-default`}
-                                >
-                                  {count}
-                                </button>
-                              );
-                            })}
+                        {/* Team-Spalten Rot & Blau */}
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          {/* Team Rot */}
+                          <div className="space-y-2 rounded-xl border border-rose-500/30 bg-rose-950/20 p-3">
+                            <p className="text-xs font-extrabold uppercase tracking-wider text-rose-300">
+                              Team Rot ({redMembers.length})
+                            </p>
+                            <div className="space-y-1">
+                              {redMembers.length > 0 ? (
+                                redMembers.map((p) => {
+                                  const role = cnAssignments[p.id]?.role;
+                                  return (
+                                    <div
+                                      key={p.id}
+                                      className="flex items-center justify-between rounded-lg bg-slate-950/70 px-2.5 py-1.5 text-xs"
+                                    >
+                                      <span className="font-semibold text-white">
+                                        {p.name}
+                                      </span>
+                                      <span
+                                        className={`inline-flex items-center gap-1 font-bold ${
+                                          role === 'spymaster'
+                                            ? 'text-amber-300'
+                                            : 'text-slate-400'
+                                        }`}
+                                      >
+                                        {role === 'spymaster' ? (
+                                          <>
+                                            <Eye className="h-3 w-3" /> Chef
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Search className="h-3 w-3" /> Ermittler
+                                          </>
+                                        )}
+                                      </span>
+                                    </div>
+                                  );
+                                })
+                              ) : (
+                                <p className="text-xs text-slate-500">Noch leer</p>
+                              )}
+                            </div>
+                            <div className="grid grid-cols-2 gap-1.5 pt-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onSetCodenamesAssignment('red', 'spymaster')
+                                }
+                                className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
+                                  myCnAssign?.team === 'red' &&
+                                  myCnAssign?.role === 'spymaster'
+                                    ? 'bg-rose-600 text-white'
+                                    : 'bg-slate-900 text-rose-200 hover:bg-rose-900/50'
+                                }`}
+                              >
+                                Als Chef
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onSetCodenamesAssignment('red', 'operative')
+                                }
+                                className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
+                                  myCnAssign?.team === 'red' &&
+                                  myCnAssign?.role === 'operative'
+                                    ? 'bg-rose-600 text-white'
+                                    : 'bg-slate-900 text-rose-200 hover:bg-rose-900/50'
+                                }`}
+                              >
+                                Als Ermittler
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Team Blau */}
+                          <div className="space-y-2 rounded-xl border border-sky-500/30 bg-sky-950/20 p-3">
+                            <p className="text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                              Team Blau ({blueMembers.length})
+                            </p>
+                            <div className="space-y-1">
+                              {blueMembers.length > 0 ? (
+                                blueMembers.map((p) => {
+                                  const role = cnAssignments[p.id]?.role;
+                                  return (
+                                    <div
+                                      key={p.id}
+                                      className="flex items-center justify-between rounded-lg bg-slate-950/70 px-2.5 py-1.5 text-xs"
+                                    >
+                                      <span className="font-semibold text-white">
+                                        {p.name}
+                                      </span>
+                                      <span
+                                        className={`inline-flex items-center gap-1 font-bold ${
+                                          role === 'spymaster'
+                                            ? 'text-amber-300'
+                                            : 'text-slate-400'
+                                        }`}
+                                      >
+                                        {role === 'spymaster' ? (
+                                          <>
+                                            <Eye className="h-3 w-3" /> Chef
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Search className="h-3 w-3" /> Ermittler
+                                          </>
+                                        )}
+                                      </span>
+                                    </div>
+                                  );
+                                })
+                              ) : (
+                                <p className="text-xs text-slate-500">Noch leer</p>
+                              )}
+                            </div>
+                            <div className="grid grid-cols-2 gap-1.5 pt-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onSetCodenamesAssignment('blue', 'spymaster')
+                                }
+                                className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
+                                  myCnAssign?.team === 'blue' &&
+                                  myCnAssign?.role === 'spymaster'
+                                    ? 'bg-sky-600 text-white'
+                                    : 'bg-slate-900 text-sky-200 hover:bg-sky-900/50'
+                                }`}
+                              >
+                                Als Chef
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onSetCodenamesAssignment('blue', 'operative')
+                                }
+                                className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
+                                  myCnAssign?.team === 'blue' &&
+                                  myCnAssign?.role === 'operative'
+                                    ? 'bg-sky-600 text-white'
+                                    : 'bg-slate-900 text-sky-200 hover:bg-sky-900/50'
+                                }`}
+                              >
+                                Als Ermittler
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </div>

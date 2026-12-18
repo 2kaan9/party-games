@@ -6,6 +6,7 @@ const BluffPoolGame_1 = require("../games/bluffPool/BluffPoolGame");
 const ChameleonGame_1 = require("../games/chameleon/ChameleonGame");
 const QuestionImposterGame_1 = require("../games/questionImposter/QuestionImposterGame");
 const WavelengthGame_1 = require("../games/wavelength/WavelengthGame");
+const CodenamesGame_1 = require("../games/codenames/CodenamesGame");
 exports.AVAILABLE_GAMES = [
     {
         id: 'bluff-pool',
@@ -45,7 +46,7 @@ exports.AVAILABLE_GAMES = [
         tagline: 'Zwei Teams, zwei Geheimdienstchefs, 25 Wörter – und ein tödlicher Attentäter.',
         minPlayers: 4,
         maxPlayers: 8,
-        implemented: false,
+        implemented: true,
     },
     {
         id: 'quiz-duell',
@@ -74,6 +75,8 @@ function createGameInstance(gameId, ctx, options) {
             return new QuestionImposterGame_1.QuestionImposterGame(ctx, options?.questionImposterSettings);
         case 'wavelength':
             return new WavelengthGame_1.WavelengthGame(ctx, options?.wavelengthSettings);
+        case 'codenames':
+            return new CodenamesGame_1.CodenamesGame(ctx, options?.codenamesSettings, options?.codenamesAssignments);
         default:
             return null;
     }

@@ -3,6 +3,9 @@ import {
   ActionResult,
   ChameleonSettings,
   ClientRoomState,
+  CodenamesRole,
+  CodenamesSettings,
+  CodenamesTeam,
   GameId,
   QuestionImposterSettings,
   WavelengthSettings,
@@ -120,9 +123,7 @@ export default function App() {
   const handleUpdateChameleonSettings = (partial: Partial<ChameleonSettings>) => {
     setError(null);
     socket.emit('room:updateChameleonSettings', partial, (res: ActionResult) => {
-      if (!res.ok) {
-        setError(res.error ?? 'Einstellungen konnten nicht aktualisiert werden.');
-      }
+      if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
     });
   };
 
@@ -134,46 +135,63 @@ export default function App() {
       'room:updateQuestionImposterSettings',
       partial,
       (res: ActionResult) => {
-        if (!res.ok) {
-          setError(res.error ?? 'Einstellungen konnten nicht aktualisiert werden.');
-        }
+        if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
       }
     );
   };
 
-  const handleUpdateWavelengthSettings = (
-    partial: Partial<WavelengthSettings>
-  ) => {
+  const handleUpdateWavelengthSettings = (partial: Partial<WavelengthSettings>) => {
     setError(null);
     socket.emit('room:updateWavelengthSettings', partial, (res: ActionResult) => {
-      if (!res.ok) {
-        setError(res.error ?? 'Einstellungen konnten nicht aktualisiert werden.');
+      if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
+    });
+  };
+
+  const handleUpdateCodenamesSettings = (partial: Partial<CodenamesSettings>) => {
+    setError(null);
+    socket.emit('room:updateCodenamesSettings', partial, (res: ActionResult) => {
+      if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
+    });
+  };
+
+  const handleSetCodenamesAssignment = (
+    team: CodenamesTeam,
+    role: CodenamesRole,
+    targetPlayerId?: string
+  ) => {
+    setError(null);
+    socket.emit(
+      'room:setCodenamesAssignment',
+      { team, role, targetPlayerId },
+      (res: ActionResult) => {
+        if (!res.ok) setError(res.error ?? 'Teamwechsel fehlgeschlagen.');
       }
+    );
+  };
+
+  const handleRandomizeCodenamesTeams = () => {
+    setError(null);
+    socket.emit('room:randomizeCodenamesTeams', (res: ActionResult) => {
+      if (!res.ok) setError(res.error ?? 'Mischen fehlgeschlagen.');
     });
   };
 
   const handleStartGame = (gameId: GameId) => {
     setError(null);
     socket.emit('room:startGame', { gameId }, (res: ActionResult) => {
-      if (!res.ok) {
-        setError(res.error ?? 'Spiel konnte nicht gestartet werden.');
-      }
+      if (!res.ok) setError(res.error ?? 'Spiel konnte nicht gestartet werden.');
     });
   };
 
   const handleEndGame = () => {
     socket.emit('room:endGame', (res: ActionResult) => {
-      if (!res.ok) {
-        setError(res.error ?? 'Aktion fehlgeschlagen.');
-      }
+      if (!res.ok) setError(res.error ?? 'Aktion fehlgeschlagen.');
     });
   };
 
   const handleResetScores = () => {
     socket.emit('room:resetScores', (res: ActionResult) => {
-      if (!res.ok) {
-        setError(res.error ?? 'Punkte konnten nicht zurückgesetzt werden.');
-      }
+      if (!res.ok) setError(res.error ?? 'Punkte konnten nicht zurückgesetzt werden.');
     });
   };
 
@@ -223,6 +241,9 @@ export default function App() {
           onUpdateChameleonSettings={handleUpdateChameleonSettings}
           onUpdateQuestionImposterSettings={handleUpdateQuestionImposterSettings}
           onUpdateWavelengthSettings={handleUpdateWavelengthSettings}
+          onUpdateCodenamesSettings={handleUpdateCodenamesSettings}
+          onSetCodenamesAssignment={handleSetCodenamesAssignment}
+          onRandomizeCodenamesTeams={handleRandomizeCodenamesTeams}
         />
       )}
     </div>
