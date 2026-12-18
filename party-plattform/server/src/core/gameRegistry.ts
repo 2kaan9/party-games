@@ -8,6 +8,7 @@
   PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
+  StadtLandFlussSettings,
   WavelengthSettings,
   WorldleSettings,
 } from '../../../shared/types';
@@ -21,6 +22,7 @@ import { QuizDuellGame } from '../games/quizDuell/QuizDuellGame';
 import { PantomimeGame } from '../games/pantomime/PantomimeGame';
 import { HigherLowerGame } from '../games/higherLower/HigherLowerGame';
 import { WorldleGame } from '../games/worldle/WorldleGame';
+import { StadtLandFlussGame } from '../games/stadtLandFluss/StadtLandFlussGame';
 
 export interface GameStartOptions {
   chameleonSettings?: ChameleonSettings;
@@ -32,6 +34,7 @@ export interface GameStartOptions {
   pantomimeSettings?: PantomimeSettings;
   higherLowerSettings?: HigherLowerSettings;
   worldleSettings?: WorldleSettings;
+  stadtLandFlussSettings?: StadtLandFlussSettings;
 }
 
 export const AVAILABLE_GAMES: GameMetadata[] = [
@@ -107,6 +110,14 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     maxPlayers: 10,
     implemented: true,
   },
+  {
+    id: 'stadt-land-fluss',
+    name: 'Stadt, Land, Fluss',
+    tagline: '5 Kategorien, ein Buchstabe, STOPP-Countdown und gemeinsames Veto-Voting im Call.',
+    minPlayers: 2,
+    maxPlayers: 10,
+    implemented: true,
+  },
 ];
 
 export function createGameInstance(
@@ -137,6 +148,8 @@ export function createGameInstance(
       return new HigherLowerGame(ctx, options?.higherLowerSettings);
     case 'worldle':
       return new WorldleGame(ctx, options?.worldleSettings);
+    case 'stadt-land-fluss':
+      return new StadtLandFlussGame(ctx, options?.stadtLandFlussSettings);
     default:
       return null;
   }

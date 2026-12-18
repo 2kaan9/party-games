@@ -22,6 +22,7 @@ import {
   PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
+  StadtLandFlussSettings,
   WavelengthSettings,
   WorldleDifficulty,
   WorldleSettings,
@@ -42,6 +43,9 @@ interface LobbyScreenProps {
   onUpdatePantomimeSettings: (partial: Partial<PantomimeSettings>) => void;
   onUpdateHigherLowerSettings: (partial: Partial<HigherLowerSettings>) => void;
   onUpdateWorldleSettings: (partial: Partial<WorldleSettings>) => void;
+  onUpdateStadtLandFlussSettings: (
+    partial: Partial<StadtLandFlussSettings>
+  ) => void;
   onSetCodenamesAssignment: (
     team: CodenamesTeam,
     role: CodenamesRole,
@@ -58,14 +62,46 @@ const THEME_OPTIONS: { value: ChameleonTheme; label: string }[] = [
 
 const WAVELENGTH_ROUND_OPTIONS = [4, 6, 8, 10];
 const QUIZ_ROUND_OPTIONS = [5, 10, 15];
-const PANTOMIME_SECOND_OPTIONS = [45, 60, 90] as const;
+const SECONDS_OPTIONS = [45, 60, 90] as const;
 const PANTOMIME_SKIP_OPTIONS = [1, 2, 3] as const;
 const HIGHER_LOWER_ROUND_OPTIONS = [8, 12, 16] as const;
-const WORLDLE_ROUND_OPTIONS = [3, 5, 8] as const;
+const ROUNDS_3_5_8 = [3, 5, 8] as const;
 const WORLDLE_DIFFICULTY_OPTIONS: { value: WorldleDifficulty; label: string }[] = [
   { value: 'easy', label: 'Bekannte' },
   { value: 'mixed', label: 'Alle Länder' },
 ];
+
+function ThemeSelector({
+  value,
+  disabled,
+  activeClass,
+  onChange,
+}: {
+  value: ChameleonTheme;
+  disabled: boolean;
+  activeClass: string;
+  onChange: (theme: ChameleonTheme) => void;
+}) {
+  return (
+    <div className="grid grid-cols-3 gap-1.5">
+      {THEME_OPTIONS.map((opt) => (
+        <button
+          key={opt.value}
+          type="button"
+          disabled={disabled}
+          onClick={() => onChange(opt.value)}
+          className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
+            value === opt.value
+              ? activeClass
+              : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+          } disabled:cursor-default`}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function LobbyScreen({
   roomState,
@@ -80,6 +116,7 @@ export function LobbyScreen({
   onUpdatePantomimeSettings,
   onUpdateHigherLowerSettings,
   onUpdateWorldleSettings,
+  onUpdateStadtLandFlussSettings,
   onSetCodenamesAssignment,
   onRandomizeCodenamesTeams,
 }: LobbyScreenProps) {
@@ -96,6 +133,7 @@ export function LobbyScreen({
   const pmSettings = roomState.pantomimeSettings;
   const hlSettings = roomState.higherLowerSettings;
   const wdSettings = roomState.worldleSettings;
+  const slfSettings = roomState.stadtLandFlussSettings;
   const cnAssignments = roomState.codenamesAssignments;
   const myCnAssign = cnAssignments[roomState.myPlayerId];
 
@@ -244,25 +282,14 @@ export function LobbyScreen({
                           <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-400" />
                           <span>Einstellungen</span>
                         </div>
-                        <div className="grid grid-cols-3 gap-1.5">
-                          {THEME_OPTIONS.map((opt) => (
-                            <button
-                              key={opt.value}
-                              type="button"
-                              disabled={!isHost}
-                              onClick={() =>
-                                onUpdateChameleonSettings({ theme: opt.value })
-                              }
-                              className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                                chamSettings.theme === opt.value
-                                  ? 'bg-indigo-600 text-white'
-                                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
-                              } disabled:cursor-default`}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
+                        <ThemeSelector
+                          value={chamSettings.theme}
+                          disabled={!isHost}
+                          activeClass="bg-indigo-600 text-white"
+                          onChange={(theme) =>
+                            onUpdateChameleonSettings({ theme })
+                          }
+                        />
                         <div className="flex items-center justify-between pt-0.5">
                           <span className="text-xs text-slate-300">
                             Letzte Chance (Wort erraten)
@@ -294,25 +321,14 @@ export function LobbyScreen({
                           <SlidersHorizontal className="h-3.5 w-3.5 text-violet-400" />
                           <span>Fragenpaket</span>
                         </div>
-                        <div className="grid grid-cols-3 gap-1.5">
-                          {THEME_OPTIONS.map((opt) => (
-                            <button
-                              key={opt.value}
-                              type="button"
-                              disabled={!isHost}
-                              onClick={() =>
-                                onUpdateQuestionImposterSettings({ theme: opt.value })
-                              }
-                              className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                                qiSettings.theme === opt.value
-                                  ? 'bg-violet-600 text-white'
-                                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
-                              } disabled:cursor-default`}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
+                        <ThemeSelector
+                          value={qiSettings.theme}
+                          disabled={!isHost}
+                          activeClass="bg-violet-600 text-white"
+                          onChange={(theme) =>
+                            onUpdateQuestionImposterSettings({ theme })
+                          }
+                        />
                       </div>
                     )}
 
@@ -323,25 +339,14 @@ export function LobbyScreen({
                           <SlidersHorizontal className="h-3.5 w-3.5 text-sky-400" />
                           <span>Einstellungen</span>
                         </div>
-                        <div className="grid grid-cols-3 gap-1.5">
-                          {THEME_OPTIONS.map((opt) => (
-                            <button
-                              key={opt.value}
-                              type="button"
-                              disabled={!isHost}
-                              onClick={() =>
-                                onUpdateWavelengthSettings({ theme: opt.value })
-                              }
-                              className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                                wlSettings.theme === opt.value
-                                  ? 'bg-sky-600 text-white'
-                                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
-                              } disabled:cursor-default`}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
+                        <ThemeSelector
+                          value={wlSettings.theme}
+                          disabled={!isHost}
+                          activeClass="bg-sky-600 text-white"
+                          onChange={(theme) =>
+                            onUpdateWavelengthSettings({ theme })
+                          }
+                        />
                         <div className="grid grid-cols-4 gap-1.5">
                           {WAVELENGTH_ROUND_OPTIONS.map((count) => (
                             <button
@@ -371,48 +376,32 @@ export function LobbyScreen({
                           <SlidersHorizontal className="h-3.5 w-3.5 text-amber-400" />
                           <span>Einstellungen</span>
                         </div>
+                        <ThemeSelector
+                          value={qdSettings.theme}
+                          disabled={!isHost}
+                          activeClass="bg-amber-600 text-white"
+                          onChange={(theme) =>
+                            onUpdateQuizDuellSettings({ theme })
+                          }
+                        />
                         <div className="grid grid-cols-3 gap-1.5">
-                          {THEME_OPTIONS.map((opt) => (
+                          {QUIZ_ROUND_OPTIONS.map((count) => (
                             <button
-                              key={opt.value}
+                              key={count}
                               type="button"
                               disabled={!isHost}
                               onClick={() =>
-                                onUpdateQuizDuellSettings({ theme: opt.value })
+                                onUpdateQuizDuellSettings({ rounds: count })
                               }
-                              className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                                qdSettings.theme === opt.value
+                              className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
+                                qdSettings.rounds === count
                                   ? 'bg-amber-600 text-white'
                                   : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
                               } disabled:cursor-default`}
                             >
-                              {opt.label}
+                              {count} Fragen
                             </button>
                           ))}
-                        </div>
-                        <div>
-                          <span className="mb-1.5 block text-xs text-slate-400">
-                            Anzahl Fragen
-                          </span>
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {QUIZ_ROUND_OPTIONS.map((count) => (
-                              <button
-                                key={count}
-                                type="button"
-                                disabled={!isHost}
-                                onClick={() =>
-                                  onUpdateQuizDuellSettings({ rounds: count })
-                                }
-                                className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
-                                  qdSettings.rounds === count
-                                    ? 'bg-amber-600 text-white'
-                                    : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
-                                } disabled:cursor-default`}
-                              >
-                                {count} Fragen
-                              </button>
-                            ))}
-                          </div>
                         </div>
                       </div>
                     )}
@@ -424,32 +413,21 @@ export function LobbyScreen({
                           <SlidersHorizontal className="h-3.5 w-3.5 text-fuchsia-400" />
                           <span>Einstellungen</span>
                         </div>
-                        <div className="grid grid-cols-3 gap-1.5">
-                          {THEME_OPTIONS.map((opt) => (
-                            <button
-                              key={opt.value}
-                              type="button"
-                              disabled={!isHost}
-                              onClick={() =>
-                                onUpdatePantomimeSettings({ theme: opt.value })
-                              }
-                              className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                                pmSettings.theme === opt.value
-                                  ? 'bg-fuchsia-600 text-white'
-                                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
-                              } disabled:cursor-default`}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
+                        <ThemeSelector
+                          value={pmSettings.theme}
+                          disabled={!isHost}
+                          activeClass="bg-fuchsia-600 text-white"
+                          onChange={(theme) =>
+                            onUpdatePantomimeSettings({ theme })
+                          }
+                        />
                         <div className="grid grid-cols-2 gap-2">
                           <div>
                             <span className="mb-1 block text-[11px] text-slate-400">
                               Zeit pro Zug
                             </span>
                             <div className="grid grid-cols-3 gap-1">
-                              {PANTOMIME_SECOND_OPTIONS.map((sec) => (
+                              {SECONDS_OPTIONS.map((sec) => (
                                 <button
                                   key={sec}
                                   type="button"
@@ -468,7 +446,6 @@ export function LobbyScreen({
                               ))}
                             </div>
                           </div>
-
                           <div>
                             <span className="mb-1 block text-[11px] text-slate-400">
                               Überspringen
@@ -506,48 +483,32 @@ export function LobbyScreen({
                           <SlidersHorizontal className="h-3.5 w-3.5 text-teal-400" />
                           <span>Einstellungen</span>
                         </div>
+                        <ThemeSelector
+                          value={hlSettings.theme}
+                          disabled={!isHost}
+                          activeClass="bg-teal-600 text-white"
+                          onChange={(theme) =>
+                            onUpdateHigherLowerSettings({ theme })
+                          }
+                        />
                         <div className="grid grid-cols-3 gap-1.5">
-                          {THEME_OPTIONS.map((opt) => (
+                          {HIGHER_LOWER_ROUND_OPTIONS.map((count) => (
                             <button
-                              key={opt.value}
+                              key={count}
                               type="button"
                               disabled={!isHost}
                               onClick={() =>
-                                onUpdateHigherLowerSettings({ theme: opt.value })
+                                onUpdateHigherLowerSettings({ rounds: count })
                               }
-                              className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                                hlSettings.theme === opt.value
+                              className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
+                                hlSettings.rounds === count
                                   ? 'bg-teal-600 text-white'
                                   : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
                               } disabled:cursor-default`}
                             >
-                              {opt.label}
+                              {count} Runden
                             </button>
                           ))}
-                        </div>
-                        <div>
-                          <span className="mb-1.5 block text-xs text-slate-400">
-                            Anzahl Vergleiche
-                          </span>
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {HIGHER_LOWER_ROUND_OPTIONS.map((count) => (
-                              <button
-                                key={count}
-                                type="button"
-                                disabled={!isHost}
-                                onClick={() =>
-                                  onUpdateHigherLowerSettings({ rounds: count })
-                                }
-                                className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
-                                  hlSettings.rounds === count
-                                    ? 'bg-teal-600 text-white'
-                                    : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
-                                } disabled:cursor-default`}
-                              >
-                                {count} Runden
-                              </button>
-                            ))}
-                          </div>
                         </div>
                       </div>
                     )}
@@ -559,52 +520,112 @@ export function LobbyScreen({
                           <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-400" />
                           <span>Einstellungen</span>
                         </div>
-                        <div>
-                          <span className="mb-1.5 block text-xs text-slate-400">
-                            Schwierigkeit
-                          </span>
-                          <div className="grid grid-cols-2 gap-1.5">
-                            {WORLDLE_DIFFICULTY_OPTIONS.map((opt) => (
-                              <button
-                                key={opt.value}
-                                type="button"
-                                disabled={!isHost}
-                                onClick={() =>
-                                  onUpdateWorldleSettings({ difficulty: opt.value })
-                                }
-                                className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                                  wdSettings.difficulty === opt.value
-                                    ? 'bg-emerald-600 text-white'
-                                    : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
-                                } disabled:cursor-default`}
-                              >
-                                {opt.label}
-                              </button>
-                            ))}
-                          </div>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {WORLDLE_DIFFICULTY_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdateWorldleSettings({ difficulty: opt.value })
+                              }
+                              className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
+                                wdSettings.difficulty === opt.value
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                              } disabled:cursor-default`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
                         </div>
-                        <div>
-                          <span className="mb-1.5 block text-xs text-slate-400">
-                            Anzahl Länder
-                          </span>
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {WORLDLE_ROUND_OPTIONS.map((count) => (
-                              <button
-                                key={count}
-                                type="button"
-                                disabled={!isHost}
-                                onClick={() =>
-                                  onUpdateWorldleSettings({ rounds: count })
-                                }
-                                className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
-                                  wdSettings.rounds === count
-                                    ? 'bg-emerald-600 text-white'
-                                    : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
-                                } disabled:cursor-default`}
-                              >
-                                {count} Länder
-                              </button>
-                            ))}
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {ROUNDS_3_5_8.map((count) => (
+                            <button
+                              key={count}
+                              type="button"
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdateWorldleSettings({ rounds: count })
+                              }
+                              className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
+                                wdSettings.rounds === count
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                              } disabled:cursor-default`}
+                            >
+                              {count} Länder
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Lobby-Einstellungen: Stadt, Land, Fluss */}
+                    {game.id === 'stadt-land-fluss' && (
+                      <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <SlidersHorizontal className="h-3.5 w-3.5 text-cyan-400" />
+                          <span>Einstellungen</span>
+                        </div>
+                        <ThemeSelector
+                          value={slfSettings.theme}
+                          disabled={!isHost}
+                          activeClass="bg-cyan-600 text-white"
+                          onChange={(theme) =>
+                            onUpdateStadtLandFlussSettings({ theme })
+                          }
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <span className="mb-1 block text-[11px] text-slate-400">
+                              Buchstaben
+                            </span>
+                            <div className="grid grid-cols-3 gap-1">
+                              {ROUNDS_3_5_8.map((count) => (
+                                <button
+                                  key={count}
+                                  type="button"
+                                  disabled={!isHost}
+                                  onClick={() =>
+                                    onUpdateStadtLandFlussSettings({ rounds: count })
+                                  }
+                                  className={`rounded-lg px-1.5 py-1.5 font-mono text-xs font-bold transition ${
+                                    slfSettings.rounds === count
+                                      ? 'bg-cyan-600 text-white'
+                                      : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                                  } disabled:cursor-default`}
+                                >
+                                  {count}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <div>
+                            <span className="mb-1 block text-[11px] text-slate-400">
+                              Zeit / Runde
+                            </span>
+                            <div className="grid grid-cols-3 gap-1">
+                              {SECONDS_OPTIONS.map((sec) => (
+                                <button
+                                  key={sec}
+                                  type="button"
+                                  disabled={!isHost}
+                                  onClick={() =>
+                                    onUpdateStadtLandFlussSettings({
+                                      roundSeconds: sec,
+                                    })
+                                  }
+                                  className={`rounded-lg px-1.5 py-1.5 font-mono text-xs font-bold transition ${
+                                    slfSettings.roundSeconds === sec
+                                      ? 'bg-cyan-600 text-white'
+                                      : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                                  } disabled:cursor-default`}
+                                >
+                                  {sec}s
+                                </button>
+                              ))}
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -636,25 +657,14 @@ export function LobbyScreen({
                             <span className="mb-1.5 block text-xs text-slate-400">
                               Wortpaket
                             </span>
-                            <div className="grid grid-cols-3 gap-1.5">
-                              {THEME_OPTIONS.map((opt) => (
-                                <button
-                                  key={opt.value}
-                                  type="button"
-                                  disabled={!isHost}
-                                  onClick={() =>
-                                    onUpdateCodenamesSettings({ theme: opt.value })
-                                  }
-                                  className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                                    cnSettings.theme === opt.value
-                                      ? 'bg-rose-600 text-white'
-                                      : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
-                                  } disabled:cursor-default`}
-                                >
-                                  {opt.label}
-                                </button>
-                              ))}
-                            </div>
+                            <ThemeSelector
+                              value={cnSettings.theme}
+                              disabled={!isHost}
+                              activeClass="bg-rose-600 text-white"
+                              onChange={(theme) =>
+                                onUpdateCodenamesSettings({ theme })
+                              }
+                            />
                           </div>
 
                           <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2">

@@ -10,7 +10,8 @@ export type GameId =
   | 'quiz-duell'
   | 'pantomime'
   | 'higher-lower'
-  | 'worldle';
+  | 'worldle'
+  | 'stadt-land-fluss';
 
 export interface GameMetadata {
   id: GameId;
@@ -565,15 +566,80 @@ export interface WorldleClientState {
   endsAt: number | null;
   continentHint: string;
   populationHint: string;
-  capitalHint: string | null; // Erst ab Versuch 4 oder REVEAL sichtbar
+  capitalHint: string | null;
   countryChoices: WorldleCountryChoice[];
   myGuesses: WorldleGuessFeedback[];
   mySolved: boolean;
   myExhausted: boolean;
   playerProgress: WorldlePlayerProgress[];
-  revealedCountry: WorldleRevealedCountry | null; // ANTI-CHEAT: In GUESS strikt null!
+  revealedCountry: WorldleRevealedCountry | null;
   playerReveals: WorldlePlayerReveal[];
   leaderboard: WorldlePlayerSummary[];
+}
+
+// ==========================================
+// SPIEL 10: STADT, LAND, FLUSS
+// ==========================================
+
+export type StadtLandFlussTheme = 'normal' | 'anime' | 'gemischt';
+export type StadtLandFlussPhase = 'FILL' | 'REVIEW' | 'RESULT';
+export type StadtLandFlussScoreReason =
+  | 'SOLE'
+  | 'UNIQUE'
+  | 'DUPLICATE'
+  | 'EMPTY'
+  | 'WRONG_LETTER'
+  | 'VETOED';
+
+export interface StadtLandFlussSettings {
+  theme: StadtLandFlussTheme;
+  rounds: 3 | 5 | 8;
+  roundSeconds: 45 | 60 | 90;
+}
+
+export interface StadtLandFlussReviewCell {
+  playerId: string;
+  playerName: string;
+  rawText: string;
+  autoInvalid: boolean;
+  invalidReason: 'EMPTY' | 'WRONG_LETTER' | null;
+  vetoVoterIds: string[];
+  vetoThreshold: number;
+  isVetoed: boolean;
+  points: number;
+  scoreReason: StadtLandFlussScoreReason;
+}
+
+export interface StadtLandFlussReviewCategory {
+  categoryIndex: number;
+  categoryName: string;
+  cells: StadtLandFlussReviewCell[];
+}
+
+export interface StadtLandFlussPlayerSummary {
+  playerId: string;
+  name: string;
+  roundDelta: number;
+  matchScore: number;
+  validCount: number;
+  uniqueCount: number;
+}
+
+export interface StadtLandFlussClientState {
+  phase: StadtLandFlussPhase;
+  round: number;
+  totalRounds: number;
+  settings: StadtLandFlussSettings;
+  letter: string;
+  categories: string[];
+  roundDurationMs: number;
+  endsAt: number | null;
+  stoppedByName: string | null;
+  hasSubmitted: boolean;
+  submittedPlayerIds: string[];
+  myAnswers: string[];
+  reviewCategories: StadtLandFlussReviewCategory[]; // ANTI-CHEAT: In FILL strikt []!
+  leaderboard: StadtLandFlussPlayerSummary[];
 }
 
 export type ActiveGameClientState =
@@ -585,7 +651,8 @@ export type ActiveGameClientState =
   | QuizDuellClientState
   | PantomimeClientState
   | HigherLowerClientState
-  | WorldleClientState;
+  | WorldleClientState
+  | StadtLandFlussClientState;
 
 export interface ClientRoomState {
   roomCode: string;
@@ -602,6 +669,7 @@ export interface ClientRoomState {
   pantomimeSettings: PantomimeSettings;
   higherLowerSettings: HigherLowerSettings;
   worldleSettings: WorldleSettings;
+  stadtLandFlussSettings: StadtLandFlussSettings;
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }

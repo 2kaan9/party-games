@@ -14,6 +14,7 @@ import {
   PublicPlayer,
   QuestionImposterSettings,
   QuizDuellSettings,
+  StadtLandFlussSettings,
   WavelengthSettings,
   WorldleSettings,
 } from '../../../shared/types';
@@ -33,6 +34,7 @@ interface Room {
   pantomimeSettings: PantomimeSettings;
   higherLowerSettings: HigherLowerSettings;
   worldleSettings: WorldleSettings;
+  stadtLandFlussSettings: StadtLandFlussSettings;
   activeGameId: GameId | null;
   activeGame: GameModule | null;
   cleanupTimer: NodeJS.Timeout | null;
@@ -44,10 +46,10 @@ const EMPTY_ROOM_TTL_MS = 10 * 60 * 1000;
 const VALID_THEMES = ['normal', 'anime', 'gemischt'] as const;
 const VALID_WAVELENGTH_ROUNDS = [4, 6, 8, 10];
 const VALID_QUIZ_ROUNDS = [5, 10, 15];
-const VALID_PANTOMIME_SECONDS = [45, 60, 90] as const;
+const VALID_SECONDS_45_60_90 = [45, 60, 90] as const;
 const VALID_PANTOMIME_SKIPS = [1, 2, 3] as const;
 const VALID_HIGHER_LOWER_ROUNDS = [8, 12, 16] as const;
-const VALID_WORLDLE_ROUNDS = [3, 5, 8] as const;
+const VALID_ROUNDS_3_5_8 = [3, 5, 8] as const;
 const VALID_WORLDLE_DIFFICULTIES = ['easy', 'mixed'] as const;
 const VALID_TEAMS: CodenamesTeam[] = ['red', 'blue'];
 const VALID_ROLES: CodenamesRole[] = ['spymaster', 'operative'];
@@ -133,6 +135,7 @@ export class RoomManager {
       pantomimeSettings: { theme: 'normal', roundSeconds: 60, skipsAllowed: 2 },
       higherLowerSettings: { theme: 'normal', rounds: 12 },
       worldleSettings: { rounds: 5, difficulty: 'mixed' },
+      stadtLandFlussSettings: { theme: 'normal', rounds: 5, roundSeconds: 60 },
       activeGameId: null,
       activeGame: null,
       cleanupTimer: null,
@@ -422,7 +425,7 @@ export class RoomManager {
     }
     if (partial.roundSeconds !== undefined) {
       const secs = Number(partial.roundSeconds);
-      if (!VALID_PANTOMIME_SECONDS.includes(secs as 45 | 60 | 90)) {
+      if (!VALID_SECONDS_45_60_90.includes(secs as 45 | 60 | 90)) {
         return { ok: false, error: 'Ungültige Rundendauer ausgewählt.' };
       }
       room.pantomimeSettings.roundSeconds = secs as 45 | 60 | 90;
@@ -475,7 +478,7 @@ export class RoomManager {
     const { room } = ctx.data;
     if (partial.rounds !== undefined) {
       const rounds = Number(partial.rounds);
-      if (!VALID_WORLDLE_ROUNDS.includes(rounds as 3 | 5 | 8)) {
+      if (!VALID_ROUNDS_3_5_8.includes(rounds as 3 | 5 | 8)) {
         return { ok: false, error: 'Ungültige Rundenanzahl ausgewählt.' };
       }
       room.worldleSettings.rounds = rounds as 3 | 5 | 8;
@@ -485,6 +488,39 @@ export class RoomManager {
         return { ok: false, error: 'Ungültige Schwierigkeit ausgewählt.' };
       }
       room.worldleSettings.difficulty = partial.difficulty;
+    }
+
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  public updateStadtLandFlussSettings(
+    socketId: string,
+    partial: Partial<StadtLandFlussSettings>
+  ): ActionResult {
+    const ctx = this.getHostSession(socketId);
+    if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
+
+    const { room } = ctx.data;
+    if (partial.theme !== undefined) {
+      if (!VALID_THEMES.includes(partial.theme)) {
+        return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
+      }
+      room.stadtLandFlussSettings.theme = partial.theme;
+    }
+    if (partial.rounds !== undefined) {
+      const rounds = Number(partial.rounds);
+      if (!VALID_ROUNDS_3_5_8.includes(rounds as 3 | 5 | 8)) {
+        return { ok: false, error: 'Ungültige Rundenanzahl ausgewählt.' };
+      }
+      room.stadtLandFlussSettings.rounds = rounds as 3 | 5 | 8;
+    }
+    if (partial.roundSeconds !== undefined) {
+      const secs = Number(partial.roundSeconds);
+      if (!VALID_SECONDS_45_60_90.includes(secs as 45 | 60 | 90)) {
+        return { ok: false, error: 'Ungültige Rundendauer ausgewählt.' };
+      }
+      room.stadtLandFlussSettings.roundSeconds = secs as 45 | 60 | 90;
     }
 
     this.broadcastRoomState(room);
@@ -657,6 +693,7 @@ export class RoomManager {
       pantomimeSettings: { ...room.pantomimeSettings },
       higherLowerSettings: { ...room.higherLowerSettings },
       worldleSettings: { ...room.worldleSettings },
+      stadtLandFlussSettings: { ...room.stadtLandFlussSettings },
     });
     if (!instance) {
       return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
@@ -731,6 +768,7 @@ export class RoomManager {
         pantomimeSettings: { ...room.pantomimeSettings },
         higherLowerSettings: { ...room.higherLowerSettings },
         worldleSettings: { ...room.worldleSettings },
+        stadtLandFlussSettings: { ...room.stadtLandFlussSettings },
         activeGameId: room.activeGameId,
         gameState: personalizedGameState,
       };

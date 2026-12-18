@@ -13,6 +13,7 @@ import {
   PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
+  StadtLandFlussSettings,
   WavelengthSettings,
   WorldleSettings,
 } from '../../shared/types';
@@ -145,6 +146,16 @@ io.on('connection', (socket) => {
     'room:updateWorldleSettings',
     (payload: Partial<WorldleSettings>, callback?: (res: ActionResult) => void) => {
       callback?.(roomManager.updateWorldleSettings(socket.id, payload));
+    }
+  );
+
+  socket.on(
+    'room:updateStadtLandFlussSettings',
+    (
+      payload: Partial<StadtLandFlussSettings>,
+      callback?: (res: ActionResult) => void
+    ) => {
+      callback?.(roomManager.updateStadtLandFlussSettings(socket.id, payload));
     }
   );
 

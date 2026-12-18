@@ -11,6 +11,7 @@ const QuizDuellGame_1 = require("../games/quizDuell/QuizDuellGame");
 const PantomimeGame_1 = require("../games/pantomime/PantomimeGame");
 const HigherLowerGame_1 = require("../games/higherLower/HigherLowerGame");
 const WorldleGame_1 = require("../games/worldle/WorldleGame");
+const StadtLandFlussGame_1 = require("../games/stadtLandFluss/StadtLandFlussGame");
 exports.AVAILABLE_GAMES = [
     {
         id: 'bluff-pool',
@@ -84,6 +85,14 @@ exports.AVAILABLE_GAMES = [
         maxPlayers: 10,
         implemented: true,
     },
+    {
+        id: 'stadt-land-fluss',
+        name: 'Stadt, Land, Fluss',
+        tagline: '5 Kategorien, ein Buchstabe, STOPP-Countdown und gemeinsames Veto-Voting im Call.',
+        minPlayers: 2,
+        maxPlayers: 10,
+        implemented: true,
+    },
 ];
 function createGameInstance(gameId, ctx, options) {
     switch (gameId) {
@@ -105,6 +114,8 @@ function createGameInstance(gameId, ctx, options) {
             return new HigherLowerGame_1.HigherLowerGame(ctx, options?.higherLowerSettings);
         case 'worldle':
             return new WorldleGame_1.WorldleGame(ctx, options?.worldleSettings);
+        case 'stadt-land-fluss':
+            return new StadtLandFlussGame_1.StadtLandFlussGame(ctx, options?.stadtLandFlussSettings);
         default:
             return null;
     }

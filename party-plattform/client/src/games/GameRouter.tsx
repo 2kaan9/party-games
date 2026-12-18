@@ -8,6 +8,7 @@
   PantomimeClientState,
   QuestionImposterClientState,
   QuizDuellClientState,
+  StadtLandFlussClientState,
   WavelengthClientState,
   WorldleClientState,
 } from '../../../shared/types';
@@ -20,6 +21,7 @@ import { QuizDuellView } from './quizDuell/QuizDuellView';
 import { PantomimeView } from './pantomime/PantomimeView';
 import { HigherLowerView } from './higherLower/HigherLowerView';
 import { WorldleView } from './worldle/WorldleView';
+import { StadtLandFlussView } from './stadtLandFluss/StadtLandFlussView';
 
 interface GameRouterProps {
   roomState: ClientRoomState;
@@ -114,6 +116,15 @@ export function GameRouter({
         <WorldleView
           roomState={roomState}
           gameState={roomState.gameState as WorldleClientState}
+          onGameAction={onGameAction}
+          onEndGame={onEndGame}
+        />
+      );
+    case 'stadt-land-fluss':
+      return (
+        <StadtLandFlussView
+          roomState={roomState}
+          gameState={roomState.gameState as StadtLandFlussClientState}
           onGameAction={onGameAction}
           onEndGame={onEndGame}
         />

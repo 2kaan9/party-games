@@ -11,6 +11,7 @@ import {
   PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
+  StadtLandFlussSettings,
   WavelengthSettings,
   WorldleSettings,
 } from '../../shared/types';
@@ -124,66 +125,9 @@ export default function App() {
     setError(null);
   };
 
-  const handleUpdateChameleonSettings = (partial: Partial<ChameleonSettings>) => {
+  const emitSettingUpdate = (event: string, partial: unknown) => {
     setError(null);
-    socket.emit('room:updateChameleonSettings', partial, (res: ActionResult) => {
-      if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
-    });
-  };
-
-  const handleUpdateQuestionImposterSettings = (
-    partial: Partial<QuestionImposterSettings>
-  ) => {
-    setError(null);
-    socket.emit(
-      'room:updateQuestionImposterSettings',
-      partial,
-      (res: ActionResult) => {
-        if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
-      }
-    );
-  };
-
-  const handleUpdateWavelengthSettings = (partial: Partial<WavelengthSettings>) => {
-    setError(null);
-    socket.emit('room:updateWavelengthSettings', partial, (res: ActionResult) => {
-      if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
-    });
-  };
-
-  const handleUpdateCodenamesSettings = (partial: Partial<CodenamesSettings>) => {
-    setError(null);
-    socket.emit('room:updateCodenamesSettings', partial, (res: ActionResult) => {
-      if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
-    });
-  };
-
-  const handleUpdateQuizDuellSettings = (partial: Partial<QuizDuellSettings>) => {
-    setError(null);
-    socket.emit('room:updateQuizDuellSettings', partial, (res: ActionResult) => {
-      if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
-    });
-  };
-
-  const handleUpdatePantomimeSettings = (partial: Partial<PantomimeSettings>) => {
-    setError(null);
-    socket.emit('room:updatePantomimeSettings', partial, (res: ActionResult) => {
-      if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
-    });
-  };
-
-  const handleUpdateHigherLowerSettings = (
-    partial: Partial<HigherLowerSettings>
-  ) => {
-    setError(null);
-    socket.emit('room:updateHigherLowerSettings', partial, (res: ActionResult) => {
-      if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
-    });
-  };
-
-  const handleUpdateWorldleSettings = (partial: Partial<WorldleSettings>) => {
-    setError(null);
-    socket.emit('room:updateWorldleSettings', partial, (res: ActionResult) => {
+    socket.emit(event, partial, (res: ActionResult) => {
       if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
     });
   };
@@ -272,14 +216,33 @@ export default function App() {
           error={error}
           onStartGame={handleStartGame}
           onResetScores={handleResetScores}
-          onUpdateChameleonSettings={handleUpdateChameleonSettings}
-          onUpdateQuestionImposterSettings={handleUpdateQuestionImposterSettings}
-          onUpdateWavelengthSettings={handleUpdateWavelengthSettings}
-          onUpdateCodenamesSettings={handleUpdateCodenamesSettings}
-          onUpdateQuizDuellSettings={handleUpdateQuizDuellSettings}
-          onUpdatePantomimeSettings={handleUpdatePantomimeSettings}
-          onUpdateHigherLowerSettings={handleUpdateHigherLowerSettings}
-          onUpdateWorldleSettings={handleUpdateWorldleSettings}
+          onUpdateChameleonSettings={(p: Partial<ChameleonSettings>) =>
+            emitSettingUpdate('room:updateChameleonSettings', p)
+          }
+          onUpdateQuestionImposterSettings={(
+            p: Partial<QuestionImposterSettings>
+          ) => emitSettingUpdate('room:updateQuestionImposterSettings', p)}
+          onUpdateWavelengthSettings={(p: Partial<WavelengthSettings>) =>
+            emitSettingUpdate('room:updateWavelengthSettings', p)
+          }
+          onUpdateCodenamesSettings={(p: Partial<CodenamesSettings>) =>
+            emitSettingUpdate('room:updateCodenamesSettings', p)
+          }
+          onUpdateQuizDuellSettings={(p: Partial<QuizDuellSettings>) =>
+            emitSettingUpdate('room:updateQuizDuellSettings', p)
+          }
+          onUpdatePantomimeSettings={(p: Partial<PantomimeSettings>) =>
+            emitSettingUpdate('room:updatePantomimeSettings', p)
+          }
+          onUpdateHigherLowerSettings={(p: Partial<HigherLowerSettings>) =>
+            emitSettingUpdate('room:updateHigherLowerSettings', p)
+          }
+          onUpdateWorldleSettings={(p: Partial<WorldleSettings>) =>
+            emitSettingUpdate('room:updateWorldleSettings', p)
+          }
+          onUpdateStadtLandFlussSettings={(
+            p: Partial<StadtLandFlussSettings>
+          ) => emitSettingUpdate('room:updateStadtLandFlussSettings', p)}
           onSetCodenamesAssignment={handleSetCodenamesAssignment}
           onRandomizeCodenamesTeams={handleRandomizeCodenamesTeams}
         />
