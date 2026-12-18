@@ -9,6 +9,7 @@
   QuestionImposterClientState,
   QuizDuellClientState,
   WavelengthClientState,
+  WorldleClientState,
 } from '../../../shared/types';
 import { BluffPoolView } from './bluffPool/BluffPoolView';
 import { ChameleonView } from './chameleon/ChameleonView';
@@ -18,6 +19,7 @@ import { CodenamesView } from './codenames/CodenamesView';
 import { QuizDuellView } from './quizDuell/QuizDuellView';
 import { PantomimeView } from './pantomime/PantomimeView';
 import { HigherLowerView } from './higherLower/HigherLowerView';
+import { WorldleView } from './worldle/WorldleView';
 
 interface GameRouterProps {
   roomState: ClientRoomState;
@@ -103,6 +105,15 @@ export function GameRouter({
         <HigherLowerView
           roomState={roomState}
           gameState={roomState.gameState as HigherLowerClientState}
+          onGameAction={onGameAction}
+          onEndGame={onEndGame}
+        />
+      );
+    case 'worldle':
+      return (
+        <WorldleView
+          roomState={roomState}
+          gameState={roomState.gameState as WorldleClientState}
           onGameAction={onGameAction}
           onEndGame={onEndGame}
         />

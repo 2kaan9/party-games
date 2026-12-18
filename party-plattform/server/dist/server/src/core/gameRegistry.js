@@ -10,13 +10,14 @@ const CodenamesGame_1 = require("../games/codenames/CodenamesGame");
 const QuizDuellGame_1 = require("../games/quizDuell/QuizDuellGame");
 const PantomimeGame_1 = require("../games/pantomime/PantomimeGame");
 const HigherLowerGame_1 = require("../games/higherLower/HigherLowerGame");
+const WorldleGame_1 = require("../games/worldle/WorldleGame");
 exports.AVAILABLE_GAMES = [
     {
         id: 'bluff-pool',
         name: 'Bluff-Pool',
         tagline: 'Erfinde glaubwürdige Lügen zu kuriosen Fakten und täusche deine Freunde.',
         minPlayers: 2,
-        maxPlayers: 8,
+        maxPlayers: 10,
         implemented: true,
     },
     {
@@ -24,7 +25,7 @@ exports.AVAILABLE_GAMES = [
         name: 'Das Chamäleon',
         tagline: 'Alle kennen das geheime Wort – bis auf einen. Enttarnt den Imposter.',
         minPlayers: 3,
-        maxPlayers: 8,
+        maxPlayers: 10,
         implemented: true,
     },
     {
@@ -32,7 +33,7 @@ exports.AVAILABLE_GAMES = [
         name: 'Fragen-Imposter',
         tagline: 'Alle beantworten dieselbe Frage – außer einer Person. Findet die verdächtige Antwort.',
         minPlayers: 3,
-        maxPlayers: 8,
+        maxPlayers: 10,
         implemented: true,
     },
     {
@@ -40,7 +41,7 @@ exports.AVAILABLE_GAMES = [
         name: 'Wavelength',
         tagline: 'Lies Gedanken auf einer Skala von 0 bis 100 mit nur einem einzigen Hinweis.',
         minPlayers: 2,
-        maxPlayers: 8,
+        maxPlayers: 10,
         implemented: true,
     },
     {
@@ -48,7 +49,7 @@ exports.AVAILABLE_GAMES = [
         name: 'Codenames',
         tagline: 'Zwei Teams, zwei Geheimdienstchefs, 25 Wörter – und ein tödlicher Attentäter.',
         minPlayers: 4,
-        maxPlayers: 8,
+        maxPlayers: 10,
         implemented: true,
     },
     {
@@ -75,6 +76,14 @@ exports.AVAILABLE_GAMES = [
         maxPlayers: 10,
         implemented: true,
     },
+    {
+        id: 'worldle',
+        name: 'Worldle',
+        tagline: 'Errate das geheime Land in 6 Versuchen anhand von Distanz, Himmelsrichtung und Hinweisen.',
+        minPlayers: 2,
+        maxPlayers: 10,
+        implemented: true,
+    },
 ];
 function createGameInstance(gameId, ctx, options) {
     switch (gameId) {
@@ -94,6 +103,8 @@ function createGameInstance(gameId, ctx, options) {
             return new PantomimeGame_1.PantomimeGame(ctx, options?.pantomimeSettings);
         case 'higher-lower':
             return new HigherLowerGame_1.HigherLowerGame(ctx, options?.higherLowerSettings);
+        case 'worldle':
+            return new WorldleGame_1.WorldleGame(ctx, options?.worldleSettings);
         default:
             return null;
     }

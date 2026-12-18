@@ -15,6 +15,7 @@ import {
   QuestionImposterSettings,
   QuizDuellSettings,
   WavelengthSettings,
+  WorldleSettings,
 } from '../../../shared/types';
 import { GameContext, GameModule, InternalPlayer } from './GameModule';
 import { AVAILABLE_GAMES, createGameInstance } from './gameRegistry';
@@ -31,6 +32,7 @@ interface Room {
   quizDuellSettings: QuizDuellSettings;
   pantomimeSettings: PantomimeSettings;
   higherLowerSettings: HigherLowerSettings;
+  worldleSettings: WorldleSettings;
   activeGameId: GameId | null;
   activeGame: GameModule | null;
   cleanupTimer: NodeJS.Timeout | null;
@@ -45,6 +47,8 @@ const VALID_QUIZ_ROUNDS = [5, 10, 15];
 const VALID_PANTOMIME_SECONDS = [45, 60, 90] as const;
 const VALID_PANTOMIME_SKIPS = [1, 2, 3] as const;
 const VALID_HIGHER_LOWER_ROUNDS = [8, 12, 16] as const;
+const VALID_WORLDLE_ROUNDS = [3, 5, 8] as const;
+const VALID_WORLDLE_DIFFICULTIES = ['easy', 'mixed'] as const;
 const VALID_TEAMS: CodenamesTeam[] = ['red', 'blue'];
 const VALID_ROLES: CodenamesRole[] = ['spymaster', 'operative'];
 
@@ -128,6 +132,7 @@ export class RoomManager {
       quizDuellSettings: { theme: 'normal', rounds: 10 },
       pantomimeSettings: { theme: 'normal', roundSeconds: 60, skipsAllowed: 2 },
       higherLowerSettings: { theme: 'normal', rounds: 12 },
+      worldleSettings: { rounds: 5, difficulty: 'mixed' },
       activeGameId: null,
       activeGame: null,
       cleanupTimer: null,
@@ -460,6 +465,32 @@ export class RoomManager {
     return { ok: true };
   }
 
+  public updateWorldleSettings(
+    socketId: string,
+    partial: Partial<WorldleSettings>
+  ): ActionResult {
+    const ctx = this.getHostSession(socketId);
+    if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
+
+    const { room } = ctx.data;
+    if (partial.rounds !== undefined) {
+      const rounds = Number(partial.rounds);
+      if (!VALID_WORLDLE_ROUNDS.includes(rounds as 3 | 5 | 8)) {
+        return { ok: false, error: 'Ungültige Rundenanzahl ausgewählt.' };
+      }
+      room.worldleSettings.rounds = rounds as 3 | 5 | 8;
+    }
+    if (partial.difficulty !== undefined) {
+      if (!VALID_WORLDLE_DIFFICULTIES.includes(partial.difficulty)) {
+        return { ok: false, error: 'Ungültige Schwierigkeit ausgewählt.' };
+      }
+      room.worldleSettings.difficulty = partial.difficulty;
+    }
+
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
   public setCodenamesAssignment(
     socketId: string,
     payload: { targetPlayerId?: string; team: CodenamesTeam; role: CodenamesRole }
@@ -625,6 +656,7 @@ export class RoomManager {
       quizDuellSettings: { ...room.quizDuellSettings },
       pantomimeSettings: { ...room.pantomimeSettings },
       higherLowerSettings: { ...room.higherLowerSettings },
+      worldleSettings: { ...room.worldleSettings },
     });
     if (!instance) {
       return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
@@ -698,6 +730,7 @@ export class RoomManager {
         quizDuellSettings: { ...room.quizDuellSettings },
         pantomimeSettings: { ...room.pantomimeSettings },
         higherLowerSettings: { ...room.higherLowerSettings },
+        worldleSettings: { ...room.worldleSettings },
         activeGameId: room.activeGameId,
         gameState: personalizedGameState,
       };

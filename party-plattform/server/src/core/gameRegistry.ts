@@ -9,6 +9,7 @@
   QuestionImposterSettings,
   QuizDuellSettings,
   WavelengthSettings,
+  WorldleSettings,
 } from '../../../shared/types';
 import { GameContext, GameModule } from './GameModule';
 import { BluffPoolGame } from '../games/bluffPool/BluffPoolGame';
@@ -19,6 +20,7 @@ import { CodenamesGame } from '../games/codenames/CodenamesGame';
 import { QuizDuellGame } from '../games/quizDuell/QuizDuellGame';
 import { PantomimeGame } from '../games/pantomime/PantomimeGame';
 import { HigherLowerGame } from '../games/higherLower/HigherLowerGame';
+import { WorldleGame } from '../games/worldle/WorldleGame';
 
 export interface GameStartOptions {
   chameleonSettings?: ChameleonSettings;
@@ -29,6 +31,7 @@ export interface GameStartOptions {
   quizDuellSettings?: QuizDuellSettings;
   pantomimeSettings?: PantomimeSettings;
   higherLowerSettings?: HigherLowerSettings;
+  worldleSettings?: WorldleSettings;
 }
 
 export const AVAILABLE_GAMES: GameMetadata[] = [
@@ -37,7 +40,7 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     name: 'Bluff-Pool',
     tagline: 'Erfinde glaubwürdige Lügen zu kuriosen Fakten und täusche deine Freunde.',
     minPlayers: 2,
-    maxPlayers: 8,
+    maxPlayers: 10,
     implemented: true,
   },
   {
@@ -45,7 +48,7 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     name: 'Das Chamäleon',
     tagline: 'Alle kennen das geheime Wort – bis auf einen. Enttarnt den Imposter.',
     minPlayers: 3,
-    maxPlayers: 8,
+    maxPlayers: 10,
     implemented: true,
   },
   {
@@ -53,7 +56,7 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     name: 'Fragen-Imposter',
     tagline: 'Alle beantworten dieselbe Frage – außer einer Person. Findet die verdächtige Antwort.',
     minPlayers: 3,
-    maxPlayers: 8,
+    maxPlayers: 10,
     implemented: true,
   },
   {
@@ -61,7 +64,7 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     name: 'Wavelength',
     tagline: 'Lies Gedanken auf einer Skala von 0 bis 100 mit nur einem einzigen Hinweis.',
     minPlayers: 2,
-    maxPlayers: 8,
+    maxPlayers: 10,
     implemented: true,
   },
   {
@@ -69,7 +72,7 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     name: 'Codenames',
     tagline: 'Zwei Teams, zwei Geheimdienstchefs, 25 Wörter – und ein tödlicher Attentäter.',
     minPlayers: 4,
-    maxPlayers: 8,
+    maxPlayers: 10,
     implemented: true,
   },
   {
@@ -92,6 +95,14 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     id: 'higher-lower',
     name: 'Higher/Lower',
     tagline: 'Schätze blitzschnell, ob der rechte Wert höher oder tiefer liegt – baue Streaks für Bonuspunkte.',
+    minPlayers: 2,
+    maxPlayers: 10,
+    implemented: true,
+  },
+  {
+    id: 'worldle',
+    name: 'Worldle',
+    tagline: 'Errate das geheime Land in 6 Versuchen anhand von Distanz, Himmelsrichtung und Hinweisen.',
     minPlayers: 2,
     maxPlayers: 10,
     implemented: true,
@@ -124,6 +135,8 @@ export function createGameInstance(
       return new PantomimeGame(ctx, options?.pantomimeSettings);
     case 'higher-lower':
       return new HigherLowerGame(ctx, options?.higherLowerSettings);
+    case 'worldle':
+      return new WorldleGame(ctx, options?.worldleSettings);
     default:
       return null;
   }

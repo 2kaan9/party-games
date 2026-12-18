@@ -9,7 +9,8 @@ export type GameId =
   | 'codenames'
   | 'quiz-duell'
   | 'pantomime'
-  | 'higher-lower';
+  | 'higher-lower'
+  | 'worldle';
 
 export interface GameMetadata {
   id: GameId;
@@ -454,7 +455,7 @@ export interface HigherLowerCard {
   metricLabel: string;
   unit: string;
   title: string;
-  value: number | null; // ANTI-CHEAT: Auf der rechten Karte in GUESS strikt null!
+  value: number | null;
 }
 
 export interface HigherLowerPlayerReveal {
@@ -494,6 +495,87 @@ export interface HigherLowerClientState {
   leaderboard: HigherLowerPlayerSummary[];
 }
 
+// ==========================================
+// SPIEL 9: WORLDLE
+// ==========================================
+
+export type WorldleDifficulty = 'easy' | 'mixed';
+export type WorldlePhase = 'GUESS' | 'REVEAL' | 'RESULT';
+
+export interface WorldleSettings {
+  rounds: 3 | 5 | 8;
+  difficulty: WorldleDifficulty;
+}
+
+export interface WorldleCountryChoice {
+  code: string;
+  name: string;
+}
+
+export interface WorldleGuessFeedback {
+  countryCode: string;
+  countryName: string;
+  distanceKm: number;
+  directionArrow: string;
+  proximityPercent: number;
+  isCorrect: boolean;
+}
+
+export interface WorldlePlayerProgress {
+  playerId: string;
+  name: string;
+  attemptsUsed: number;
+  solved: boolean;
+  exhausted: boolean;
+}
+
+export interface WorldleRevealedCountry {
+  code: string;
+  name: string;
+  continent: string;
+  capital: string;
+  populationMio: number;
+}
+
+export interface WorldlePlayerReveal {
+  playerId: string;
+  name: string;
+  solved: boolean;
+  attemptsUsed: number;
+  solveTimeMs: number | null;
+  points: number;
+}
+
+export interface WorldlePlayerSummary {
+  playerId: string;
+  name: string;
+  roundDelta: number;
+  matchScore: number;
+  solvedCount: number;
+  totalRounds: number;
+}
+
+export interface WorldleClientState {
+  phase: WorldlePhase;
+  round: number;
+  totalRounds: number;
+  settings: WorldleSettings;
+  maxAttempts: number;
+  guessDurationMs: number;
+  endsAt: number | null;
+  continentHint: string;
+  populationHint: string;
+  capitalHint: string | null; // Erst ab Versuch 4 oder REVEAL sichtbar
+  countryChoices: WorldleCountryChoice[];
+  myGuesses: WorldleGuessFeedback[];
+  mySolved: boolean;
+  myExhausted: boolean;
+  playerProgress: WorldlePlayerProgress[];
+  revealedCountry: WorldleRevealedCountry | null; // ANTI-CHEAT: In GUESS strikt null!
+  playerReveals: WorldlePlayerReveal[];
+  leaderboard: WorldlePlayerSummary[];
+}
+
 export type ActiveGameClientState =
   | BluffPoolClientState
   | ChameleonClientState
@@ -502,7 +584,8 @@ export type ActiveGameClientState =
   | CodenamesClientState
   | QuizDuellClientState
   | PantomimeClientState
-  | HigherLowerClientState;
+  | HigherLowerClientState
+  | WorldleClientState;
 
 export interface ClientRoomState {
   roomCode: string;
@@ -518,6 +601,7 @@ export interface ClientRoomState {
   quizDuellSettings: QuizDuellSettings;
   pantomimeSettings: PantomimeSettings;
   higherLowerSettings: HigherLowerSettings;
+  worldleSettings: WorldleSettings;
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }

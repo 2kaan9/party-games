@@ -12,6 +12,7 @@ import {
   QuestionImposterSettings,
   QuizDuellSettings,
   WavelengthSettings,
+  WorldleSettings,
 } from '../../shared/types';
 import {
   clearSavedRoom,
@@ -180,6 +181,13 @@ export default function App() {
     });
   };
 
+  const handleUpdateWorldleSettings = (partial: Partial<WorldleSettings>) => {
+    setError(null);
+    socket.emit('room:updateWorldleSettings', partial, (res: ActionResult) => {
+      if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
+    });
+  };
+
   const handleSetCodenamesAssignment = (
     team: CodenamesTeam,
     role: CodenamesRole,
@@ -271,6 +279,7 @@ export default function App() {
           onUpdateQuizDuellSettings={handleUpdateQuizDuellSettings}
           onUpdatePantomimeSettings={handleUpdatePantomimeSettings}
           onUpdateHigherLowerSettings={handleUpdateHigherLowerSettings}
+          onUpdateWorldleSettings={handleUpdateWorldleSettings}
           onSetCodenamesAssignment={handleSetCodenamesAssignment}
           onRandomizeCodenamesTeams={handleRandomizeCodenamesTeams}
         />

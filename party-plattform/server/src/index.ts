@@ -14,6 +14,7 @@ import {
   QuestionImposterSettings,
   QuizDuellSettings,
   WavelengthSettings,
+  WorldleSettings,
 } from '../../shared/types';
 import { RoomManager } from './core/RoomManager';
 
@@ -137,6 +138,13 @@ io.on('connection', (socket) => {
     'room:updateHigherLowerSettings',
     (payload: Partial<HigherLowerSettings>, callback?: (res: ActionResult) => void) => {
       callback?.(roomManager.updateHigherLowerSettings(socket.id, payload));
+    }
+  );
+
+  socket.on(
+    'room:updateWorldleSettings',
+    (payload: Partial<WorldleSettings>, callback?: (res: ActionResult) => void) => {
+      callback?.(roomManager.updateWorldleSettings(socket.id, payload));
     }
   );
 
