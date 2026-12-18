@@ -3,9 +3,11 @@ import {
   BluffPoolClientState,
   ChameleonClientState,
   ClientRoomState,
+  QuestionImposterClientState,
 } from '../../../shared/types';
 import { BluffPoolView } from './bluffPool/BluffPoolView';
 import { ChameleonView } from './chameleon/ChameleonView';
+import { QuestionImposterView } from './questionImposter/QuestionImposterView';
 
 interface GameRouterProps {
   roomState: ClientRoomState;
@@ -37,6 +39,15 @@ export function GameRouter({
         <ChameleonView
           roomState={roomState}
           gameState={roomState.gameState as ChameleonClientState}
+          onGameAction={onGameAction}
+          onEndGame={onEndGame}
+        />
+      );
+    case 'question-imposter':
+      return (
+        <QuestionImposterView
+          roomState={roomState}
+          gameState={roomState.gameState as QuestionImposterClientState}
           onGameAction={onGameAction}
           onEndGame={onEndGame}
         />

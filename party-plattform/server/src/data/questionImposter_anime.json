@@ -1,0 +1,202 @@
+[
+  {
+    "id": "qi_a_001",
+    "theme": "anime",
+    "category": "Charaktere",
+    "normalQuestion": "Welchen Anime-Charakter hättest du im echten Leben am liebsten als besten Freund?",
+    "imposterQuestion": "Welcher Anime-Charakter würde dich als Mitbewohner nach zwei Tagen wahnsinnig machen?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_002",
+    "theme": "anime",
+    "category": "Welten",
+    "normalQuestion": "In welcher Anime-Welt würdest du am liebsten selbst leben?",
+    "imposterQuestion": "In welcher Anime-Welt würdest du als normaler Mensch keine 24 Stunden überleben?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_003",
+    "theme": "anime",
+    "category": "Kräfte",
+    "normalQuestion": "Welche Anime-Fähigkeit wäre im normalen Uni- oder Arbeitsalltag am nützlichsten?",
+    "imposterQuestion": "Welche Anime-Fähigkeit sieht im Kampf krass aus, bringt dir im Alltag aber gar nichts?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_004",
+    "theme": "anime",
+    "category": "Bösewichte",
+    "normalQuestion": "Welcher Anime-Bösewicht hat die am besten nachvollziehbaren Motive?",
+    "imposterQuestion": "Welcher Anime-Bösewicht ist einfach nur purer Hass und komplett unsympathisch?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_005",
+    "theme": "anime",
+    "category": "Serien",
+    "normalQuestion": "Welchen Anime würdest du einem kompletten Anime-Anfänger als Erstes empfehlen?",
+    "imposterQuestion": "Welchen extrem beliebten Anime findest du persönlich völlig überbewertet?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_006",
+    "theme": "anime",
+    "category": "One Piece",
+    "normalQuestion": "Welche Teufelsfrucht aus One Piece würdest du im echten Leben essen wollen?",
+    "imposterQuestion": "Welche Teufelsfrucht aus One Piece findest du eigentlich ziemlich nutzlos?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_007",
+    "theme": "anime",
+    "category": "Mentoren",
+    "normalQuestion": "Welchen Anime-Mentor hättest du gern als deinen persönlichen Trainer?",
+    "imposterQuestion": "Bei welchem Anime-Mentor wäre das Training wahrscheinlich reine Lebensgefahr?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_008",
+    "theme": "anime",
+    "category": "Openings",
+    "normalQuestion": "Welcher Anime hat das beste Opening aller Zeiten?",
+    "imposterQuestion": "Bei welchem Anime überspringst du das Intro fast jedes Mal?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_009",
+    "theme": "anime",
+    "category": "Küche",
+    "normalQuestion": "Welcher Anime-Charakter würde dir das beste Abendessen kochen?",
+    "imposterQuestion": "Bei welchem Anime-Charakter würdest du das Essen aus Angst vor Vergiftung ablehnen?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_010",
+    "theme": "anime",
+    "category": "Kämpfe",
+    "normalQuestion": "Welchen Anime-Charakter wählst du als deinen persönlichen Bodyguard?",
+    "imposterQuestion": "Gegen welchen Anime-Charakter hättest du selbst ohne Superkräfte noch eine Chance?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_011",
+    "theme": "anime",
+    "category": "Naruto",
+    "normalQuestion": "Welches Jutsu aus Naruto wäre im Alltag am praktischsten?",
+    "imposterQuestion": "Welches Jutsu aus Naruto würdest du aus Versehen komplett katastrophal einsetzen?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_012",
+    "theme": "anime",
+    "category": "Begleiter",
+    "normalQuestion": "Welches Tier oder Maskottchen aus einem Anime hättest du gern als Haustier?",
+    "imposterQuestion": "Welches Anime-Maskottchen geht dir am meisten auf die Nerven?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_013",
+    "theme": "anime",
+    "category": "Intelligenz",
+    "normalQuestion": "Welcher Anime-Charakter ist deiner Meinung nach ein absolutes Genie?",
+    "imposterQuestion": "Welcher Anime-Charakter teilt sich gefühlt eine einzige Gehirnzelle mit einem Stein?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_014",
+    "theme": "anime",
+    "category": "Zahlen",
+    "normalQuestion": "Wie viele Folgen darf ein Anime maximal haben, damit du ihn spontan anfängst?",
+    "imposterQuestion": "Wie viele Animes stehen ungefähr ungesehen auf deiner Watchlist?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_015",
+    "theme": "anime",
+    "category": "Hauptfiguren",
+    "normalQuestion": "Welcher Anime-Protagonist hat die beste Charakterentwicklung?",
+    "imposterQuestion": "Welcher Anime-Protagonist trifft ständig komplett unlogische Entscheidungen?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_016",
+    "theme": "anime",
+    "category": "Gruppen",
+    "normalQuestion": "Welcher Crew oder Gruppe aus einem Anime würdest du am liebsten beitreten?",
+    "imposterQuestion": "Von welcher Organisation aus einem Anime würdest du dich im echten Leben fernhalten?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_017",
+    "theme": "anime",
+    "category": "Items",
+    "normalQuestion": "Welche Waffe oder welches Item aus einem Anime würdest du dir ins Zimmer stellen?",
+    "imposterQuestion": "Welches Item aus einem Anime wäre in deinen Händen sofort eine Gefahr für alle?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_018",
+    "theme": "anime",
+    "category": "Emotionen",
+    "normalQuestion": "Welcher Anime hat dich emotional am meisten mitgenommen?",
+    "imposterQuestion": "Bei welchem Anime hast du am meisten gelacht?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_019",
+    "theme": "anime",
+    "category": "Zahlen",
+    "normalQuestion": "Wie viele Anime-Folgen hast du maximal an einem einzigen Tag am Stück geschaut?",
+    "imposterQuestion": "Wie viele Animes hast du ungefähr mitten drin abgebrochen?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_020",
+    "theme": "anime",
+    "category": "Nebenfiguren",
+    "normalQuestion": "Welcher Nebencharakter stiehlt dem Hauptcharakter komplett die Show?",
+    "imposterQuestion": "Welcher Nebencharakter bekommt eigentlich viel zu viel Screentime?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_021",
+    "theme": "anime",
+    "category": "Story",
+    "normalQuestion": "Welcher Anime hat den krassesten Plot-Twist, den du je gesehen hast?",
+    "imposterQuestion": "Welcher Anime hat deiner Meinung nach das schwächste Ende?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_022",
+    "theme": "anime",
+    "category": "Sport-Team",
+    "normalQuestion": "Welchen Anime-Charakter würdest du als Kapitän für dein Fußballteam wählen?",
+    "imposterQuestion": "Welcher Anime-Charakter würde nach fünf Minuten mit Rot vom Platz fliegen?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_023",
+    "theme": "anime",
+    "category": "Orte",
+    "normalQuestion": "Welchen Ort aus einem Anime würdest du am liebsten mal als Tourist besuchen?",
+    "imposterQuestion": "An welchem Ort aus einem Anime würdest du niemals Urlaub machen?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_024",
+    "theme": "anime",
+    "category": "Rivalen",
+    "normalQuestion": "Welcher Rivale aus einem Anime ist eigentlich cooler als die Hauptfigur?",
+    "imposterQuestion": "Welcher Rivale aus einem Anime ist einfach nur unnötig arrogant?",
+    "points": 400
+  },
+  {
+    "id": "qi_a_025",
+    "theme": "anime",
+    "category": "Empfehlungen",
+    "normalQuestion": "Welchen Anime sollte deiner Meinung nach wirklich jeder einmal gesehen haben?",
+    "imposterQuestion": "Welchen Anime schaust du heimlich gern, obwohl er eigentlich ziemlicher Trash ist?",
+    "points": 400
+  }
+]

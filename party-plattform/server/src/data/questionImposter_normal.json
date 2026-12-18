@@ -1,0 +1,202 @@
+[
+  {
+    "id": "qi_n_001",
+    "theme": "normal",
+    "category": "Alltag",
+    "normalQuestion": "Was ist das Schlimmste, das du auf der Straße finden könntest?",
+    "imposterQuestion": "Was würdest du am liebsten auf der Straße finden?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_002",
+    "theme": "normal",
+    "category": "Essen",
+    "normalQuestion": "Welches Gericht könntest du einen ganzen Monat lang jeden Tag essen?",
+    "imposterQuestion": "Welches Gericht würdest du nicht mal für 100 Euro freiwillig essen?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_003",
+    "theme": "normal",
+    "category": "Zahlen",
+    "normalQuestion": "Wie viele Stunden Schlaf brauchst du mindestens, um halbwegs klarzukommen?",
+    "imposterQuestion": "Wie viele Stunden am Tag verbringst du schätzungsweise am Handy?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_004",
+    "theme": "normal",
+    "category": "Dating",
+    "normalQuestion": "Was ist ein absolutes No-Go beim ersten Date?",
+    "imposterQuestion": "Was wäre eine richtig gute Aktivität für das erste Date?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_005",
+    "theme": "normal",
+    "category": "Zahlen",
+    "normalQuestion": "Wie viele Euro wäre dir ein richtig guter Döner maximal wert?",
+    "imposterQuestion": "Wie viele Kilometer könntest du heute spontan am Stück joggen?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_006",
+    "theme": "normal",
+    "category": "Urlaub",
+    "normalQuestion": "Wo würdest du am liebsten deinen nächsten Urlaub verbringen?",
+    "imposterQuestion": "An welchem Ort würdest du niemals eine Woche allein festsitzen wollen?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_007",
+    "theme": "normal",
+    "category": "Superkräfte",
+    "normalQuestion": "Welche Superkraft hättest du im Alltag am liebsten?",
+    "imposterQuestion": "Welche Superkraft klingt cool, wäre im Alltag aber eigentlich komplett nervig?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_008",
+    "theme": "normal",
+    "category": "Tiere",
+    "normalQuestion": "Welches Tier wäre das coolste Haustier, wenn es komplett zahm wäre?",
+    "imposterQuestion": "Gegen welches Tier hättest du in einem fairen Zweikampf noch die besten Chancen?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_009",
+    "theme": "normal",
+    "category": "Schule",
+    "normalQuestion": "Welches Schulfach fandest du rückblickend am sinnvollsten?",
+    "imposterQuestion": "In welchem Schulfach warst du mit Abstand am schlechtesten?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_010",
+    "theme": "normal",
+    "category": "Geld",
+    "normalQuestion": "Was wäre das Erste, das du dir mit einem Millionen-Lottogewinn kaufen würdest?",
+    "imposterQuestion": "Wofür gibst du im Alltag eigentlich viel zu oft unnötig Geld aus?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_011",
+    "theme": "normal",
+    "category": "Zahlen",
+    "normalQuestion": "Wie alt warst du ungefähr, als du dein erstes eigenes Handy bekommen hast?",
+    "imposterQuestion": "Wie viele saubere Liegestütze schaffst du gerade aus dem Stand?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_012",
+    "theme": "normal",
+    "category": "Berufe",
+    "normalQuestion": "Welcher Beruf wird deiner Meinung nach viel zu schlecht bezahlt?",
+    "imposterQuestion": "Welcher Beruf wäre für dich persönlich der absolute Albtraum?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_013",
+    "theme": "normal",
+    "category": "Smartphone",
+    "normalQuestion": "Auf welche App auf deinem Handy könntest du am ehesten für immer verzichten?",
+    "imposterQuestion": "Welche App öffnest du morgens nach dem Aufwachen meistens als Allererstes?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_014",
+    "theme": "normal",
+    "category": "Geschenke",
+    "normalQuestion": "Was ist ein Geschenk, über das du dich eigentlich immer freust?",
+    "imposterQuestion": "Was ist das einfallsloseste Standardgeschenk, das man jemandem machen kann?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_015",
+    "theme": "normal",
+    "category": "Haushalt",
+    "normalQuestion": "Welches Haushaltsgerät würdest du nie wieder hergeben?",
+    "imposterQuestion": "Welcher Gegenstand in deiner Wohnung sammelt eigentlich nur Staub?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_016",
+    "theme": "normal",
+    "category": "Promis",
+    "normalQuestion": "Mit welcher berühmten Person würdest du gern mal abends essen gehen?",
+    "imposterQuestion": "Welche berühmte Person geht dir nach zehn Sekunden Reden schon auf die Nerven?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_017",
+    "theme": "normal",
+    "category": "Sport",
+    "normalQuestion": "Welche Sportart macht dir beim Zuschauen am meisten Spaß?",
+    "imposterQuestion": "Welche Sportart sieht leicht aus, ist in Wahrheit aber brutal anstrengend?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_018",
+    "theme": "normal",
+    "category": "Survival",
+    "normalQuestion": "Welchen Gegenstand nimmst du garantiert auf eine einsame Insel mit?",
+    "imposterQuestion": "Welcher Alltagsgegenstand wäre bei einer Zombie-Apokalypse komplett nutzlos?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_019",
+    "theme": "normal",
+    "category": "Zahlen",
+    "normalQuestion": "Wie oft pro Woche gehst du ungefähr einkaufen?",
+    "imposterQuestion": "Wie viele Tage am Stück könntest du komplett ohne Internet überleben?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_020",
+    "theme": "normal",
+    "category": "Filme",
+    "normalQuestion": "Welchen Film könntest du dir immer wieder anschauen?",
+    "imposterQuestion": "Welcher extrem gehypte Film ist deiner Meinung nach völlig überbewertet?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_021",
+    "theme": "normal",
+    "category": "Supermarkt",
+    "normalQuestion": "Was landet bei dir fast bei jedem Einkauf im Wagen?",
+    "imposterQuestion": "Welches Lebensmittel wird bei dir im Kühlschrank am ehesten schlecht?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_022",
+    "theme": "normal",
+    "category": "Ausreden",
+    "normalQuestion": "Welche Ausrede funktioniert fast immer, wenn man zu spät kommt?",
+    "imposterQuestion": "Was ist die offensichtlichste Lüge, die du selbst schon als Ausrede benutzt hast?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_023",
+    "theme": "normal",
+    "category": "Freizeit",
+    "normalQuestion": "Was machst du an einem komplett verregneten Sonntag am liebsten?",
+    "imposterQuestion": "Welche sinnvolle Tätigkeit schiebst du meistens so lange wie möglich vor dir her?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_024",
+    "theme": "normal",
+    "category": "Mode",
+    "normalQuestion": "Welches Kleidungsstück darf bei dir im Kleiderschrank nicht fehlen?",
+    "imposterQuestion": "Welcher Modetrend sollte deiner Meinung nach sofort verboten werden?",
+    "points": 400
+  },
+  {
+    "id": "qi_n_025",
+    "theme": "normal",
+    "category": "Reisen",
+    "normalQuestion": "In welchem Land könntest du dir vorstellen, ein ganzes Jahr lang zu leben?",
+    "imposterQuestion": "Welches Land steht auf deiner Reiseliste eher ganz weit unten?",
+    "points": 400
+  }
+]

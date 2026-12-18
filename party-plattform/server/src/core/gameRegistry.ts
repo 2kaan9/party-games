@@ -1,10 +1,17 @@
-import { ChameleonSettings, GameId, GameMetadata } from '../../../shared/types';
+import {
+  ChameleonSettings,
+  GameId,
+  GameMetadata,
+  QuestionImposterSettings,
+} from '../../../shared/types';
 import { GameContext, GameModule } from './GameModule';
 import { BluffPoolGame } from '../games/bluffPool/BluffPoolGame';
 import { ChameleonGame } from '../games/chameleon/ChameleonGame';
+import { QuestionImposterGame } from '../games/questionImposter/QuestionImposterGame';
 
 export interface GameStartOptions {
   chameleonSettings?: ChameleonSettings;
+  questionImposterSettings?: QuestionImposterSettings;
 }
 
 export const AVAILABLE_GAMES: GameMetadata[] = [
@@ -20,6 +27,14 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     id: 'chameleon',
     name: 'Das Chamäleon',
     tagline: 'Alle kennen das geheime Wort – bis auf einen. Enttarnt den Imposter.',
+    minPlayers: 3,
+    maxPlayers: 8,
+    implemented: true,
+  },
+  {
+    id: 'question-imposter',
+    name: 'Fragen-Imposter',
+    tagline: 'Alle beantworten dieselbe Frage – außer einer Person. Findet die verdächtige Antwort.',
     minPlayers: 3,
     maxPlayers: 8,
     implemented: true,
@@ -68,6 +83,8 @@ export function createGameInstance(
       return new BluffPoolGame(ctx);
     case 'chameleon':
       return new ChameleonGame(ctx, options?.chameleonSettings);
+    case 'question-imposter':
+      return new QuestionImposterGame(ctx, options?.questionImposterSettings);
     default:
       return null;
   }

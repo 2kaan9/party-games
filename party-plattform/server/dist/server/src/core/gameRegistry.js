@@ -4,6 +4,7 @@ exports.AVAILABLE_GAMES = void 0;
 exports.createGameInstance = createGameInstance;
 const BluffPoolGame_1 = require("../games/bluffPool/BluffPoolGame");
 const ChameleonGame_1 = require("../games/chameleon/ChameleonGame");
+const QuestionImposterGame_1 = require("../games/questionImposter/QuestionImposterGame");
 exports.AVAILABLE_GAMES = [
     {
         id: 'bluff-pool',
@@ -17,6 +18,14 @@ exports.AVAILABLE_GAMES = [
         id: 'chameleon',
         name: 'Das Chamäleon',
         tagline: 'Alle kennen das geheime Wort – bis auf einen. Enttarnt den Imposter.',
+        minPlayers: 3,
+        maxPlayers: 8,
+        implemented: true,
+    },
+    {
+        id: 'question-imposter',
+        name: 'Fragen-Imposter',
+        tagline: 'Alle beantworten dieselbe Frage – außer einer Person. Findet die verdächtige Antwort.',
         minPlayers: 3,
         maxPlayers: 8,
         implemented: true,
@@ -60,6 +69,8 @@ function createGameInstance(gameId, ctx, options) {
             return new BluffPoolGame_1.BluffPoolGame(ctx);
         case 'chameleon':
             return new ChameleonGame_1.ChameleonGame(ctx, options?.chameleonSettings);
+        case 'question-imposter':
+            return new QuestionImposterGame_1.QuestionImposterGame(ctx, options?.questionImposterSettings);
         default:
             return null;
     }

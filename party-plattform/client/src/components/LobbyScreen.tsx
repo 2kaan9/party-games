@@ -12,6 +12,7 @@ import {
   ChameleonTheme,
   ClientRoomState,
   GameId,
+  QuestionImposterSettings,
 } from '../../../shared/types';
 
 interface LobbyScreenProps {
@@ -20,6 +21,9 @@ interface LobbyScreenProps {
   onStartGame: (gameId: GameId) => void;
   onResetScores: () => void;
   onUpdateChameleonSettings: (partial: Partial<ChameleonSettings>) => void;
+  onUpdateQuestionImposterSettings: (
+    partial: Partial<QuestionImposterSettings>
+  ) => void;
 }
 
 const THEME_OPTIONS: { value: ChameleonTheme; label: string }[] = [
@@ -34,12 +38,14 @@ export function LobbyScreen({
   onStartGame,
   onResetScores,
   onUpdateChameleonSettings,
+  onUpdateQuestionImposterSettings,
 }: LobbyScreenProps) {
   const isHost = roomState.hostId === roomState.myPlayerId;
   const connectedCount = roomState.players.filter((p) => p.connected).length;
   const sortedPlayers = [...roomState.players].sort((a, b) => b.score - a.score);
   const hasAnyScore = roomState.players.some((p) => p.score > 0);
   const chamSettings = roomState.chameleonSettings;
+  const qiSettings = roomState.questionImposterSettings;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6">
@@ -136,7 +142,7 @@ export function LobbyScreen({
           </div>
         </section>
 
-        {/* Rechte Spalte: Spielauswahl + Chamäleon-Einstellungen */}
+        {/* Rechte Spalte: Spielauswahl + Einstellungen */}
         <section className="lg:col-span-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -183,7 +189,7 @@ export function LobbyScreen({
                     </div>
                     <p className="text-sm text-slate-400">{game.tagline}</p>
 
-                    {/* Lobby-Einstellungen speziell für Das Chamäleon */}
+                    {/* Lobby-Einstellungen für Das Chamäleon */}
                     {game.id === 'chameleon' && (
                       <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
                         <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -191,7 +197,6 @@ export function LobbyScreen({
                           <span>Einstellungen</span>
                         </div>
 
-                        {/* Theme-Auswahl */}
                         <div>
                           <span className="mb-1.5 block text-xs text-slate-400">
                             Wortpaket
@@ -222,7 +227,6 @@ export function LobbyScreen({
                           </div>
                         </div>
 
-                        {/* Letzte Chance Toggle */}
                         <div className="flex items-center justify-between pt-0.5">
                           <span className="text-xs text-slate-300">
                             Letzte Chance (Wort erraten)
@@ -243,6 +247,46 @@ export function LobbyScreen({
                           >
                             {chamSettings.lastChance ? 'An' : 'Aus'}
                           </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Lobby-Einstellungen für Fragen-Imposter */}
+                    {game.id === 'question-imposter' && (
+                      <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <SlidersHorizontal className="h-3.5 w-3.5 text-violet-400" />
+                          <span>Einstellungen</span>
+                        </div>
+
+                        <div>
+                          <span className="mb-1.5 block text-xs text-slate-400">
+                            Fragenpaket
+                          </span>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {THEME_OPTIONS.map((opt) => {
+                              const active = qiSettings.theme === opt.value;
+                              return (
+                                <button
+                                  key={opt.value}
+                                  type="button"
+                                  disabled={!isHost}
+                                  onClick={() =>
+                                    onUpdateQuestionImposterSettings({
+                                      theme: opt.value,
+                                    })
+                                  }
+                                  className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
+                                    active
+                                      ? 'bg-violet-600 text-white'
+                                      : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                                  } disabled:cursor-default`}
+                                >
+                                  {opt.label}
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
                       </div>
                     )}

@@ -48,6 +48,10 @@ io.on('connection', (socket) => {
         const result = roomManager.updateChameleonSettings(socket.id, payload);
         callback?.(result);
     });
+    socket.on('room:updateQuestionImposterSettings', (payload, callback) => {
+        const result = roomManager.updateQuestionImposterSettings(socket.id, payload);
+        callback?.(result);
+    });
     socket.on('room:startGame', (payload, callback) => {
         const result = roomManager.startGame(socket.id, payload.gameId);
         callback?.(result);

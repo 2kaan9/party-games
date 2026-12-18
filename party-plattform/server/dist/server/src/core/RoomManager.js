@@ -5,7 +5,11 @@ const gameRegistry_1 = require("./gameRegistry");
 const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_PLAYERS_PER_ROOM = 8;
 const EMPTY_ROOM_TTL_MS = 10 * 60 * 1000;
-const VALID_CHAMELEON_THEMES = ['normal', 'anime', 'gemischt'];
+const VALID_THEMES = [
+    'normal',
+    'anime',
+    'gemischt',
+];
 class RoomManager {
     io;
     rooms = new Map();
@@ -48,6 +52,9 @@ class RoomManager {
             chameleonSettings: {
                 theme: 'normal',
                 lastChance: true,
+            },
+            questionImposterSettings: {
+                theme: 'normal',
             },
             activeGameId: null,
             activeGame: null,
@@ -170,13 +177,27 @@ class RoomManager {
             return { ok: false, error: ctx.error };
         const { room } = ctx.data;
         if (partial.theme !== undefined) {
-            if (!VALID_CHAMELEON_THEMES.includes(partial.theme)) {
+            if (!VALID_THEMES.includes(partial.theme)) {
                 return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
             }
             room.chameleonSettings.theme = partial.theme;
         }
         if (partial.lastChance !== undefined) {
             room.chameleonSettings.lastChance = Boolean(partial.lastChance);
+        }
+        this.broadcastRoomState(room);
+        return { ok: true };
+    }
+    updateQuestionImposterSettings(socketId, partial) {
+        const ctx = this.getHostSession(socketId);
+        if (!ctx.ok || !ctx.data)
+            return { ok: false, error: ctx.error };
+        const { room } = ctx.data;
+        if (partial.theme !== undefined) {
+            if (!VALID_THEMES.includes(partial.theme)) {
+                return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
+            }
+            room.questionImposterSettings.theme = partial.theme;
         }
         this.broadcastRoomState(room);
         return { ok: true };
@@ -223,6 +244,7 @@ class RoomManager {
         };
         const instance = (0, gameRegistry_1.createGameInstance)(gameId, gameContext, {
             chameleonSettings: { ...room.chameleonSettings },
+            questionImposterSettings: { ...room.questionImposterSettings },
         });
         if (!instance) {
             return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
@@ -250,7 +272,6 @@ class RoomManager {
         }
         return room.activeGame.handleAction(session.playerId, actionType, payload);
     }
-    // KERN-SICHERHEIT: Individuell gefiltertes State-Broadcast pro Socket
     broadcastRoomState(room) {
         const publicPlayers = Array.from(room.players.values()).map((p) => ({
             id: p.id,
@@ -272,6 +293,7 @@ class RoomManager {
                 players: publicPlayers,
                 availableGames: gameRegistry_1.AVAILABLE_GAMES,
                 chameleonSettings: { ...room.chameleonSettings },
+                questionImposterSettings: { ...room.questionImposterSettings },
                 activeGameId: room.activeGameId,
                 gameState: personalizedGameState,
             };

@@ -4,6 +4,7 @@
 export type GameId =
   | 'bluff-pool'
   | 'chameleon'
+  | 'question-imposter'
   | 'wavelength'
   | 'codenames'
   | 'quiz-duell'
@@ -21,7 +22,7 @@ export interface GameMetadata {
 export interface PublicPlayer {
   id: string;
   name: string;
-  score: number; // Globale Punkte über den gesamten Abend
+  score: number;
   connected: boolean;
   isHost: boolean;
 }
@@ -33,7 +34,7 @@ export interface ActionResult<T = undefined> {
 }
 
 // ==========================================
-// SPIEL 1: BLUFF-POOL (Gefilterter Client-State)
+// SPIEL 1: BLUFF-POOL
 // ==========================================
 
 export type BluffPoolPhase = 'SUBMIT' | 'VOTE' | 'REVEAL' | 'FINISHED';
@@ -101,7 +102,7 @@ export type ChameleonOutcome =
 export interface ChameleonClueEntry {
   playerId: string;
   playerName: string;
-  text: string | null; // null, wenn nur im Discord-Call gesagt
+  text: string | null;
 }
 
 export interface ChameleonVoteBreakdown {
@@ -123,7 +124,7 @@ export interface ChameleonClientState {
   settings: ChameleonSettings;
   category: string;
   isChameleon: boolean;
-  secretWord: string | null; // Für das Chamäleon bis RESULT strikt null!
+  secretWord: string | null;
   endsAt: number | null;
   readyPlayerIds: string[];
   hasAcknowledged: boolean;
@@ -135,7 +136,7 @@ export interface ChameleonClientState {
   myVoteTargetId: string | null;
   accusedPlayerId: string | null;
   wasTie: boolean;
-  chameleonId: string | null; // Erst ab LAST_CHANCE / RESULT befüllt
+  chameleonId: string | null;
   chameleonName: string | null;
   chameleonGuess: string | null;
   outcome: ChameleonOutcome | null;
@@ -143,7 +144,68 @@ export interface ChameleonClientState {
   roundSummary: ChameleonPlayerSummary[];
 }
 
-export type ActiveGameClientState = BluffPoolClientState | ChameleonClientState;
+// ==========================================
+// SPIEL 3: FRAGEN-IMPOSTER
+// ==========================================
+
+export type QuestionImposterTheme = 'normal' | 'anime' | 'gemischt';
+
+export interface QuestionImposterSettings {
+  theme: QuestionImposterTheme;
+}
+
+export type QuestionImposterPhase = 'ANSWER' | 'REVEAL_AND_VOTE' | 'RESULT';
+
+export type QuestionImposterOutcome = 'IMPOSTER_CAUGHT' | 'IMPOSTER_ESCAPED';
+
+export interface QuestionImposterAnswerEntry {
+  playerId: string;
+  playerName: string;
+  answer: string;
+}
+
+export interface QuestionImposterVoteBreakdown {
+  targetPlayerId: string;
+  targetName: string;
+  voterNames: string[];
+}
+
+export interface QuestionImposterPlayerSummary {
+  playerId: string;
+  name: string;
+  roundDelta: number;
+  matchScore: number;
+}
+
+export interface QuestionImposterClientState {
+  phase: QuestionImposterPhase;
+  round: number;
+  settings: QuestionImposterSettings;
+  category: string;
+  myQuestion: string;
+  normalQuestion: string | null; // Erst ab REVEAL_AND_VOTE sichtbar
+  imposterQuestion: string | null; // Erst ab RESULT sichtbar
+  endsAt: number | null;
+  hasAnswered: boolean;
+  answeredPlayerIds: string[];
+  myAnswer: string | null;
+  answers: QuestionImposterAnswerEntry[];
+  hasVoted: boolean;
+  votedPlayerIds: string[];
+  myVoteTargetId: string | null;
+  imposterId: string | null; // Erst ab RESULT sichtbar
+  imposterName: string | null;
+  accusedPlayerId: string | null;
+  wasTie: boolean;
+  outcome: QuestionImposterOutcome | null;
+  voteBreakdown: QuestionImposterVoteBreakdown[];
+  roundSummary: QuestionImposterPlayerSummary[];
+}
+
+export type ActiveGameClientState =
+  | BluffPoolClientState
+  | ChameleonClientState
+  | QuestionImposterClientState;
 
 export interface ClientRoomState {
   roomCode: string;
@@ -152,6 +214,7 @@ export interface ClientRoomState {
   players: PublicPlayer[];
   availableGames: GameMetadata[];
   chameleonSettings: ChameleonSettings;
+  questionImposterSettings: QuestionImposterSettings;
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }

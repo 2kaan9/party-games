@@ -2,7 +2,12 @@ import express from 'express';
 import http from 'http';
 import cors from 'cors';
 import { Server } from 'socket.io';
-import { ActionResult, ChameleonSettings, GameId } from '../../shared/types';
+import {
+  ActionResult,
+  ChameleonSettings,
+  GameId,
+  QuestionImposterSettings,
+} from '../../shared/types';
 import { RoomManager } from './core/RoomManager';
 
 const PORT = Number(process.env.PORT) || 3001;
@@ -88,6 +93,17 @@ io.on('connection', (socket) => {
       callback?: (res: ActionResult) => void
     ) => {
       const result = roomManager.updateChameleonSettings(socket.id, payload);
+      callback?.(result);
+    }
+  );
+
+  socket.on(
+    'room:updateQuestionImposterSettings',
+    (
+      payload: Partial<QuestionImposterSettings>,
+      callback?: (res: ActionResult) => void
+    ) => {
+      const result = roomManager.updateQuestionImposterSettings(socket.id, payload);
       callback?.(result);
     }
   );

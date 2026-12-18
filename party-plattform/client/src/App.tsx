@@ -4,6 +4,7 @@ import {
   ChameleonSettings,
   ClientRoomState,
   GameId,
+  QuestionImposterSettings,
 } from '../../shared/types';
 import {
   clearSavedRoom,
@@ -124,6 +125,21 @@ export default function App() {
     });
   };
 
+  const handleUpdateQuestionImposterSettings = (
+    partial: Partial<QuestionImposterSettings>
+  ) => {
+    setError(null);
+    socket.emit(
+      'room:updateQuestionImposterSettings',
+      partial,
+      (res: ActionResult) => {
+        if (!res.ok) {
+          setError(res.error ?? 'Einstellungen konnten nicht aktualisiert werden.');
+        }
+      }
+    );
+  };
+
   const handleStartGame = (gameId: GameId) => {
     setError(null);
     socket.emit('room:startGame', { gameId }, (res: ActionResult) => {
@@ -193,6 +209,7 @@ export default function App() {
           onStartGame={handleStartGame}
           onResetScores={handleResetScores}
           onUpdateChameleonSettings={handleUpdateChameleonSettings}
+          onUpdateQuestionImposterSettings={handleUpdateQuestionImposterSettings}
         />
       )}
     </div>
