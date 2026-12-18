@@ -11,7 +11,8 @@ export type GameId =
   | 'pantomime'
   | 'higher-lower'
   | 'worldle'
-  | 'stadt-land-fluss';
+  | 'stadt-land-fluss'
+  | 'tabu';
 
 export interface GameMetadata {
   id: GameId;
@@ -638,8 +639,75 @@ export interface StadtLandFlussClientState {
   hasSubmitted: boolean;
   submittedPlayerIds: string[];
   myAnswers: string[];
-  reviewCategories: StadtLandFlussReviewCategory[]; // ANTI-CHEAT: In FILL strikt []!
+  reviewCategories: StadtLandFlussReviewCategory[];
   leaderboard: StadtLandFlussPlayerSummary[];
+}
+
+// ==========================================
+// SPIEL 11: TABU
+// ==========================================
+
+export type TabuTheme = 'normal' | 'anime' | 'gemischt';
+export type TabuPhase = 'READY' | 'PLAYING' | 'TURN_END' | 'RESULT';
+export type TabuRole = 'describer' | 'watchdog' | 'guesser';
+export type TabuCardOutcome = 'GUESSED' | 'TABU' | 'SKIPPED' | 'EXPIRED';
+
+export interface TabuSettings {
+  theme: TabuTheme;
+  roundSeconds: 45 | 60 | 90;
+}
+
+export interface TabuCard {
+  id: string;
+  word: string;
+  forbidden: string[];
+}
+
+export interface TabuTurnCardRecord {
+  word: string;
+  outcome: TabuCardOutcome;
+  guesserName: string | null;
+  describerDelta: number;
+}
+
+export interface TabuGuessEntry {
+  id: string;
+  playerId: string;
+  playerName: string;
+  text: string;
+  timestamp: number;
+}
+
+export interface TabuPlayerSummary {
+  playerId: string;
+  name: string;
+  turnDelta: number;
+  matchScore: number;
+  explainedCount: number;
+  guessedCount: number;
+}
+
+export interface TabuClientState {
+  phase: TabuPhase;
+  round: number;
+  totalRounds: number;
+  settings: TabuSettings;
+  describerId: string;
+  describerName: string;
+  watchdogId: string;
+  watchdogName: string;
+  myRole: TabuRole;
+  currentCard: TabuCard | null; // ANTI-CHEAT: In PLAYING nur für Erklärer & Wächter!
+  roundDurationMs: number;
+  endsAt: number | null;
+  turnScore: number;
+  turnGuessedCount: number;
+  turnTabuCount: number;
+  turnSkippedCount: number;
+  turnCards: TabuTurnCardRecord[];
+  lastEventText: string | null;
+  liveGuesses: TabuGuessEntry[];
+  leaderboard: TabuPlayerSummary[];
 }
 
 export type ActiveGameClientState =
@@ -652,7 +720,8 @@ export type ActiveGameClientState =
   | PantomimeClientState
   | HigherLowerClientState
   | WorldleClientState
-  | StadtLandFlussClientState;
+  | StadtLandFlussClientState
+  | TabuClientState;
 
 export interface ClientRoomState {
   roomCode: string;
@@ -670,6 +739,7 @@ export interface ClientRoomState {
   higherLowerSettings: HigherLowerSettings;
   worldleSettings: WorldleSettings;
   stadtLandFlussSettings: StadtLandFlussSettings;
+  tabuSettings: TabuSettings;
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }

@@ -12,6 +12,7 @@ import {
   QuestionImposterSettings,
   QuizDuellSettings,
   StadtLandFlussSettings,
+  TabuSettings,
   WavelengthSettings,
   WorldleSettings,
 } from '../../shared/types';
@@ -243,6 +244,9 @@ export default function App() {
           onUpdateStadtLandFlussSettings={(
             p: Partial<StadtLandFlussSettings>
           ) => emitSettingUpdate('room:updateStadtLandFlussSettings', p)}
+          onUpdateTabuSettings={(p: Partial<TabuSettings>) =>
+            emitSettingUpdate('room:updateTabuSettings', p)
+          }
           onSetCodenamesAssignment={handleSetCodenamesAssignment}
           onRandomizeCodenamesTeams={handleRandomizeCodenamesTeams}
         />

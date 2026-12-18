@@ -9,6 +9,7 @@
   QuestionImposterSettings,
   QuizDuellSettings,
   StadtLandFlussSettings,
+  TabuSettings,
   WavelengthSettings,
   WorldleSettings,
 } from '../../../shared/types';
@@ -23,6 +24,7 @@ import { PantomimeGame } from '../games/pantomime/PantomimeGame';
 import { HigherLowerGame } from '../games/higherLower/HigherLowerGame';
 import { WorldleGame } from '../games/worldle/WorldleGame';
 import { StadtLandFlussGame } from '../games/stadtLandFluss/StadtLandFlussGame';
+import { TabuGame } from '../games/tabu/TabuGame';
 
 export interface GameStartOptions {
   chameleonSettings?: ChameleonSettings;
@@ -35,6 +37,7 @@ export interface GameStartOptions {
   higherLowerSettings?: HigherLowerSettings;
   worldleSettings?: WorldleSettings;
   stadtLandFlussSettings?: StadtLandFlussSettings;
+  tabuSettings?: TabuSettings;
 }
 
 export const AVAILABLE_GAMES: GameMetadata[] = [
@@ -118,6 +121,14 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     maxPlayers: 10,
     implemented: true,
   },
+  {
+    id: 'tabu',
+    name: 'Tabu',
+    tagline: 'Erkläre Begriffe ohne die 5 verbotenen Wörter – ein Wächter achtet auf jeden Ausrutscher.',
+    minPlayers: 3,
+    maxPlayers: 10,
+    implemented: true,
+  },
 ];
 
 export function createGameInstance(
@@ -150,6 +161,8 @@ export function createGameInstance(
       return new WorldleGame(ctx, options?.worldleSettings);
     case 'stadt-land-fluss':
       return new StadtLandFlussGame(ctx, options?.stadtLandFlussSettings);
+    case 'tabu':
+      return new TabuGame(ctx, options?.tabuSettings);
     default:
       return null;
   }

@@ -9,6 +9,7 @@
   QuestionImposterClientState,
   QuizDuellClientState,
   StadtLandFlussClientState,
+  TabuClientState,
   WavelengthClientState,
   WorldleClientState,
 } from '../../../shared/types';
@@ -22,6 +23,7 @@ import { PantomimeView } from './pantomime/PantomimeView';
 import { HigherLowerView } from './higherLower/HigherLowerView';
 import { WorldleView } from './worldle/WorldleView';
 import { StadtLandFlussView } from './stadtLandFluss/StadtLandFlussView';
+import { TabuView } from './tabu/TabuView';
 
 interface GameRouterProps {
   roomState: ClientRoomState;
@@ -125,6 +127,15 @@ export function GameRouter({
         <StadtLandFlussView
           roomState={roomState}
           gameState={roomState.gameState as StadtLandFlussClientState}
+          onGameAction={onGameAction}
+          onEndGame={onEndGame}
+        />
+      );
+    case 'tabu':
+      return (
+        <TabuView
+          roomState={roomState}
+          gameState={roomState.gameState as TabuClientState}
           onGameAction={onGameAction}
           onEndGame={onEndGame}
         />

@@ -14,6 +14,7 @@ import {
   QuestionImposterSettings,
   QuizDuellSettings,
   StadtLandFlussSettings,
+  TabuSettings,
   WavelengthSettings,
   WorldleSettings,
 } from '../../shared/types';
@@ -156,6 +157,13 @@ io.on('connection', (socket) => {
       callback?: (res: ActionResult) => void
     ) => {
       callback?.(roomManager.updateStadtLandFlussSettings(socket.id, payload));
+    }
+  );
+
+  socket.on(
+    'room:updateTabuSettings',
+    (payload: Partial<TabuSettings>, callback?: (res: ActionResult) => void) => {
+      callback?.(roomManager.updateTabuSettings(socket.id, payload));
     }
   );
 

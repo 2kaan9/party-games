@@ -23,6 +23,7 @@ import {
   QuestionImposterSettings,
   QuizDuellSettings,
   StadtLandFlussSettings,
+  TabuSettings,
   WavelengthSettings,
   WorldleDifficulty,
   WorldleSettings,
@@ -46,6 +47,7 @@ interface LobbyScreenProps {
   onUpdateStadtLandFlussSettings: (
     partial: Partial<StadtLandFlussSettings>
   ) => void;
+  onUpdateTabuSettings: (partial: Partial<TabuSettings>) => void;
   onSetCodenamesAssignment: (
     team: CodenamesTeam,
     role: CodenamesRole,
@@ -117,6 +119,7 @@ export function LobbyScreen({
   onUpdateHigherLowerSettings,
   onUpdateWorldleSettings,
   onUpdateStadtLandFlussSettings,
+  onUpdateTabuSettings,
   onSetCodenamesAssignment,
   onRandomizeCodenamesTeams,
 }: LobbyScreenProps) {
@@ -134,6 +137,7 @@ export function LobbyScreen({
   const hlSettings = roomState.higherLowerSettings;
   const wdSettings = roomState.worldleSettings;
   const slfSettings = roomState.stadtLandFlussSettings;
+  const tbSettings = roomState.tabuSettings;
   const cnAssignments = roomState.codenamesAssignments;
   const myCnAssign = cnAssignments[roomState.myPlayerId];
 
@@ -626,6 +630,46 @@ export function LobbyScreen({
                                 </button>
                               ))}
                             </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Lobby-Einstellungen: Tabu */}
+                    {game.id === 'tabu' && (
+                      <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <SlidersHorizontal className="h-3.5 w-3.5 text-orange-400" />
+                          <span>Einstellungen</span>
+                        </div>
+                        <ThemeSelector
+                          value={tbSettings.theme}
+                          disabled={!isHost}
+                          activeClass="bg-orange-600 text-white"
+                          onChange={(theme) => onUpdateTabuSettings({ theme })}
+                        />
+                        <div>
+                          <span className="mb-1.5 block text-xs text-slate-400">
+                            Zeit pro Erklärer-Zug
+                          </span>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {SECONDS_OPTIONS.map((sec) => (
+                              <button
+                                key={sec}
+                                type="button"
+                                disabled={!isHost}
+                                onClick={() =>
+                                  onUpdateTabuSettings({ roundSeconds: sec })
+                                }
+                                className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
+                                  tbSettings.roundSeconds === sec
+                                    ? 'bg-orange-600 text-white'
+                                    : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                                } disabled:cursor-default`}
+                              >
+                                {sec}s
+                              </button>
+                            ))}
                           </div>
                         </div>
                       </div>

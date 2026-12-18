@@ -15,6 +15,7 @@ import {
   QuestionImposterSettings,
   QuizDuellSettings,
   StadtLandFlussSettings,
+  TabuSettings,
   WavelengthSettings,
   WorldleSettings,
 } from '../../../shared/types';
@@ -35,6 +36,7 @@ interface Room {
   higherLowerSettings: HigherLowerSettings;
   worldleSettings: WorldleSettings;
   stadtLandFlussSettings: StadtLandFlussSettings;
+  tabuSettings: TabuSettings;
   activeGameId: GameId | null;
   activeGame: GameModule | null;
   cleanupTimer: NodeJS.Timeout | null;
@@ -136,6 +138,7 @@ export class RoomManager {
       higherLowerSettings: { theme: 'normal', rounds: 12 },
       worldleSettings: { rounds: 5, difficulty: 'mixed' },
       stadtLandFlussSettings: { theme: 'normal', rounds: 5, roundSeconds: 60 },
+      tabuSettings: { theme: 'normal', roundSeconds: 60 },
       activeGameId: null,
       activeGame: null,
       cleanupTimer: null,
@@ -527,6 +530,32 @@ export class RoomManager {
     return { ok: true };
   }
 
+  public updateTabuSettings(
+    socketId: string,
+    partial: Partial<TabuSettings>
+  ): ActionResult {
+    const ctx = this.getHostSession(socketId);
+    if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
+
+    const { room } = ctx.data;
+    if (partial.theme !== undefined) {
+      if (!VALID_THEMES.includes(partial.theme)) {
+        return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
+      }
+      room.tabuSettings.theme = partial.theme;
+    }
+    if (partial.roundSeconds !== undefined) {
+      const secs = Number(partial.roundSeconds);
+      if (!VALID_SECONDS_45_60_90.includes(secs as 45 | 60 | 90)) {
+        return { ok: false, error: 'Ungültige Rundendauer ausgewählt.' };
+      }
+      room.tabuSettings.roundSeconds = secs as 45 | 60 | 90;
+    }
+
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
   public setCodenamesAssignment(
     socketId: string,
     payload: { targetPlayerId?: string; team: CodenamesTeam; role: CodenamesRole }
@@ -694,6 +723,7 @@ export class RoomManager {
       higherLowerSettings: { ...room.higherLowerSettings },
       worldleSettings: { ...room.worldleSettings },
       stadtLandFlussSettings: { ...room.stadtLandFlussSettings },
+      tabuSettings: { ...room.tabuSettings },
     });
     if (!instance) {
       return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
@@ -769,6 +799,7 @@ export class RoomManager {
         higherLowerSettings: { ...room.higherLowerSettings },
         worldleSettings: { ...room.worldleSettings },
         stadtLandFlussSettings: { ...room.stadtLandFlussSettings },
+        tabuSettings: { ...room.tabuSettings },
         activeGameId: room.activeGameId,
         gameState: personalizedGameState,
       };

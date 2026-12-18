@@ -83,6 +83,7 @@ class RoomManager {
             higherLowerSettings: { theme: 'normal', rounds: 12 },
             worldleSettings: { rounds: 5, difficulty: 'mixed' },
             stadtLandFlussSettings: { theme: 'normal', rounds: 5, roundSeconds: 60 },
+            tabuSettings: { theme: 'normal', roundSeconds: 60 },
             activeGameId: null,
             activeGame: null,
             cleanupTimer: null,
@@ -389,6 +390,27 @@ class RoomManager {
         this.broadcastRoomState(room);
         return { ok: true };
     }
+    updateTabuSettings(socketId, partial) {
+        const ctx = this.getHostSession(socketId);
+        if (!ctx.ok || !ctx.data)
+            return { ok: false, error: ctx.error };
+        const { room } = ctx.data;
+        if (partial.theme !== undefined) {
+            if (!VALID_THEMES.includes(partial.theme)) {
+                return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
+            }
+            room.tabuSettings.theme = partial.theme;
+        }
+        if (partial.roundSeconds !== undefined) {
+            const secs = Number(partial.roundSeconds);
+            if (!VALID_SECONDS_45_60_90.includes(secs)) {
+                return { ok: false, error: 'Ungültige Rundendauer ausgewählt.' };
+            }
+            room.tabuSettings.roundSeconds = secs;
+        }
+        this.broadcastRoomState(room);
+        return { ok: true };
+    }
     setCodenamesAssignment(socketId, payload) {
         const session = this.socketToSession.get(socketId);
         if (!session)
@@ -525,6 +547,7 @@ class RoomManager {
             higherLowerSettings: { ...room.higherLowerSettings },
             worldleSettings: { ...room.worldleSettings },
             stadtLandFlussSettings: { ...room.stadtLandFlussSettings },
+            tabuSettings: { ...room.tabuSettings },
         });
         if (!instance) {
             return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
@@ -586,6 +609,7 @@ class RoomManager {
                 higherLowerSettings: { ...room.higherLowerSettings },
                 worldleSettings: { ...room.worldleSettings },
                 stadtLandFlussSettings: { ...room.stadtLandFlussSettings },
+                tabuSettings: { ...room.tabuSettings },
                 activeGameId: room.activeGameId,
                 gameState: personalizedGameState,
             };

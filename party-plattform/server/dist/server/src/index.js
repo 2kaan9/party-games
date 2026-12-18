@@ -67,6 +67,9 @@ io.on('connection', (socket) => {
     socket.on('room:updateStadtLandFlussSettings', (payload, callback) => {
         callback?.(roomManager.updateStadtLandFlussSettings(socket.id, payload));
     });
+    socket.on('room:updateTabuSettings', (payload, callback) => {
+        callback?.(roomManager.updateTabuSettings(socket.id, payload));
+    });
     socket.on('room:setCodenamesAssignment', (payload, callback) => {
         callback?.(roomManager.setCodenamesAssignment(socket.id, payload));
     });

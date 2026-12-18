@@ -12,6 +12,7 @@ const PantomimeGame_1 = require("../games/pantomime/PantomimeGame");
 const HigherLowerGame_1 = require("../games/higherLower/HigherLowerGame");
 const WorldleGame_1 = require("../games/worldle/WorldleGame");
 const StadtLandFlussGame_1 = require("../games/stadtLandFluss/StadtLandFlussGame");
+const TabuGame_1 = require("../games/tabu/TabuGame");
 exports.AVAILABLE_GAMES = [
     {
         id: 'bluff-pool',
@@ -93,6 +94,14 @@ exports.AVAILABLE_GAMES = [
         maxPlayers: 10,
         implemented: true,
     },
+    {
+        id: 'tabu',
+        name: 'Tabu',
+        tagline: 'Erkläre Begriffe ohne die 5 verbotenen Wörter – ein Wächter achtet auf jeden Ausrutscher.',
+        minPlayers: 3,
+        maxPlayers: 10,
+        implemented: true,
+    },
 ];
 function createGameInstance(gameId, ctx, options) {
     switch (gameId) {
@@ -116,6 +125,8 @@ function createGameInstance(gameId, ctx, options) {
             return new WorldleGame_1.WorldleGame(ctx, options?.worldleSettings);
         case 'stadt-land-fluss':
             return new StadtLandFlussGame_1.StadtLandFlussGame(ctx, options?.stadtLandFlussSettings);
+        case 'tabu':
+            return new TabuGame_1.TabuGame(ctx, options?.tabuSettings);
         default:
             return null;
     }
