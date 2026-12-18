@@ -1,4 +1,4 @@
-import { Server, Socket } from 'socket.io';
+﻿import { Server, Socket } from 'socket.io';
 import {
   ActionResult,
   ActiveGameClientState,
@@ -9,6 +9,8 @@ import {
   PublicPlayer,
   QuestionImposterSettings,
   QuestionImposterTheme,
+  WavelengthSettings,
+  WavelengthTheme,
 } from '../../../shared/types';
 import { GameContext, GameModule, InternalPlayer } from './GameModule';
 import { AVAILABLE_GAMES, createGameInstance } from './gameRegistry';
@@ -19,6 +21,7 @@ interface Room {
   players: Map<string, InternalPlayer>;
   chameleonSettings: ChameleonSettings;
   questionImposterSettings: QuestionImposterSettings;
+  wavelengthSettings: WavelengthSettings;
   activeGameId: GameId | null;
   activeGame: GameModule | null;
   cleanupTimer: NodeJS.Timeout | null;
@@ -27,11 +30,12 @@ interface Room {
 const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_PLAYERS_PER_ROOM = 8;
 const EMPTY_ROOM_TTL_MS = 10 * 60 * 1000;
-const VALID_THEMES: (ChameleonTheme & QuestionImposterTheme)[] = [
+const VALID_THEMES: (ChameleonTheme & QuestionImposterTheme & WavelengthTheme)[] = [
   'normal',
   'anime',
   'gemischt',
 ];
+const VALID_WAVELENGTH_ROUNDS = [4, 6, 8, 10];
 
 export class RoomManager {
   private rooms = new Map<string, Room>();
@@ -88,6 +92,10 @@ export class RoomManager {
       },
       questionImposterSettings: {
         theme: 'normal',
+      },
+      wavelengthSettings: {
+        theme: 'normal',
+        rounds: 6,
       },
       activeGameId: null,
       activeGame: null,
@@ -287,6 +295,34 @@ export class RoomManager {
     return { ok: true };
   }
 
+  public updateWavelengthSettings(
+    socketId: string,
+    partial: Partial<WavelengthSettings>
+  ): ActionResult {
+    const ctx = this.getHostSession(socketId);
+    if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
+
+    const { room } = ctx.data;
+
+    if (partial.theme !== undefined) {
+      if (!VALID_THEMES.includes(partial.theme)) {
+        return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
+      }
+      room.wavelengthSettings.theme = partial.theme;
+    }
+
+    if (partial.rounds !== undefined) {
+      const rounds = Number(partial.rounds);
+      if (!VALID_WAVELENGTH_ROUNDS.includes(rounds)) {
+        return { ok: false, error: 'Ungültige Rundenanzahl ausgewählt.' };
+      }
+      room.wavelengthSettings.rounds = rounds;
+    }
+
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
   public resetScores(socketId: string): ActionResult {
     const ctx = this.getHostSession(socketId);
     if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
@@ -335,6 +371,7 @@ export class RoomManager {
     const instance = createGameInstance(gameId, gameContext, {
       chameleonSettings: { ...room.chameleonSettings },
       questionImposterSettings: { ...room.questionImposterSettings },
+      wavelengthSettings: { ...room.wavelengthSettings },
     });
     if (!instance) {
       return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
@@ -397,6 +434,7 @@ export class RoomManager {
         availableGames: AVAILABLE_GAMES,
         chameleonSettings: { ...room.chameleonSettings },
         questionImposterSettings: { ...room.questionImposterSettings },
+        wavelengthSettings: { ...room.wavelengthSettings },
         activeGameId: room.activeGameId,
         gameState: personalizedGameState,
       };

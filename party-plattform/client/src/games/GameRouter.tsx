@@ -1,13 +1,15 @@
-import {
+﻿import {
   ActionResult,
   BluffPoolClientState,
   ChameleonClientState,
   ClientRoomState,
   QuestionImposterClientState,
+  WavelengthClientState,
 } from '../../../shared/types';
 import { BluffPoolView } from './bluffPool/BluffPoolView';
 import { ChameleonView } from './chameleon/ChameleonView';
 import { QuestionImposterView } from './questionImposter/QuestionImposterView';
+import { WavelengthView } from './wavelength/WavelengthView';
 
 interface GameRouterProps {
   roomState: ClientRoomState;
@@ -48,6 +50,15 @@ export function GameRouter({
         <QuestionImposterView
           roomState={roomState}
           gameState={roomState.gameState as QuestionImposterClientState}
+          onGameAction={onGameAction}
+          onEndGame={onEndGame}
+        />
+      );
+    case 'wavelength':
+      return (
+        <WavelengthView
+          roomState={roomState}
+          gameState={roomState.gameState as WavelengthClientState}
           onGameAction={onGameAction}
           onEndGame={onEndGame}
         />

@@ -10,6 +10,7 @@ const VALID_THEMES = [
     'anime',
     'gemischt',
 ];
+const VALID_WAVELENGTH_ROUNDS = [4, 6, 8, 10];
 class RoomManager {
     io;
     rooms = new Map();
@@ -55,6 +56,10 @@ class RoomManager {
             },
             questionImposterSettings: {
                 theme: 'normal',
+            },
+            wavelengthSettings: {
+                theme: 'normal',
+                rounds: 6,
             },
             activeGameId: null,
             activeGame: null,
@@ -202,6 +207,27 @@ class RoomManager {
         this.broadcastRoomState(room);
         return { ok: true };
     }
+    updateWavelengthSettings(socketId, partial) {
+        const ctx = this.getHostSession(socketId);
+        if (!ctx.ok || !ctx.data)
+            return { ok: false, error: ctx.error };
+        const { room } = ctx.data;
+        if (partial.theme !== undefined) {
+            if (!VALID_THEMES.includes(partial.theme)) {
+                return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
+            }
+            room.wavelengthSettings.theme = partial.theme;
+        }
+        if (partial.rounds !== undefined) {
+            const rounds = Number(partial.rounds);
+            if (!VALID_WAVELENGTH_ROUNDS.includes(rounds)) {
+                return { ok: false, error: 'Ungültige Rundenanzahl ausgewählt.' };
+            }
+            room.wavelengthSettings.rounds = rounds;
+        }
+        this.broadcastRoomState(room);
+        return { ok: true };
+    }
     resetScores(socketId) {
         const ctx = this.getHostSession(socketId);
         if (!ctx.ok || !ctx.data)
@@ -245,6 +271,7 @@ class RoomManager {
         const instance = (0, gameRegistry_1.createGameInstance)(gameId, gameContext, {
             chameleonSettings: { ...room.chameleonSettings },
             questionImposterSettings: { ...room.questionImposterSettings },
+            wavelengthSettings: { ...room.wavelengthSettings },
         });
         if (!instance) {
             return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
@@ -294,6 +321,7 @@ class RoomManager {
                 availableGames: gameRegistry_1.AVAILABLE_GAMES,
                 chameleonSettings: { ...room.chameleonSettings },
                 questionImposterSettings: { ...room.questionImposterSettings },
+                wavelengthSettings: { ...room.wavelengthSettings },
                 activeGameId: room.activeGameId,
                 gameState: personalizedGameState,
             };

@@ -1,0 +1,212 @@
+﻿[
+  {
+    "id": "wl_n_001",
+    "theme": "normal",
+    "left": "Völlig überbewertet",
+    "right": "Völlig unterbewertet",
+    "points": 400
+  },
+  {
+    "id": "wl_n_002",
+    "theme": "normal",
+    "left": "Harmlos",
+    "right": "Lebensgefährlich",
+    "points": 400
+  },
+  {
+    "id": "wl_n_003",
+    "theme": "normal",
+    "left": "Komplett nutzlos",
+    "right": "Absolut lebenswichtig",
+    "points": 400
+  },
+  {
+    "id": "wl_n_004",
+    "theme": "normal",
+    "left": "Billig",
+    "right": "Unbezahlbar teuer",
+    "points": 400
+  },
+  {
+    "id": "wl_n_005",
+    "theme": "normal",
+    "left": "Schlechtes Geschenk",
+    "right": "Geniales Geschenk",
+    "points": 400
+  },
+  {
+    "id": "wl_n_006",
+    "theme": "normal",
+    "left": "Riecht eklig",
+    "right": "Riecht himmlisch",
+    "points": 400
+  },
+  {
+    "id": "wl_n_007",
+    "theme": "normal",
+    "left": "Peinlich",
+    "right": "Extrem cool",
+    "points": 400
+  },
+  {
+    "id": "wl_n_008",
+    "theme": "normal",
+    "left": "Eiskalt",
+    "right": "Glühend heiß",
+    "points": 400
+  },
+  {
+    "id": "wl_n_009",
+    "theme": "normal",
+    "left": "Dauert eine Sekunde",
+    "right": "Dauert gefühlt ewig",
+    "points": 400
+  },
+  {
+    "id": "wl_n_010",
+    "theme": "normal",
+    "left": "Macht man nur heimlich",
+    "right": "Macht man stolz in der Öffentlichkeit",
+    "points": 400
+  },
+  {
+    "id": "wl_n_011",
+    "theme": "normal",
+    "left": "Schlechte Superkraft",
+    "right": "Übermächtige Superkraft",
+    "points": 400
+  },
+  {
+    "id": "wl_n_012",
+    "theme": "normal",
+    "left": "Gesund",
+    "right": "Komplett ungesund",
+    "points": 400
+  },
+  {
+    "id": "wl_n_013",
+    "theme": "normal",
+    "left": "Schlechtes erstes Date",
+    "right": "Perfektes erstes Date",
+    "points": 400
+  },
+  {
+    "id": "wl_n_014",
+    "theme": "normal",
+    "left": "Total langweilig",
+    "right": "Purer Adrenalinrausch",
+    "points": 400
+  },
+  {
+    "id": "wl_n_015",
+    "theme": "normal",
+    "left": "Einfach zu lernen",
+    "right": "Fast unmöglich zu meistern",
+    "points": 400
+  },
+  {
+    "id": "wl_n_016",
+    "theme": "normal",
+    "left": "Nerviges Geräusch",
+    "right": "Entspannendes Geräusch",
+    "points": 400
+  },
+  {
+    "id": "wl_n_017",
+    "theme": "normal",
+    "left": "Schmeckt kalt besser",
+    "right": "Schmeckt heiß besser",
+    "points": 400
+  },
+  {
+    "id": "wl_n_018",
+    "theme": "normal",
+    "left": "Veraltet",
+    "right": "Futuristisch",
+    "points": 400
+  },
+  {
+    "id": "wl_n_019",
+    "theme": "normal",
+    "left": "Unmoralisch, aber legal",
+    "right": "Eigentlich voll okay",
+    "points": 400
+  },
+  {
+    "id": "wl_n_020",
+    "theme": "normal",
+    "left": "Schlechtes Haustier",
+    "right": "Bestes Haustier",
+    "points": 400
+  },
+  {
+    "id": "wl_n_021",
+    "theme": "normal",
+    "left": "Leise",
+    "right": "Ohrenbetäubend laut",
+    "points": 400
+  },
+  {
+    "id": "wl_n_022",
+    "theme": "normal",
+    "left": "Nutzlos in der Zombie-Apokalypse",
+    "right": "Überlebenswichtig in der Zombie-Apokalypse",
+    "points": 400
+  },
+  {
+    "id": "wl_n_023",
+    "theme": "normal",
+    "left": "Kleines Ärgernis",
+    "right": "Ruiniert den ganzen Tag",
+    "points": 400
+  },
+  {
+    "id": "wl_n_024",
+    "theme": "normal",
+    "left": "Nur für Kinder",
+    "right": "Nur für Erwachsene",
+    "points": 400
+  },
+  {
+    "id": "wl_n_025",
+    "theme": "normal",
+    "left": "Schlechte Ausrede",
+    "right": "Unschlagbare Ausrede",
+    "points": 400
+  },
+  {
+    "id": "wl_n_026",
+    "theme": "normal",
+    "left": "Total normal",
+    "right": "Komplett seltsam",
+    "points": 400
+  },
+  {
+    "id": "wl_n_027",
+    "theme": "normal",
+    "left": "Weich",
+    "right": "Steinhart",
+    "points": 400
+  },
+  {
+    "id": "wl_n_028",
+    "theme": "normal",
+    "left": "Eher ein Snack",
+    "right": "Eine komplette Mahlzeit",
+    "points": 400
+  },
+  {
+    "id": "wl_n_029",
+    "theme": "normal",
+    "left": "Kein Sport",
+    "right": "Brutaler Hochleistungssport",
+    "points": 400
+  },
+  {
+    "id": "wl_n_030",
+    "theme": "normal",
+    "left": "Sofort vergessen",
+    "right": "Legendär für die Ewigkeit",
+    "points": 400
+  }
+]

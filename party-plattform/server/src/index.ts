@@ -1,4 +1,4 @@
-import express from 'express';
+﻿import express from 'express';
 import http from 'http';
 import cors from 'cors';
 import { Server } from 'socket.io';
@@ -7,6 +7,7 @@ import {
   ChameleonSettings,
   GameId,
   QuestionImposterSettings,
+  WavelengthSettings,
 } from '../../shared/types';
 import { RoomManager } from './core/RoomManager';
 
@@ -104,6 +105,17 @@ io.on('connection', (socket) => {
       callback?: (res: ActionResult) => void
     ) => {
       const result = roomManager.updateQuestionImposterSettings(socket.id, payload);
+      callback?.(result);
+    }
+  );
+
+  socket.on(
+    'room:updateWavelengthSettings',
+    (
+      payload: Partial<WavelengthSettings>,
+      callback?: (res: ActionResult) => void
+    ) => {
+      const result = roomManager.updateWavelengthSettings(socket.id, payload);
       callback?.(result);
     }
   );

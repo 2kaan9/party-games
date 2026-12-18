@@ -1,0 +1,212 @@
+[
+    {
+        "id": "wl_a_001",
+        "theme": "anime",
+        "left": "Komplett schwach",
+        "right": "Völlig übermächtig (OP)",
+        "points": 400
+    },
+    {
+        "id": "wl_a_002",
+        "theme": "anime",
+        "left": "Nervigster Charakter",
+        "right": "Absoluter Fan-Liebling",
+        "points": 400
+    },
+    {
+        "id": "wl_a_003",
+        "theme": "anime",
+        "left": "Reines Herz",
+        "right": "Pures Böses",
+        "points": 400
+    },
+    {
+        "id": "wl_a_004",
+        "theme": "anime",
+        "left": "Hirn komplett aus",
+        "right": "200-IQ-Mastermind",
+        "points": 400
+    },
+    {
+        "id": "wl_a_005",
+        "theme": "anime",
+        "left": "Friedliche Anime-Welt",
+        "right": "Sofortiger Tod als Normalo",
+        "points": 400
+    },
+    {
+        "id": "wl_a_006",
+        "theme": "anime",
+        "left": "Überhypter Anime",
+        "right": "Verstecktes Meisterwerk",
+        "points": 400
+    },
+    {
+        "id": "wl_a_007",
+        "theme": "anime",
+        "left": "Nutzlose Anime-Kraft",
+        "right": "Gottgleiche Anime-Kraft",
+        "points": 400
+    },
+    {
+        "id": "wl_a_008",
+        "theme": "anime",
+        "left": "Skip-Intro",
+        "right": "Opening-Meisterwerk",
+        "points": 400
+    },
+    {
+        "id": "wl_a_009",
+        "theme": "anime",
+        "left": "Schlechter Anime-Vater",
+        "right": "Bester Anime-Vater",
+        "points": 400
+    },
+    {
+        "id": "wl_a_010",
+        "theme": "anime",
+        "left": "Lustige Comedy",
+        "right": "Seelische Zerstörung",
+        "points": 400
+    },
+    {
+        "id": "wl_a_011",
+        "theme": "anime",
+        "left": "Schwaches Ende",
+        "right": "Perfektes Finale",
+        "points": 400
+    },
+    {
+        "id": "wl_a_012",
+        "theme": "anime",
+        "left": "Schlechter Anime-Mentor",
+        "right": "Legendärer Sensei",
+        "points": 400
+    },
+    {
+        "id": "wl_a_013",
+        "theme": "anime",
+        "left": "Langweiliger Filler-Arc",
+        "right": "Peak-Fiction-Arc",
+        "points": 400
+    },
+    {
+        "id": "wl_a_014",
+        "theme": "anime",
+        "left": "Schlechtes Charakterdesign",
+        "right": "Ikonischer Drip",
+        "points": 400
+    },
+    {
+        "id": "wl_a_015",
+        "theme": "anime",
+        "left": "Keine Charakterentwicklung",
+        "right": "Legendäre Charakterentwicklung",
+        "points": 400
+    },
+    {
+        "id": "wl_a_016",
+        "theme": "anime",
+        "left": "Schlechter Bösewicht",
+        "right": "Besser geschrieben als der Held",
+        "points": 400
+    },
+    {
+        "id": "wl_a_017",
+        "theme": "anime",
+        "left": "Anfängerfreundlicher Anime",
+        "right": "Nur für Hardcore-Anime-Fans",
+        "points": 400
+    },
+    {
+        "id": "wl_a_018",
+        "theme": "anime",
+        "left": "Null Aura",
+        "right": "Unendliche Aura",
+        "points": 400
+    },
+    {
+        "id": "wl_a_019",
+        "theme": "anime",
+        "left": "Purer Trash",
+        "right": "Kunstwerk für die Ewigkeit",
+        "points": 400
+    },
+    {
+        "id": "wl_a_020",
+        "theme": "anime",
+        "left": "Schlechter Mitbewohner",
+        "right": "Traum-Mitbewohner",
+        "points": 400
+    },
+    {
+        "id": "wl_a_021",
+        "theme": "anime",
+        "left": "Langsames Pacing",
+        "right": "Nonstop Action ab Folge 1",
+        "points": 400
+    },
+    {
+        "id": "wl_a_022",
+        "theme": "anime",
+        "left": "Nutzlos im echten Alltag",
+        "right": "Extrem praktisch im Alltag",
+        "points": 400
+    },
+    {
+        "id": "wl_a_023",
+        "theme": "anime",
+        "left": "Vorhersehbarer Twist",
+        "right": "Mindblow-Plot-Twist",
+        "points": 400
+    },
+    {
+        "id": "wl_a_024",
+        "theme": "anime",
+        "left": "Vergessbarer Kampf",
+        "right": "Einer der besten Kämpfe aller Zeiten",
+        "points": 400
+    },
+    {
+        "id": "wl_a_025",
+        "theme": "anime",
+        "left": "Unsympathischer Rivale",
+        "right": "Cooler als der Protagonist",
+        "points": 400
+    },
+    {
+        "id": "wl_a_026",
+        "theme": "anime",
+        "left": "Kein Plot-Armor",
+        "right": "Unzerstörbare Plot-Armor",
+        "points": 400
+    },
+    {
+        "id": "wl_a_027",
+        "theme": "anime",
+        "left": "Unverdienter Hype",
+        "right": "Verdient jeden einzelnen Fan",
+        "points": 400
+    },
+    {
+        "id": "wl_a_028",
+        "theme": "anime",
+        "left": "Chaotisch & impulsiv",
+        "right": "Eiskalt & berechnend",
+        "points": 400
+    },
+    {
+        "id": "wl_a_029",
+        "theme": "anime",
+        "left": "Kurzer Binge-Anime",
+        "right": "Lebensprojekt",
+        "points": 400
+    },
+    {
+        "id": "wl_a_030",
+        "theme": "anime",
+        "left": "Ekelhaftes Anime-Essen",
+        "right": "Sieht besser aus als echtes Essen",
+        "points": 400
+    }
+]

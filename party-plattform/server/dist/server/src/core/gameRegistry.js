@@ -5,6 +5,7 @@ exports.createGameInstance = createGameInstance;
 const BluffPoolGame_1 = require("../games/bluffPool/BluffPoolGame");
 const ChameleonGame_1 = require("../games/chameleon/ChameleonGame");
 const QuestionImposterGame_1 = require("../games/questionImposter/QuestionImposterGame");
+const WavelengthGame_1 = require("../games/wavelength/WavelengthGame");
 exports.AVAILABLE_GAMES = [
     {
         id: 'bluff-pool',
@@ -36,7 +37,7 @@ exports.AVAILABLE_GAMES = [
         tagline: 'Lies Gedanken auf einer Skala von 0 bis 100 mit nur einem einzigen Hinweis.',
         minPlayers: 2,
         maxPlayers: 8,
-        implemented: false,
+        implemented: true,
     },
     {
         id: 'codenames',
@@ -71,6 +72,8 @@ function createGameInstance(gameId, ctx, options) {
             return new ChameleonGame_1.ChameleonGame(ctx, options?.chameleonSettings);
         case 'question-imposter':
             return new QuestionImposterGame_1.QuestionImposterGame(ctx, options?.questionImposterSettings);
+        case 'wavelength':
+            return new WavelengthGame_1.WavelengthGame(ctx, options?.wavelengthSettings);
         default:
             return null;
     }

@@ -1,17 +1,20 @@
-import {
+﻿import {
   ChameleonSettings,
   GameId,
   GameMetadata,
   QuestionImposterSettings,
+  WavelengthSettings,
 } from '../../../shared/types';
 import { GameContext, GameModule } from './GameModule';
 import { BluffPoolGame } from '../games/bluffPool/BluffPoolGame';
 import { ChameleonGame } from '../games/chameleon/ChameleonGame';
 import { QuestionImposterGame } from '../games/questionImposter/QuestionImposterGame';
+import { WavelengthGame } from '../games/wavelength/WavelengthGame';
 
 export interface GameStartOptions {
   chameleonSettings?: ChameleonSettings;
   questionImposterSettings?: QuestionImposterSettings;
+  wavelengthSettings?: WavelengthSettings;
 }
 
 export const AVAILABLE_GAMES: GameMetadata[] = [
@@ -45,7 +48,7 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     tagline: 'Lies Gedanken auf einer Skala von 0 bis 100 mit nur einem einzigen Hinweis.',
     minPlayers: 2,
     maxPlayers: 8,
-    implemented: false,
+    implemented: true,
   },
   {
     id: 'codenames',
@@ -85,6 +88,8 @@ export function createGameInstance(
       return new ChameleonGame(ctx, options?.chameleonSettings);
     case 'question-imposter':
       return new QuestionImposterGame(ctx, options?.questionImposterSettings);
+    case 'wavelength':
+      return new WavelengthGame(ctx, options?.wavelengthSettings);
     default:
       return null;
   }

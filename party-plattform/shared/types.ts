@@ -1,4 +1,4 @@
-// Gemeinsame TypeScript-Typen für Server und Client.
+﻿// Gemeinsame TypeScript-Typen für Server und Client.
 // Enthält ausschließlich Datenstrukturen, niemals Geheimnisse oder Server-Logik.
 
 export type GameId =
@@ -183,8 +183,8 @@ export interface QuestionImposterClientState {
   settings: QuestionImposterSettings;
   category: string;
   myQuestion: string;
-  normalQuestion: string | null; // Erst ab REVEAL_AND_VOTE sichtbar
-  imposterQuestion: string | null; // Erst ab RESULT sichtbar
+  normalQuestion: string | null;
+  imposterQuestion: string | null;
   endsAt: number | null;
   hasAnswered: boolean;
   answeredPlayerIds: string[];
@@ -193,7 +193,7 @@ export interface QuestionImposterClientState {
   hasVoted: boolean;
   votedPlayerIds: string[];
   myVoteTargetId: string | null;
-  imposterId: string | null; // Erst ab RESULT sichtbar
+  imposterId: string | null;
   imposterName: string | null;
   accusedPlayerId: string | null;
   wasTie: boolean;
@@ -202,10 +202,61 @@ export interface QuestionImposterClientState {
   roundSummary: QuestionImposterPlayerSummary[];
 }
 
+// ==========================================
+// SPIEL 4: WAVELENGTH
+// ==========================================
+
+export type WavelengthTheme = 'normal' | 'anime' | 'gemischt';
+
+export interface WavelengthSettings {
+  theme: WavelengthTheme;
+  rounds: number;
+}
+
+export type WavelengthPhase = 'CLUE' | 'GUESS' | 'REVEAL' | 'FINISHED';
+
+export interface WavelengthGuessResult {
+  playerId: string;
+  playerName: string;
+  guess: number;
+  diff: number;
+  points: number;
+}
+
+export interface WavelengthPlayerSummary {
+  playerId: string;
+  name: string;
+  roundDelta: number;
+  matchScore: number;
+}
+
+export interface WavelengthClientState {
+  phase: WavelengthPhase;
+  round: number;
+  totalRounds: number;
+  settings: WavelengthSettings;
+  leftLabel: string;
+  rightLabel: string;
+  clueGiverId: string;
+  clueGiverName: string;
+  isClueGiver: boolean;
+  clueText: string | null;
+  target: number | null; // ANTI-CHEAT: In CLUE & GUESS nur für Hinweisgeber sichtbar!
+  endsAt: number | null;
+  hasGuessed: boolean;
+  myGuess: number | null;
+  guessedPlayerIds: string[];
+  expectedGuesserIds: string[];
+  guesses: WavelengthGuessResult[];
+  clueGiverBonus: number;
+  roundSummary: WavelengthPlayerSummary[];
+}
+
 export type ActiveGameClientState =
   | BluffPoolClientState
   | ChameleonClientState
-  | QuestionImposterClientState;
+  | QuestionImposterClientState
+  | WavelengthClientState;
 
 export interface ClientRoomState {
   roomCode: string;
@@ -215,6 +266,7 @@ export interface ClientRoomState {
   availableGames: GameMetadata[];
   chameleonSettings: ChameleonSettings;
   questionImposterSettings: QuestionImposterSettings;
+  wavelengthSettings: WavelengthSettings;
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }

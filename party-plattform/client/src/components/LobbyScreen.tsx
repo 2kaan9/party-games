@@ -1,4 +1,4 @@
-import {
+﻿import {
   Crown,
   Lock,
   Play,
@@ -13,6 +13,7 @@ import {
   ClientRoomState,
   GameId,
   QuestionImposterSettings,
+  WavelengthSettings,
 } from '../../../shared/types';
 
 interface LobbyScreenProps {
@@ -24,6 +25,7 @@ interface LobbyScreenProps {
   onUpdateQuestionImposterSettings: (
     partial: Partial<QuestionImposterSettings>
   ) => void;
+  onUpdateWavelengthSettings: (partial: Partial<WavelengthSettings>) => void;
 }
 
 const THEME_OPTIONS: { value: ChameleonTheme; label: string }[] = [
@@ -32,6 +34,8 @@ const THEME_OPTIONS: { value: ChameleonTheme; label: string }[] = [
   { value: 'gemischt', label: 'Gemischt' },
 ];
 
+const WAVELENGTH_ROUND_OPTIONS = [4, 6, 8, 10];
+
 export function LobbyScreen({
   roomState,
   error,
@@ -39,6 +43,7 @@ export function LobbyScreen({
   onResetScores,
   onUpdateChameleonSettings,
   onUpdateQuestionImposterSettings,
+  onUpdateWavelengthSettings,
 }: LobbyScreenProps) {
   const isHost = roomState.hostId === roomState.myPlayerId;
   const connectedCount = roomState.players.filter((p) => p.connected).length;
@@ -46,6 +51,7 @@ export function LobbyScreen({
   const hasAnyScore = roomState.players.some((p) => p.score > 0);
   const chamSettings = roomState.chameleonSettings;
   const qiSettings = roomState.questionImposterSettings;
+  const wlSettings = roomState.wavelengthSettings;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6">
@@ -283,6 +289,76 @@ export function LobbyScreen({
                                   } disabled:cursor-default`}
                                 >
                                   {opt.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Lobby-Einstellungen für Wavelength */}
+                    {game.id === 'wavelength' && (
+                      <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <SlidersHorizontal className="h-3.5 w-3.5 text-sky-400" />
+                          <span>Einstellungen</span>
+                        </div>
+
+                        <div>
+                          <span className="mb-1.5 block text-xs text-slate-400">
+                            Spektrum-Paket
+                          </span>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {THEME_OPTIONS.map((opt) => {
+                              const active = wlSettings.theme === opt.value;
+                              return (
+                                <button
+                                  key={opt.value}
+                                  type="button"
+                                  disabled={!isHost}
+                                  onClick={() =>
+                                    onUpdateWavelengthSettings({
+                                      theme: opt.value,
+                                    })
+                                  }
+                                  className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
+                                    active
+                                      ? 'bg-sky-600 text-white'
+                                      : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                                  } disabled:cursor-default`}
+                                >
+                                  {opt.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div>
+                          <span className="mb-1.5 block text-xs text-slate-400">
+                            Rundenanzahl
+                          </span>
+                          <div className="grid grid-cols-4 gap-1.5">
+                            {WAVELENGTH_ROUND_OPTIONS.map((count) => {
+                              const active = wlSettings.rounds === count;
+                              return (
+                                <button
+                                  key={count}
+                                  type="button"
+                                  disabled={!isHost}
+                                  onClick={() =>
+                                    onUpdateWavelengthSettings({
+                                      rounds: count,
+                                    })
+                                  }
+                                  className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
+                                    active
+                                      ? 'bg-sky-600 text-white'
+                                      : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                                  } disabled:cursor-default`}
+                                >
+                                  {count}
                                 </button>
                               );
                             })}

@@ -52,6 +52,10 @@ io.on('connection', (socket) => {
         const result = roomManager.updateQuestionImposterSettings(socket.id, payload);
         callback?.(result);
     });
+    socket.on('room:updateWavelengthSettings', (payload, callback) => {
+        const result = roomManager.updateWavelengthSettings(socket.id, payload);
+        callback?.(result);
+    });
     socket.on('room:startGame', (payload, callback) => {
         const result = roomManager.startGame(socket.id, payload.gameId);
         callback?.(result);
