@@ -2,6 +2,8 @@ import { Server, Socket } from 'socket.io';
 import {
   ActionResult,
   ActiveGameClientState,
+  ChameleonSettings,
+  ChameleonTheme,
   ClientRoomState,
   GameId,
   PublicPlayer,
@@ -13,18 +15,19 @@ interface Room {
   code: string;
   hostId: string;
   players: Map<string, InternalPlayer>;
+  chameleonSettings: ChameleonSettings;
   activeGameId: GameId | null;
   activeGame: GameModule | null;
   cleanupTimer: NodeJS.Timeout | null;
 }
 
-const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Ohne 0/O und 1/I gegen Verwechslung
+const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_PLAYERS_PER_ROOM = 8;
-const EMPTY_ROOM_TTL_MS = 10 * 60 * 1000; // 10 Minuten Schonfrist für Reconnects
+const EMPTY_ROOM_TTL_MS = 10 * 60 * 1000;
+const VALID_CHAMELEON_THEMES: ChameleonTheme[] = ['normal', 'anime', 'gemischt'];
 
 export class RoomManager {
   private rooms = new Map<string, Room>();
-  // Schnelles Nachschlagen: welcher Socket gehört zu welchem Raum & Spieler?
   private socketToSession = new Map<
     string,
     { roomCode: string; playerId: string }
@@ -72,6 +75,10 @@ export class RoomManager {
       code,
       hostId: playerId,
       players: new Map([[playerId, player]]),
+      chameleonSettings: {
+        theme: 'normal',
+        lastChance: true,
+      },
       activeGameId: null,
       activeGame: null,
       cleanupTimer: null,
@@ -102,7 +109,6 @@ export class RoomManager {
       return { ok: false, error: 'Bitte gib einen Namen mit mindestens 2 Zeichen ein.' };
     }
 
-    // Falls der Spieler schon im Raum existiert (z. B. nach Reload), direkt wiederverbinden
     const existing = room.players.get(playerId);
     if (existing) {
       return this.reconnectPlayer(socket, code, playerId, name);
@@ -119,7 +125,6 @@ export class RoomManager {
       };
     }
 
-    // Doppelte Namen im selben Raum verhindern
     const nameTaken = Array.from(room.players.values()).some(
       (p) => p.name.toLowerCase() === name.toLowerCase()
     );
@@ -161,7 +166,6 @@ export class RoomManager {
       return { ok: false, error: 'Spieler-Sitzung im Raum nicht mehr vorhanden.' };
     }
 
-    // Alte Socket-Zuordnung bereinigen, falls noch aktiv
     if (player.socketId && player.socketId !== socket.id) {
       this.socketToSession.delete(player.socketId);
     }
@@ -196,7 +200,6 @@ export class RoomManager {
       return;
     }
 
-    // Host-Rolle automatisch weitergeben, falls der Host aktiv verlässt
     if (room.hostId === session.playerId) {
       const nextHost =
         Array.from(room.players.values()).find((p) => p.connected) ??
@@ -218,18 +221,40 @@ export class RoomManager {
     const player = room.players.get(session.playerId);
     if (!player || player.socketId !== socketId) return;
 
-    // Spieler bleibt für Reconnect im Raum gespeichert, wird aber als offline markiert
     player.connected = false;
     player.socketId = null;
 
     room.activeGame?.onPlayerDisconnect?.(player.id);
     this.broadcastRoomState(room);
 
-    // Wenn alle offline sind, Raum nach 10 Minuten aus dem RAM entfernen
     const anyConnected = Array.from(room.players.values()).some((p) => p.connected);
     if (!anyConnected) {
       this.scheduleCleanupTimer(room);
     }
+  }
+
+  public updateChameleonSettings(
+    socketId: string,
+    partial: Partial<ChameleonSettings>
+  ): ActionResult {
+    const ctx = this.getHostSession(socketId);
+    if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
+
+    const { room } = ctx.data;
+
+    if (partial.theme !== undefined) {
+      if (!VALID_CHAMELEON_THEMES.includes(partial.theme)) {
+        return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
+      }
+      room.chameleonSettings.theme = partial.theme;
+    }
+
+    if (partial.lastChance !== undefined) {
+      room.chameleonSettings.lastChance = Boolean(partial.lastChance);
+    }
+
+    this.broadcastRoomState(room);
+    return { ok: true };
   }
 
   public resetScores(socketId: string): ActionResult {
@@ -263,7 +288,6 @@ export class RoomManager {
       };
     }
 
-    // Laufendes Spiel sauber beenden, falls vorhanden
     room.activeGame?.destroy();
 
     const gameContext: GameContext = {
@@ -278,7 +302,9 @@ export class RoomManager {
       endGame: () => this.stopActiveGame(room),
     };
 
-    const instance = createGameInstance(gameId, gameContext);
+    const instance = createGameInstance(gameId, gameContext, {
+      chameleonSettings: { ...room.chameleonSettings },
+    });
     if (!instance) {
       return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
     }
@@ -316,9 +342,7 @@ export class RoomManager {
     return room.activeGame.handleAction(session.playerId, actionType, payload);
   }
 
-  // ==========================================================
-  // KERN-SICHERHEIT: Individuell gefiltertes State-Broadcast
-  // ==========================================================
+  // KERN-SICHERHEIT: Individuell gefiltertes State-Broadcast pro Socket
   public broadcastRoomState(room: Room): void {
     const publicPlayers: PublicPlayer[] = Array.from(room.players.values()).map((p) => ({
       id: p.id,
@@ -341,6 +365,7 @@ export class RoomManager {
         myPlayerId: player.id,
         players: publicPlayers,
         availableGames: AVAILABLE_GAMES,
+        chameleonSettings: { ...room.chameleonSettings },
         activeGameId: room.activeGameId,
         gameState: personalizedGameState,
       };

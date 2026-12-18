@@ -1,25 +1,28 @@
-import { GameId, GameMetadata } from '../../../shared/types';
+import { ChameleonSettings, GameId, GameMetadata } from '../../../shared/types';
 import { GameContext, GameModule } from './GameModule';
 import { BluffPoolGame } from '../games/bluffPool/BluffPoolGame';
+import { ChameleonGame } from '../games/chameleon/ChameleonGame';
 
-// Übersicht aller Spiele für die Lobby-Karten.
-// Spiele 2–6 werden in den nächsten Schritten einzeln auf implemented: true gesetzt.
+export interface GameStartOptions {
+  chameleonSettings?: ChameleonSettings;
+}
+
 export const AVAILABLE_GAMES: GameMetadata[] = [
   {
     id: 'bluff-pool',
     name: 'Bluff-Pool',
     tagline: 'Erfinde glaubwürdige Lügen zu kuriosen Fakten und täusche deine Freunde.',
-    minPlayers: 2, // Empfohlen 4–8, ab 2 freigeschaltet für einfaches Testen
+    minPlayers: 2,
     maxPlayers: 8,
     implemented: true,
   },
   {
     id: 'chameleon',
     name: 'Das Chamäleon',
-    tagline: 'Alle kennen das geheime Wort – bis auf einen. Enttarnt den Hochstapler.',
+    tagline: 'Alle kennen das geheime Wort – bis auf einen. Enttarnt den Imposter.',
     minPlayers: 3,
     maxPlayers: 8,
-    implemented: false,
+    implemented: true,
   },
   {
     id: 'wavelength',
@@ -55,14 +58,16 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
   },
 ];
 
-// Zentrale Factory-Funktion: Hier hängen wir später Spiel 2 bis 6 sauber ein.
 export function createGameInstance(
   gameId: GameId,
-  ctx: GameContext
+  ctx: GameContext,
+  options?: GameStartOptions
 ): GameModule | null {
   switch (gameId) {
     case 'bluff-pool':
       return new BluffPoolGame(ctx);
+    case 'chameleon':
+      return new ChameleonGame(ctx, options?.chameleonSettings);
     default:
       return null;
   }

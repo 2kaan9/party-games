@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ActionResult, ClientRoomState, GameId } from '../../shared/types';
+import {
+  ActionResult,
+  ChameleonSettings,
+  ClientRoomState,
+  GameId,
+} from '../../shared/types';
 import {
   clearSavedRoom,
   getOrCreatePlayerId,
@@ -33,7 +38,6 @@ export default function App() {
         },
         (res: ActionResult<{ roomCode: string }>) => {
           if (!res.ok) {
-            // Raum existiert nach z. B. Server-Neustart nicht mehr
             clearSavedRoom();
             setRoomState(null);
           }
@@ -59,7 +63,6 @@ export default function App() {
     socket.on('disconnect', handleDisconnect);
     socket.on('room:state', handleRoomState);
 
-    // Falls Socket bereits beim Mount verbunden war (z. B. nach Fast Refresh)
     if (socket.connected) {
       attemptAutoReconnect();
     }
@@ -110,6 +113,15 @@ export default function App() {
     clearSavedRoom();
     setRoomState(null);
     setError(null);
+  };
+
+  const handleUpdateChameleonSettings = (partial: Partial<ChameleonSettings>) => {
+    setError(null);
+    socket.emit('room:updateChameleonSettings', partial, (res: ActionResult) => {
+      if (!res.ok) {
+        setError(res.error ?? 'Einstellungen konnten nicht aktualisiert werden.');
+      }
+    });
   };
 
   const handleStartGame = (gameId: GameId) => {
@@ -180,6 +192,7 @@ export default function App() {
           error={error}
           onStartGame={handleStartGame}
           onResetScores={handleResetScores}
+          onUpdateChameleonSettings={handleUpdateChameleonSettings}
         />
       )}
     </div>

@@ -1,5 +1,11 @@
-import { ActionResult, BluffPoolClientState, ClientRoomState } from '../../../shared/types';
+import {
+  ActionResult,
+  BluffPoolClientState,
+  ChameleonClientState,
+  ClientRoomState,
+} from '../../../shared/types';
 import { BluffPoolView } from './bluffPool/BluffPoolView';
+import { ChameleonView } from './chameleon/ChameleonView';
 
 interface GameRouterProps {
   roomState: ClientRoomState;
@@ -11,14 +17,26 @@ interface GameRouterProps {
   onEndGame: () => void;
 }
 
-// Zentrale Weiche: Hier hängen wir in den nächsten Schritten die Views für Spiel 2–6 ein.
-export function GameRouter({ roomState, onGameAction, onEndGame }: GameRouterProps) {
+export function GameRouter({
+  roomState,
+  onGameAction,
+  onEndGame,
+}: GameRouterProps) {
   switch (roomState.activeGameId) {
     case 'bluff-pool':
       return (
         <BluffPoolView
           roomState={roomState}
           gameState={roomState.gameState as BluffPoolClientState}
+          onGameAction={onGameAction}
+          onEndGame={onEndGame}
+        />
+      );
+    case 'chameleon':
+      return (
+        <ChameleonView
+          roomState={roomState}
+          gameState={roomState.gameState as ChameleonClientState}
           onGameAction={onGameAction}
           onEndGame={onEndGame}
         />

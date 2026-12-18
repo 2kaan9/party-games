@@ -2,7 +2,7 @@ import express from 'express';
 import http from 'http';
 import cors from 'cors';
 import { Server } from 'socket.io';
-import { ActionResult, GameId } from '../../shared/types';
+import { ActionResult, ChameleonSettings, GameId } from '../../shared/types';
 import { RoomManager } from './core/RoomManager';
 
 const PORT = Number(process.env.PORT) || 3001;
@@ -11,7 +11,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Einfacher Health-Check zum schnellen Testen im Browser (http://localhost:3001/health)
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', message: 'Party-Plattform Server läuft.' });
 });
@@ -20,7 +19,7 @@ const httpServer = http.createServer(app);
 
 const io = new Server(httpServer, {
   cors: {
-    origin: '*', // Für lokales WLAN & Dev-Setup; in Produktion auf deine Domain einschränken
+    origin: '*',
     methods: ['GET', 'POST'],
   },
 });
@@ -81,6 +80,17 @@ io.on('connection', (socket) => {
     const result = roomManager.resetScores(socket.id);
     callback?.(result);
   });
+
+  socket.on(
+    'room:updateChameleonSettings',
+    (
+      payload: Partial<ChameleonSettings>,
+      callback?: (res: ActionResult) => void
+    ) => {
+      const result = roomManager.updateChameleonSettings(socket.id, payload);
+      callback?.(result);
+    }
+  );
 
   socket.on(
     'room:startGame',

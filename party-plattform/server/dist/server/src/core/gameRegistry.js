@@ -1,0 +1,66 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.AVAILABLE_GAMES = void 0;
+exports.createGameInstance = createGameInstance;
+const BluffPoolGame_1 = require("../games/bluffPool/BluffPoolGame");
+const ChameleonGame_1 = require("../games/chameleon/ChameleonGame");
+exports.AVAILABLE_GAMES = [
+    {
+        id: 'bluff-pool',
+        name: 'Bluff-Pool',
+        tagline: 'Erfinde glaubwürdige Lügen zu kuriosen Fakten und täusche deine Freunde.',
+        minPlayers: 2,
+        maxPlayers: 8,
+        implemented: true,
+    },
+    {
+        id: 'chameleon',
+        name: 'Das Chamäleon',
+        tagline: 'Alle kennen das geheime Wort – bis auf einen. Enttarnt den Imposter.',
+        minPlayers: 3,
+        maxPlayers: 8,
+        implemented: true,
+    },
+    {
+        id: 'wavelength',
+        name: 'Wavelength',
+        tagline: 'Lies Gedanken auf einer Skala von 0 bis 100 mit nur einem einzigen Hinweis.',
+        minPlayers: 2,
+        maxPlayers: 8,
+        implemented: false,
+    },
+    {
+        id: 'codenames',
+        name: 'Codenames',
+        tagline: 'Zwei Teams, zwei Geheimdienstchefs, 25 Wörter – und ein tödlicher Attentäter.',
+        minPlayers: 4,
+        maxPlayers: 8,
+        implemented: false,
+    },
+    {
+        id: 'quiz-duell',
+        name: 'Quiz-Duell',
+        tagline: '8 schnelle Multiple-Choice-Runden – wer am schnellsten richtig liegt, räumt ab.',
+        minPlayers: 2,
+        maxPlayers: 8,
+        implemented: false,
+    },
+    {
+        id: 'pantomime',
+        name: 'Pantomime / Erklär-Bär',
+        tagline: '60 Sekunden auf der Uhr: Erklären oder vormachen im Discord-Call.',
+        minPlayers: 2,
+        maxPlayers: 8,
+        implemented: false,
+    },
+];
+function createGameInstance(gameId, ctx, options) {
+    switch (gameId) {
+        case 'bluff-pool':
+            return new BluffPoolGame_1.BluffPoolGame(ctx);
+        case 'chameleon':
+            return new ChameleonGame_1.ChameleonGame(ctx, options?.chameleonSettings);
+        default:
+            return null;
+    }
+}

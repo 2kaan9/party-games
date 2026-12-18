@@ -1,0 +1,177 @@
+[
+  {
+    "id": "cham_n_001",
+    "theme": "normal",
+    "category": "Küche",
+    "word": "Pfannenwender",
+    "acceptedAnswers": ["pfannenwender", "bratenwender", "wender"]
+  },
+  {
+    "id": "cham_n_002",
+    "theme": "normal",
+    "category": "Küche",
+    "word": "Knoblauchpresse",
+    "acceptedAnswers": ["knoblauchpresse"]
+  },
+  {
+    "id": "cham_n_003",
+    "theme": "normal",
+    "category": "Küche",
+    "word": "Dunstabzugshaube",
+    "acceptedAnswers": ["dunstabzugshaube", "abzugshaube", "dunstabzug"]
+  },
+  {
+    "id": "cham_n_004",
+    "theme": "normal",
+    "category": "Supermarkt",
+    "word": "Warentrenner",
+    "acceptedAnswers": ["warentrenner", "kundentrenner", "kassentrenner"]
+  },
+  {
+    "id": "cham_n_005",
+    "theme": "normal",
+    "category": "Supermarkt",
+    "word": "Pfandautomat",
+    "acceptedAnswers": ["pfandautomat", "leergutautomat"]
+  },
+  {
+    "id": "cham_n_006",
+    "theme": "normal",
+    "category": "Alltagsgegenstände",
+    "word": "Schuhlöffel",
+    "acceptedAnswers": ["schuhloeffel", "schuhanzieher"]
+  },
+  {
+    "id": "cham_n_007",
+    "theme": "normal",
+    "category": "Alltagsgegenstände",
+    "word": "Fusselrolle",
+    "acceptedAnswers": ["fusselrolle", "fusselroller", "kleiderrolle"]
+  },
+  {
+    "id": "cham_n_008",
+    "theme": "normal",
+    "category": "Alltagsgegenstände",
+    "word": "Kabelbinder",
+    "acceptedAnswers": ["kabelbinder"]
+  },
+  {
+    "id": "cham_n_009",
+    "theme": "normal",
+    "category": "Straßenverkehr",
+    "word": "Kreisverkehr",
+    "acceptedAnswers": ["kreisverkehr", "kreisel"]
+  },
+  {
+    "id": "cham_n_010",
+    "theme": "normal",
+    "category": "Straßenverkehr",
+    "word": "Blitzer",
+    "acceptedAnswers": ["blitzer", "radarfalle", "blitzgeraet"]
+  },
+  {
+    "id": "cham_n_011",
+    "theme": "normal",
+    "category": "Straßenverkehr",
+    "word": "Rettungsgasse",
+    "acceptedAnswers": ["rettungsgasse"]
+  },
+  {
+    "id": "cham_n_012",
+    "theme": "normal",
+    "category": "Flughafen",
+    "word": "Gepäckband",
+    "acceptedAnswers": ["gepaeckband", "kofferband"]
+  },
+  {
+    "id": "cham_n_013",
+    "theme": "normal",
+    "category": "Flughafen",
+    "word": "Sicherheitskontrolle",
+    "acceptedAnswers": ["sicherheitskontrolle", "security"]
+  },
+  {
+    "id": "cham_n_014",
+    "theme": "normal",
+    "category": "Fitnessstudio",
+    "word": "Klimmzugstange",
+    "acceptedAnswers": ["klimmzugstange"]
+  },
+  {
+    "id": "cham_n_015",
+    "theme": "normal",
+    "category": "Fitnessstudio",
+    "word": "Kabelturm",
+    "acceptedAnswers": ["kabelturm", "kabelzug"]
+  },
+  {
+    "id": "cham_n_016",
+    "theme": "normal",
+    "category": "Kino",
+    "word": "Abspann",
+    "acceptedAnswers": ["abspann", "credits", "post credits"]
+  },
+  {
+    "id": "cham_n_017",
+    "theme": "normal",
+    "category": "Kino",
+    "word": "3D-Brille",
+    "acceptedAnswers": ["3d brille", "3d-brille"]
+  },
+  {
+    "id": "cham_n_018",
+    "theme": "normal",
+    "category": "Camping",
+    "word": "Zelthering",
+    "acceptedAnswers": ["zelthering", "hering", "heringe"]
+  },
+  {
+    "id": "cham_n_019",
+    "theme": "normal",
+    "category": "Camping",
+    "word": "Gaskocher",
+    "acceptedAnswers": ["gaskocher", "campingkocher"]
+  },
+  {
+    "id": "cham_n_020",
+    "theme": "normal",
+    "category": "Freizeitpark",
+    "word": "Wildwasserbahn",
+    "acceptedAnswers": ["wildwasserbahn", "wasserbahn"]
+  },
+  {
+    "id": "cham_n_021",
+    "theme": "normal",
+    "category": "Fußballstadion",
+    "word": "Flutlicht",
+    "acceptedAnswers": ["flutlicht", "flutlichtmast", "flutlichtanlage"]
+  },
+  {
+    "id": "cham_n_022",
+    "theme": "normal",
+    "category": "Fußballstadion",
+    "word": "Abseitsfalle",
+    "acceptedAnswers": ["abseitsfalle", "abseits"]
+  },
+  {
+    "id": "cham_n_023",
+    "theme": "normal",
+    "category": "Krankenhaus",
+    "word": "Stethoskop",
+    "acceptedAnswers": ["stethoskop"]
+  },
+  {
+    "id": "cham_n_024",
+    "theme": "normal",
+    "category": "Baustelle",
+    "word": "Presslufthammer",
+    "acceptedAnswers": ["presslufthammer", "drucklufthammer"]
+  },
+  {
+    "id": "cham_n_025",
+    "theme": "normal",
+    "category": "Büro & Uni",
+    "word": "Locher",
+    "acceptedAnswers": ["locher", "papierlocher"]
+  }
+]

@@ -41,14 +41,14 @@ export type BluffPoolPhase = 'SUBMIT' | 'VOTE' | 'REVEAL' | 'FINISHED';
 export interface BluffPoolVoteOption {
   id: string;
   text: string;
-  isOwn: boolean; // Nur für den jeweiligen Spieler true -> im UI deaktiviert
+  isOwn: boolean;
 }
 
 export interface BluffPoolRevealOption {
   id: string;
   text: string;
   isCorrect: boolean;
-  authorNames: string[]; // Leer bei der echten Antwort
+  authorNames: string[];
   voterNames: string[];
 }
 
@@ -64,21 +64,86 @@ export interface BluffPoolClientState {
   round: number;
   totalRounds: number;
   prompt: string;
-  endsAt: number | null; // Unix-Timestamp in ms für den Countdown
+  endsAt: number | null;
   hasSubmitted: boolean;
   submittedPlayerIds: string[];
   hasVoted: boolean;
   votedPlayerIds: string[];
   myVoteOptionId: string | null;
-  // Während VOTE befüllt (ohne Lösung & Autoren):
   voteOptions: BluffPoolVoteOption[];
-  // Erst ab REVEAL befüllt:
   revealOptions: BluffPoolRevealOption[];
   roundSummary: BluffPoolPlayerSummary[];
 }
 
-// Union-Typ für aktive Spielzustände (wird bei Spiel 2–6 erweitert)
-export type ActiveGameClientState = BluffPoolClientState;
+// ==========================================
+// SPIEL 2: DAS CHAMÄLEON / IMPOSTER
+// ==========================================
+
+export type ChameleonTheme = 'normal' | 'anime' | 'gemischt';
+
+export interface ChameleonSettings {
+  theme: ChameleonTheme;
+  lastChance: boolean;
+}
+
+export type ChameleonPhase =
+  | 'REVEAL'
+  | 'CLUES'
+  | 'VOTING'
+  | 'LAST_CHANCE'
+  | 'RESULT';
+
+export type ChameleonOutcome =
+  | 'CHAMELEON_ESCAPED'
+  | 'CHAMELEON_GUESSED_WORD'
+  | 'PLAYERS_WIN';
+
+export interface ChameleonClueEntry {
+  playerId: string;
+  playerName: string;
+  text: string | null; // null, wenn nur im Discord-Call gesagt
+}
+
+export interface ChameleonVoteBreakdown {
+  targetPlayerId: string;
+  targetName: string;
+  voterNames: string[];
+}
+
+export interface ChameleonPlayerSummary {
+  playerId: string;
+  name: string;
+  roundDelta: number;
+  matchScore: number;
+}
+
+export interface ChameleonClientState {
+  phase: ChameleonPhase;
+  round: number;
+  settings: ChameleonSettings;
+  category: string;
+  isChameleon: boolean;
+  secretWord: string | null; // Für das Chamäleon bis RESULT strikt null!
+  endsAt: number | null;
+  readyPlayerIds: string[];
+  hasAcknowledged: boolean;
+  turnOrder: string[];
+  currentTurnPlayerId: string | null;
+  clues: ChameleonClueEntry[];
+  hasVoted: boolean;
+  votedPlayerIds: string[];
+  myVoteTargetId: string | null;
+  accusedPlayerId: string | null;
+  wasTie: boolean;
+  chameleonId: string | null; // Erst ab LAST_CHANCE / RESULT befüllt
+  chameleonName: string | null;
+  chameleonGuess: string | null;
+  outcome: ChameleonOutcome | null;
+  voteBreakdown: ChameleonVoteBreakdown[];
+  roundSummary: ChameleonPlayerSummary[];
+}
+
+export type ActiveGameClientState = BluffPoolClientState | ChameleonClientState;
 
 export interface ClientRoomState {
   roomCode: string;
@@ -86,6 +151,7 @@ export interface ClientRoomState {
   myPlayerId: string;
   players: PublicPlayer[];
   availableGames: GameMetadata[];
+  chameleonSettings: ChameleonSettings;
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }

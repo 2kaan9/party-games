@@ -1,0 +1,182 @@
+[
+    {
+        "id": "bp-01",
+        "prompt": "In der Schweiz ist es gesetzlich verboten, nur ein einzelnes _____ als Haustier zu halten.",
+        "answer": "Meerschweinchen",
+        "aliases": ["meerschwein"]
+    },
+    {
+        "id": "bp-02",
+        "prompt": "„Arachibutyrophobie“ ist der offizielle Fachbegriff für die Angst davor, dass _____ am Gaumen kleben bleibt.",
+        "answer": "Erdnussbutter",
+        "aliases": ["peanut butter"]
+    },
+    {
+        "id": "bp-03",
+        "prompt": "Das offizielle Nationaltier von Schottland ist tatsächlich das _____.",
+        "answer": "Einhorn",
+        "aliases": ["unicorn"]
+    },
+    {
+        "id": "bp-04",
+        "prompt": "Im Jahr 1932 führte die australische Armee mit Maschinengewehren einen echten Krieg gegen eine Plage von _____ – und verlor.",
+        "answer": "Emus",
+        "aliases": ["emu"]
+    },
+    {
+        "id": "bp-05",
+        "prompt": "Das allererste Produkt, das 1974 weltweit per Barcode an einer Supermarktkasse gescannt wurde, war eine Packung _____.",
+        "answer": "Kaugummi",
+        "aliases": ["kaugummis", "wrigley's"]
+    },
+    {
+        "id": "bp-06",
+        "prompt": "Im antiken Rom benutzten manche Menschen zerquetschte Mäusegehirne als _____.",
+        "answer": "Zahnpasta",
+        "aliases": ["zahncreme"]
+    },
+    {
+        "id": "bp-07",
+        "prompt": "Ein Gesetz aus dem Jahr 1954 verbietet es in der französischen Gemeinde Châteauneuf-du-Pape ausdrücklich, dass dort _____ landen.",
+        "answer": "UFOs",
+        "aliases": ["ufo", "fliegende untertassen", "aliens"]
+    },
+    {
+        "id": "bp-08",
+        "prompt": "Im Jahr 1997 verklagte ein Mann die NASA wegen Hausfriedensbruchs, weil er behauptete, er habe den _____ von seinen Vorfahren geerbt.",
+        "answer": "Mars",
+        "aliases": ["planet mars"]
+    },
+    {
+        "id": "bp-09",
+        "prompt": "Der Erfinder der berühmten Chips-Röhre, Fred Baur, ließ einen Teil seiner Asche nach seinem Tod in _____ beisetzen.",
+        "answer": "einer Pringles-Dose",
+        "aliases": ["pringles-dose", "pringles dose", "chipsdose", "chips-dose"]
+    },
+    {
+        "id": "bp-10",
+        "prompt": "Die kleine Plastik- oder Metallhülse am Ende eines Schnürsenkels heißt im Deutschen offiziell _____.",
+        "answer": "Pinke",
+        "aliases": ["die pinke", "nestel"]
+    },
+    {
+        "id": "bp-11",
+        "prompt": "Die US-Kleinstadt „Boring“ (Langweilig) hat eine offizielle Städtepartnerschaft mit einem schottischen Dorf namens _____.",
+        "answer": "Dull",
+        "aliases": ["fade", "öde"]
+    },
+    {
+        "id": "bp-12",
+        "prompt": "Ein kurioses physikalisches Problem für Astronauten in der Schwerelosigkeit ist, dass sie im All nicht _____ können.",
+        "answer": "rülpsen",
+        "aliases": ["aufstoßen"]
+    },
+    {
+        "id": "bp-13",
+        "prompt": "In der Stadt Talkeetna in Alaska war rund 20 Jahre lang ein _____ der (inoffizielle) Bürgermeister.",
+        "answer": "Kater",
+        "aliases": ["katze", "stubbs"]
+    },
+    {
+        "id": "bp-14",
+        "prompt": "Die allererste Webcam der Welt wurde 1991 an der Universität Cambridge erfunden, um live eine _____ zu überwachen.",
+        "answer": "Kaffeemaschine",
+        "aliases": ["kaffeekanne"]
+    },
+    {
+        "id": "bp-15",
+        "prompt": "Im europäischen Mittelalter gab es offizielle Gerichtsprozesse inklusive eigener Anwälte gegen _____.",
+        "answer": "Tiere",
+        "aliases": ["schweine", "ratten", "haustiere"]
+    },
+    {
+        "id": "bp-16",
+        "prompt": "Kühe entwickeln enge Freundschaften und zeigen messbare Stresssymptome, wenn man sie _____.",
+        "answer": "voneinander trennt",
+        "aliases": ["trennt", "allein lässt"]
+    },
+    {
+        "id": "bp-17",
+        "prompt": "In Japan gibt es den Dienstleister „Ossan Rental“, bei dem man sich für rund 10 Euro pro Stunde einen _____ mieten kann.",
+        "answer": "Mann mittleren Alters",
+        "aliases": ["älteren mann", "alten mann", "onkel"]
+    },
+    {
+        "id": "bp-18",
+        "prompt": "Die Knallgarnele betäubt ihre Beute mit einer Druckwelle, deren kollabierende Luftblase für Sekundenbruchteile so heiß wird wie _____.",
+        "answer": "die Sonne",
+        "aliases": ["sonne", "sonnenoberfläche", "die sonnenoberfläche"]
+    },
+    {
+        "id": "bp-19",
+        "prompt": "Das Wort „Avocado“ stammt aus der Sprache der Azteken und bedeutet dort wörtlich _____.",
+        "answer": "Hoden",
+        "aliases": ["ein hoden"]
+    },
+    {
+        "id": "bp-20",
+        "prompt": "In den 1830er-Jahren wurde Ketchup in den USA eine Zeit lang als Medizin gegen _____ verkauft.",
+        "answer": "Durchfall",
+        "aliases": ["verdauungsprobleme", "bauchschmerzen"]
+    },
+    {
+        "id": "bp-21",
+        "prompt": "Wegen Metallmangels im Zweiten Weltkrieg wurden die Oscar-Statuen drei Jahre lang aus bemaltem _____ hergestellt.",
+        "answer": "Gips",
+        "aliases": ["ton"]
+    },
+    {
+        "id": "bp-22",
+        "prompt": "Eine durchschnittliche weiße Schönwetterwolke am Himmel wiegt ungefähr so viel wie _____.",
+        "answer": "100 Elefanten",
+        "aliases": ["hundert elefanten", "500 tonnen"]
+    },
+    {
+        "id": "bp-23",
+        "prompt": "Der japanische Konzern Nintendo wurde bereits 1889 gegründet und stellte ursprünglich _____ her.",
+        "answer": "Spielkarten",
+        "aliases": ["karten", "hanafuda"]
+    },
+    {
+        "id": "bp-24",
+        "prompt": "In der italienischen Kleinstadt Falciano del Massico verbot der Bürgermeister den Bürgern 2012 per offiziellem Dekret das _____.",
+        "answer": "Sterben",
+        "aliases": ["tod", "tot sein"]
+    },
+    {
+        "id": "bp-25",
+        "prompt": "Statistisch gesehen hat der Vatikan weltweit den höchsten _____ pro Kopf.",
+        "answer": "Weinkonsum",
+        "aliases": ["weinverbrauch", "alkoholkonsum"]
+    },
+    {
+        "id": "bp-26",
+        "prompt": "Im Jahr 2006 versuchte ein Spaßvogel auf eBay tatsächlich, das komplette Land _____ zu versteigern.",
+        "answer": "Neuseeland",
+        "aliases": ["new zealand"]
+    },
+    {
+        "id": "bp-27",
+        "prompt": "Die Firma Michelin erfand ihren berühmten Restaurantführer ursprünglich nur, damit die Menschen mehr reisen und dadurch mehr _____ kaufen.",
+        "answer": "Reifen",
+        "aliases": ["autoreifen"]
+    },
+    {
+        "id": "bp-28",
+        "prompt": "Bei einer Auktion in Belgien wurde im Jahr 2020 eine einzige Brieftaube für die Rekordsumme von _____ verkauft.",
+        "answer": "1,6 Millionen Euro",
+        "aliases": ["1.6 millionen euro", "1,6 mio", "1,6 millionen"]
+    },
+    {
+        "id": "bp-29",
+        "prompt": "Auf dem Planeten Venus dauert ein einziger Tag länger als ein ganzes _____.",
+        "answer": "Jahr",
+        "aliases": ["venusjahr"]
+    },
+    {
+        "id": "bp-30",
+        "prompt": "Ein Oktopus besitzt nicht nur drei Herzen, sondern auch insgesamt _____ Gehirne.",
+        "answer": "neun",
+        "aliases": ["9"]
+    }
+]

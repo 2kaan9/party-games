@@ -1,0 +1,178 @@
+[
+  {
+    "id": "cham_a_001",
+    "theme": "anime",
+    "category": "One Piece",
+    "word": "Log-Port",
+    "acceptedAnswers": ["log port", "log-port", "logport", "log pose"]
+  },
+  {
+    "id": "cham_a_002",
+    "theme": "anime",
+    "category": "One Piece",
+    "word": "Porneglyph",
+    "acceptedAnswers": ["porneglyph", "poneglyph", "porneglyphe"]
+  },
+  {
+    "id": "cham_a_003",
+    "theme": "anime",
+    "category": "One Piece",
+    "word": "Teleschnecke",
+    "acceptedAnswers": ["teleschnecke", "den den mushi", "dendenmushi"]
+  },
+  {
+    "id": "cham_a_004",
+    "theme": "anime",
+    "category": "Attack on Titan",
+    "word": "3D-Manöver-Apparat",
+    "acceptedAnswers": ["3d manoeuver apparat", "3d manoever apparat", "odm gear", "manoeuvre gear", "3d gear"]
+  },
+  {
+    "id": "cham_a_005",
+    "theme": "anime",
+    "category": "Attack on Titan",
+    "word": "Mauer Maria",
+    "acceptedAnswers": ["mauer maria", "wall maria"]
+  },
+  {
+    "id": "cham_a_006",
+    "theme": "anime",
+    "category": "Naruto",
+    "word": "Chunin-Auswahlprüfung",
+    "acceptedAnswers": ["chunin pruefung", "chunin auswahlpruefung", "chunin exam"]
+  },
+  {
+    "id": "cham_a_007",
+    "theme": "anime",
+    "category": "Naruto",
+    "word": "Ichiraku Ramen",
+    "acceptedAnswers": ["ichiraku ramen", "ichiraku"]
+  },
+  {
+    "id": "cham_a_008",
+    "theme": "anime",
+    "category": "Death Note",
+    "word": "Shinigami-Augen",
+    "acceptedAnswers": ["shinigami augen", "shinigami-augen", "todesgott augen"]
+  },
+  {
+    "id": "cham_a_009",
+    "theme": "anime",
+    "category": "Fullmetal Alchemist",
+    "word": "Stein der Weisen",
+    "acceptedAnswers": ["stein der weisen", "philosophers stone", "philosopher stone"]
+  },
+  {
+    "id": "cham_a_010",
+    "theme": "anime",
+    "category": "Fullmetal Alchemist",
+    "word": "Automail",
+    "acceptedAnswers": ["automail"]
+  },
+  {
+    "id": "cham_a_011",
+    "theme": "anime",
+    "category": "Steins;Gate",
+    "word": "D-Mail",
+    "acceptedAnswers": ["d-mail", "dmail", "d mail"]
+  },
+  {
+    "id": "cham_a_012",
+    "theme": "anime",
+    "category": "Steins;Gate",
+    "word": "Divergenzmeter",
+    "acceptedAnswers": ["divergenzmeter", "divergence meter"]
+  },
+  {
+    "id": "cham_a_013",
+    "theme": "anime",
+    "category": "Jujutsu Kaisen",
+    "word": "Sphärenentfaltung",
+    "acceptedAnswers": ["sphaerenentfaltung", "domain expansion", "gebietserweiterung"]
+  },
+  {
+    "id": "cham_a_014",
+    "theme": "anime",
+    "category": "Jujutsu Kaisen",
+    "word": "Schwarzer Blitz",
+    "acceptedAnswers": ["schwarzer blitz", "black flash", "kokusen"]
+  },
+  {
+    "id": "cham_a_015",
+    "theme": "anime",
+    "category": "Hunter x Hunter",
+    "word": "Greed Island",
+    "acceptedAnswers": ["greed island"]
+  },
+  {
+    "id": "cham_a_016",
+    "theme": "anime",
+    "category": "Hunter x Hunter",
+    "word": "Phantom-Truppe",
+    "acceptedAnswers": ["phantom truppe", "phantom-truppe", "phantom troupe", "genei ryodan", "spinnen"]
+  },
+  {
+    "id": "cham_a_017",
+    "theme": "anime",
+    "category": "Bleach",
+    "category_hint": "Seireitei",
+    "word": "Bankai",
+    "acceptedAnswers": ["bankai"]
+  },
+  {
+    "id": "cham_a_018",
+    "theme": "anime",
+    "category": "Bleach",
+    "word": "Hueco Mundo",
+    "acceptedAnswers": ["hueco mundo"]
+  },
+  {
+    "id": "cham_a_019",
+    "theme": "anime",
+    "category": "Demon Slayer",
+    "word": "Nichirin-Schwert",
+    "acceptedAnswers": ["nichirin schwert", "nichirin-schwert", "nichirin klinge", "nichirin"]
+  },
+  {
+    "id": "cham_a_020",
+    "theme": "anime",
+    "category": "Chainsaw Man",
+    "word": "Kettensägen-Reißleine",
+    "acceptedAnswers": ["reissleine", "kettensaegen reissleine", "starterleine", "zugleine"]
+  },
+  {
+    "id": "cham_a_021",
+    "theme": "anime",
+    "category": "JoJo's Bizarre Adventure",
+    "word": "Stand-Pfeil",
+    "acceptedAnswers": ["stand pfeil", "stand-pfeil", "stand arrow", "requiem pfeil"]
+  },
+  {
+    "id": "cham_a_022",
+    "theme": "anime",
+    "category": "Dragon Ball",
+    "word": "Raum von Geist und Zeit",
+    "acceptedAnswers": ["raum von geist und zeit", "hyperbolic time chamber", "zeitkammer"]
+  },
+  {
+    "id": "cham_a_023",
+    "theme": "anime",
+    "category": "Dragon Ball",
+    "word": "Magische Bohne",
+    "acceptedAnswers": ["magische bohne", "senzu bohne", "senzu", "senzu bean"]
+  },
+  {
+    "id": "cham_a_024",
+    "theme": "anime",
+    "category": "Code Geass",
+    "word": "Knightmare Frame",
+    "acceptedAnswers": ["knightmare frame", "knightmare"]
+  },
+  {
+    "id": "cham_a_025",
+    "theme": "anime",
+    "category": "Frieren",
+    "word": "Mimic-Schatztruhe",
+    "acceptedAnswers": ["mimic", "mimic schatztruhe", "mimik", "falle truhe"]
+  }
+]
