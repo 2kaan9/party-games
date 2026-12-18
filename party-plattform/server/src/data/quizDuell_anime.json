@@ -1,0 +1,242 @@
+﻿[
+  {
+    "id": "qd_a_001",
+    "theme": "anime",
+    "category": "One Piece",
+    "question": "Wie heißt das erste richtige Schiff der Strohhutbande in One Piece?",
+    "options": ["Flying Lamb", "Thousand Sunny", "Red Force", "Moby Dick"],
+    "correctIndex": 0
+  },
+  {
+    "id": "qd_a_002",
+    "theme": "anime",
+    "category": "One Piece",
+    "question": "Aus welchem der vier Blues stammt Monkey D. Ruffy?",
+    "options": ["North Blue", "East Blue", "West Blue", "South Blue"],
+    "correctIndex": 1
+  },
+  {
+    "id": "qd_a_003",
+    "theme": "anime",
+    "category": "One Piece",
+    "question": "Welche Position übernimmt Nami innerhalb der Strohhutbande?",
+    "options": ["Schiffsärztin", "Archäologin", "Navigatorin", "Schiffszimmerfrau"],
+    "correctIndex": 2
+  },
+  {
+    "id": "qd_a_004",
+    "theme": "anime",
+    "category": "Naruto",
+    "question": "Wie heißt der neunschwänzige Fuchsgeist, der in Naruto versiegelt ist?",
+    "options": ["Shukaku", "Gyuki", "Matatabi", "Kurama"],
+    "correctIndex": 3
+  },
+  {
+    "id": "qd_a_005",
+    "theme": "anime",
+    "category": "Naruto",
+    "question": "Aus welchem versteckten Ninja-Dorf stammt Naruto Uzumaki?",
+    "options": ["Konohagakure", "Sunagakure", "Kirigakure", "Kumogakure"],
+    "correctIndex": 0
+  },
+  {
+    "id": "qd_a_006",
+    "theme": "anime",
+    "category": "Naruto",
+    "question": "Wer war der ursprüngliche Teamleiter von Team 7 (Naruto, Sasuke, Sakura)?",
+    "options": ["Iruka Umino", "Kakashi Hatake", "Might Guy", "Jiraiya"],
+    "correctIndex": 1
+  },
+  {
+    "id": "qd_a_007",
+    "theme": "anime",
+    "category": "Dragon Ball",
+    "question": "Wie viele Dragon Balls muss man sammeln, um den Drachen Shenlong zu rufen?",
+    "options": ["5", "6", "7", "9"],
+    "correctIndex": 2
+  },
+  {
+    "id": "qd_a_008",
+    "theme": "anime",
+    "category": "Dragon Ball",
+    "question": "Auf welchem Planeten wurde Son Goku geboren?",
+    "options": ["Planet Vegeta", "Planet Namek", "Planet Yardrat", "Planet Sadala"],
+    "correctIndex": 0
+  },
+  {
+    "id": "qd_a_009",
+    "theme": "anime",
+    "category": "Dragon Ball",
+    "question": "Wie heißt der ältere Sohn von Son Goku und Chichi?",
+    "options": ["Son Goten", "Trunks", "Pan", "Son Gohan"],
+    "correctIndex": 3
+  },
+  {
+    "id": "qd_a_010",
+    "theme": "anime",
+    "category": "Attack on Titan",
+    "question": "Wie heißt die äußerste der drei großen Schutzmauern in Attack on Titan?",
+    "options": ["Mauer Sina", "Mauer Maria", "Mauer Rose", "Mauer Paradis"],
+    "correctIndex": 1
+  },
+  {
+    "id": "qd_a_011",
+    "theme": "anime",
+    "category": "Attack on Titan",
+    "question": "Welcher Einheit schließt sich Eren Jäger nach seiner Grundausbildung an?",
+    "options": ["Militärpolizei", "Mauergarnison", "Aufklärungstrupp", "Königsgarde"],
+    "correctIndex": 2
+  },
+  {
+    "id": "qd_a_012",
+    "theme": "anime",
+    "category": "Attack on Titan",
+    "question": "Welche Körperstelle muss bei einem Titanen durchtrennt werden, um ihn zu besiegen?",
+    "options": ["Der Nacken", "Das Herz", "Die Kniekehle", "Die Stirn"],
+    "correctIndex": 0
+  },
+  {
+    "id": "qd_a_013",
+    "theme": "anime",
+    "category": "Death Note",
+    "question": "Welches Obst liebt der Shinigami Ryuk in Death Note über alles?",
+    "options": ["Orangen", "Äpfel", "Trauben", "Birnen"],
+    "correctIndex": 1
+  },
+  {
+    "id": "qd_a_014",
+    "theme": "anime",
+    "category": "Death Note",
+    "question": "Wie lautet der Nachname des Protagonisten Light?",
+    "options": ["Lawliet", "Amane", "Mikami", "Yagami"],
+    "correctIndex": 3
+  },
+  {
+    "id": "qd_a_015",
+    "theme": "anime",
+    "category": "Death Note",
+    "question": "Nach wie vielen Sekunden tritt im Death Note ein Herzinfarkt ein, wenn keine Todesursache notiert wird?",
+    "options": ["15 Sekunden", "30 Sekunden", "40 Sekunden", "60 Sekunden"],
+    "correctIndex": 2
+  },
+  {
+    "id": "qd_a_016",
+    "theme": "anime",
+    "category": "Jujutsu Kaisen",
+    "question": "Wie viele verfluchte Finger von Ryomen Sukuna existieren insgesamt?",
+    "options": ["10", "20", "15", "24"],
+    "correctIndex": 1
+  },
+  {
+    "id": "qd_a_017",
+    "theme": "anime",
+    "category": "Jujutsu Kaisen",
+    "question": "Wie heißt die Sphärenentfaltung (Domain Expansion) von Satoru Gojo?",
+    "options": ["Unendliche Leere", "Schrein der Bosheit", "Sarg des eisernen Berges", "Schattengarten der Chimäre"],
+    "correctIndex": 0
+  },
+  {
+    "id": "qd_a_018",
+    "theme": "anime",
+    "category": "Demon Slayer",
+    "question": "Wie heißt Tanjiros jüngere Schwester in Demon Slayer?",
+    "options": ["Kanao", "Shinobu", "Nezuko", "Mitsuri"],
+    "correctIndex": 2
+  },
+  {
+    "id": "qd_a_019",
+    "theme": "anime",
+    "category": "Demon Slayer",
+    "question": "Welchen Atemstil erlernt Tanjiro Kamado zuerst bei Sakonji Urokodaki?",
+    "options": ["Donneratmung", "Flammenatmung", "Windatmung", "Wasseratmung"],
+    "correctIndex": 3
+  },
+  {
+    "id": "qd_a_020",
+    "theme": "anime",
+    "category": "Fullmetal Alchemist",
+    "question": "Welches Grundprinzip beherrscht die Alchemie in Fullmetal Alchemist?",
+    "options": ["Gesetz der Resonanz", "Äquivalenter Tausch", "Regel des Gleichgewichts", "Prinzip der Reinheit"],
+    "correctIndex": 1
+  },
+  {
+    "id": "qd_a_021",
+    "theme": "anime",
+    "category": "Fullmetal Alchemist",
+    "question": "Welche Art von Prothesen trägt Edward Elric an seinem rechten Arm und linken Bein?",
+    "options": ["Automail", "Cyberframe", "Mech-Gear", "Alchemail"],
+    "correctIndex": 0
+  },
+  {
+    "id": "qd_a_022",
+    "theme": "anime",
+    "category": "Steins;Gate",
+    "question": "Welches Alltagsgerät wird in Steins;Gate versehentlich zur Zeitmaschine umgebaut?",
+    "options": ["Ein Toaster", "Ein Röhrenfernseher", "Eine Mikrowelle", "Ein Kassettenrekorder"],
+    "correctIndex": 2
+  },
+  {
+    "id": "qd_a_023",
+    "theme": "anime",
+    "category": "Steins;Gate",
+    "question": "In welchem bekannten Stadtteil von Tokio spielt Steins;Gate hauptsächlich?",
+    "options": ["Shibuya", "Akihabara", "Shinjuku", "Asakusa"],
+    "correctIndex": 1
+  },
+  {
+    "id": "qd_a_024",
+    "theme": "anime",
+    "category": "Hunter x Hunter",
+    "question": "Wie heißt das zentrale Kraft- und Energiesystem in Hunter x Hunter?",
+    "options": ["Haki", "Reiatsu", "Chakra", "Nen"],
+    "correctIndex": 3
+  },
+  {
+    "id": "qd_a_025",
+    "theme": "anime",
+    "category": "Hunter x Hunter",
+    "question": "Aus welcher berüchtigten Attentäter-Familie stammt Killua?",
+    "options": ["Familie Zoldyck", "Familie Freecss", "Familie Kurta", "Familie Morow"],
+    "correctIndex": 0
+  },
+  {
+    "id": "qd_a_026",
+    "theme": "anime",
+    "category": "Bleach",
+    "question": "Wie heißt das Zanpakuto-Schwert von Ichigo Kurosaki?",
+    "options": ["Senbonzakura", "Zabimaru", "Zangetsu", "Hyorinmaru"],
+    "correctIndex": 2
+  },
+  {
+    "id": "qd_a_027",
+    "theme": "anime",
+    "category": "Bleach",
+    "question": "Von welcher Shinigami erhält Ichigo Kurosaki in der ersten Folge ihre Kräfte?",
+    "options": ["Orihime Inoue", "Rukia Kuchiki", "Yoruichi Shihoin", "Rangiku Matsumoto"],
+    "correctIndex": 1
+  },
+  {
+    "id": "qd_a_028",
+    "theme": "anime",
+    "category": "Chainsaw Man",
+    "question": "Wie heißt der kleine Kettensägen-Teufel, mit dem Denji anfangs zusammenlebt?",
+    "options": ["Pochita", "Kon", "Nyako", "Meowy"],
+    "correctIndex": 0
+  },
+  {
+    "id": "qd_a_029",
+    "theme": "anime",
+    "category": "Code Geass",
+    "question": "In welchem Auge erscheint das Geass-Symbol von Lelouch Lamperouge?",
+    "options": ["Rechtes Auge", "Beide Augen von Beginn an", "Auf der Stirn", "Linkes Auge"],
+    "correctIndex": 3
+  },
+  {
+    "id": "qd_a_030",
+    "theme": "anime",
+    "category": "My Hero Academia",
+    "question": "Wie heißt die mächtige Macke (Quirk), die All Might an Izuku Midoriya weitergibt?",
+    "options": ["All For One", "One For All", "Explosion", "Zero Gravity"],
+    "correctIndex": 1
+  }
+]

@@ -56,6 +56,9 @@ io.on('connection', (socket) => {
     socket.on('room:updateCodenamesSettings', (payload, callback) => {
         callback?.(roomManager.updateCodenamesSettings(socket.id, payload));
     });
+    socket.on('room:updateQuizDuellSettings', (payload, callback) => {
+        callback?.(roomManager.updateQuizDuellSettings(socket.id, payload));
+    });
     socket.on('room:setCodenamesAssignment', (payload, callback) => {
         callback?.(roomManager.setCodenamesAssignment(socket.id, payload));
     });

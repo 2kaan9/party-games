@@ -8,6 +8,7 @@ import {
   CodenamesTeam,
   GameId,
   QuestionImposterSettings,
+  QuizDuellSettings,
   WavelengthSettings,
 } from '../../shared/types';
 import {
@@ -154,6 +155,13 @@ export default function App() {
     });
   };
 
+  const handleUpdateQuizDuellSettings = (partial: Partial<QuizDuellSettings>) => {
+    setError(null);
+    socket.emit('room:updateQuizDuellSettings', partial, (res: ActionResult) => {
+      if (!res.ok) setError(res.error ?? 'Einstellungen fehlgeschlagen.');
+    });
+  };
+
   const handleSetCodenamesAssignment = (
     team: CodenamesTeam,
     role: CodenamesRole,
@@ -242,6 +250,7 @@ export default function App() {
           onUpdateQuestionImposterSettings={handleUpdateQuestionImposterSettings}
           onUpdateWavelengthSettings={handleUpdateWavelengthSettings}
           onUpdateCodenamesSettings={handleUpdateCodenamesSettings}
+          onUpdateQuizDuellSettings={handleUpdateQuizDuellSettings}
           onSetCodenamesAssignment={handleSetCodenamesAssignment}
           onRandomizeCodenamesTeams={handleRandomizeCodenamesTeams}
         />

@@ -5,6 +5,7 @@
   ClientRoomState,
   CodenamesClientState,
   QuestionImposterClientState,
+  QuizDuellClientState,
   WavelengthClientState,
 } from '../../../shared/types';
 import { BluffPoolView } from './bluffPool/BluffPoolView';
@@ -12,6 +13,7 @@ import { ChameleonView } from './chameleon/ChameleonView';
 import { QuestionImposterView } from './questionImposter/QuestionImposterView';
 import { WavelengthView } from './wavelength/WavelengthView';
 import { CodenamesView } from './codenames/CodenamesView';
+import { QuizDuellView } from './quizDuell/QuizDuellView';
 
 interface GameRouterProps {
   roomState: ClientRoomState;
@@ -70,6 +72,15 @@ export function GameRouter({
         <CodenamesView
           roomState={roomState}
           gameState={roomState.gameState as CodenamesClientState}
+          onGameAction={onGameAction}
+          onEndGame={onEndGame}
+        />
+      );
+    case 'quiz-duell':
+      return (
+        <QuizDuellView
+          roomState={roomState}
+          gameState={roomState.gameState as QuizDuellClientState}
           onGameAction={onGameAction}
           onEndGame={onEndGame}
         />

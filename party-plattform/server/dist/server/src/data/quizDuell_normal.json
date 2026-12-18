@@ -1,0 +1,242 @@
+[
+    {
+        "id": "qd_n_001",
+        "theme": "normal",
+        "category": "Geografie",
+        "question": "Welches Land hat die längste Küstenlinie der Welt?",
+        "options": ["Russland", "Kanada", "Australien", "Norwegen"],
+        "correctIndex": 1
+    },
+    {
+        "id": "qd_n_002",
+        "theme": "normal",
+        "category": "Geografie",
+        "question": "Welcher Fluss fließt mitten durch die ungarische Hauptstadt Budapest?",
+        "options": ["Elbe", "Rhein", "Donau", "Weichsel"],
+        "correctIndex": 2
+    },
+    {
+        "id": "qd_n_003",
+        "theme": "normal",
+        "category": "Geografie",
+        "question": "In welchem Land liegt die berühmte antike Felsenstadt Petra?",
+        "options": ["Jordanien", "Ägypten", "Marokko", "Oman"],
+        "correctIndex": 0
+    },
+    {
+        "id": "qd_n_004",
+        "theme": "normal",
+        "category": "Geografie",
+        "question": "Welcher Staat ist flächenmäßig der kleinste der Welt?",
+        "options": ["Monaco", "San Marino", "Liechtenstein", "Vatikanstadt"],
+        "correctIndex": 3
+    },
+    {
+        "id": "qd_n_005",
+        "theme": "normal",
+        "category": "Geografie",
+        "question": "Auf welchem Kontinent liegt die Atacama-Wüste?",
+        "options": ["Afrika", "Südamerika", "Asien", "Australien"],
+        "correctIndex": 1
+    },
+    {
+        "id": "qd_n_006",
+        "theme": "normal",
+        "category": "Geschichte",
+        "question": "In welchem Jahr fiel die Berliner Mauer?",
+        "options": ["1985", "1987", "1989", "1991"],
+        "correctIndex": 2
+    },
+    {
+        "id": "qd_n_007",
+        "theme": "normal",
+        "category": "Geschichte",
+        "question": "Wer betrat 1969 als erster Mensch die Oberfläche des Mondes?",
+        "options": ["Neil Armstrong", "Buzz Aldrin", "Juri Gagarin", "Michael Collins"],
+        "correctIndex": 0
+    },
+    {
+        "id": "qd_n_008",
+        "theme": "normal",
+        "category": "Geschichte",
+        "question": "Welche antike Bibliothek galt als das bedeutendste Wissenszentrum der Antike?",
+        "options": ["Bibliothek von Pergamon", "Bibliothek von Alexandria", "Bibliothek von Babylon", "Bibliothek von Athen"],
+        "correctIndex": 1
+    },
+    {
+        "id": "qd_n_009",
+        "theme": "normal",
+        "category": "Geschichte",
+        "question": "In welchem Jahr begann der Erste Weltkrieg?",
+        "options": ["1914", "1912", "1916", "1918"],
+        "correctIndex": 0
+    },
+    {
+        "id": "qd_n_010",
+        "theme": "normal",
+        "category": "Geschichte",
+        "question": "Welches europäische Land schenkte den USA die Freiheitsstatue?",
+        "options": ["Großbritannien", "Spanien", "Niederlande", "Frankreich"],
+        "correctIndex": 3
+    },
+    {
+        "id": "qd_n_011",
+        "theme": "normal",
+        "category": "Technik",
+        "question": "Wofür steht die Abkürzung „HTTP“ im Web?",
+        "options": ["High Transmission Text Protocol", "Hypertext Transfer Protocol", "Host Terminal Transfer Process", "Hyperlink Transport Technology Path"],
+        "correctIndex": 1
+    },
+    {
+        "id": "qd_n_012",
+        "theme": "normal",
+        "category": "Technik",
+        "question": "Wie viele Bits ergeben genau ein Byte?",
+        "options": ["4", "6", "8", "16"],
+        "correctIndex": 2
+    },
+    {
+        "id": "qd_n_013",
+        "theme": "normal",
+        "category": "Technik",
+        "question": "Welches Unternehmen entwickelte die Programmiersprache TypeScript?",
+        "options": ["Microsoft", "Google", "Meta", "Apple"],
+        "correctIndex": 0
+    },
+    {
+        "id": "qd_n_014",
+        "theme": "normal",
+        "category": "Technik",
+        "question": "Welcher Netzwerk-Port wird standardmäßig für HTTPS genutzt?",
+        "options": ["21", "22", "80", "443"],
+        "correctIndex": 3
+    },
+    {
+        "id": "qd_n_015",
+        "theme": "normal",
+        "category": "Technik",
+        "question": "Welches Kürzel bezeichnet den flüchtigen Arbeitsspeicher eines Computers?",
+        "options": ["ROM", "RAM", "CPU", "SSD"],
+        "correctIndex": 1
+    },
+    {
+        "id": "qd_n_016",
+        "theme": "normal",
+        "category": "Allgemeinwissen",
+        "question": "Welches chemische Element trägt im Periodensystem das Symbol „Au“?",
+        "options": ["Silber", "Aluminium", "Gold", "Argon"],
+        "correctIndex": 2
+    },
+    {
+        "id": "qd_n_017",
+        "theme": "normal",
+        "category": "Allgemeinwissen",
+        "question": "Welcher Planet unseres Sonnensystems ist der größte?",
+        "options": ["Jupiter", "Saturn", "Neptun", "Uranus"],
+        "correctIndex": 0
+    },
+    {
+        "id": "qd_n_018",
+        "theme": "normal",
+        "category": "Allgemeinwissen",
+        "question": "Welches Gas macht mit rund 78 % den größten Anteil der Erdatmosphäre aus?",
+        "options": ["Sauerstoff", "Stickstoff", "Kohlenstoffdioxid", "Argon"],
+        "correctIndex": 1
+    },
+    {
+        "id": "qd_n_019",
+        "theme": "normal",
+        "category": "Allgemeinwissen",
+        "question": "Wie viele Tasten besitzt ein klassisches Standard-Klavier?",
+        "options": ["76", "84", "88", "92"],
+        "correctIndex": 2
+    },
+    {
+        "id": "qd_n_020",
+        "theme": "normal",
+        "category": "Allgemeinwissen",
+        "question": "Wie viele Chromosomenpaare hat ein Mensch normalerweise in seinen Körperzellen?",
+        "options": ["21", "22", "23", "24"],
+        "correctIndex": 2
+    },
+    {
+        "id": "qd_n_021",
+        "theme": "normal",
+        "category": "Sport",
+        "question": "Welches Land gewann die Fußball-Weltmeisterschaft 2014 in Brasilien?",
+        "options": ["Argentinien", "Deutschland", "Spanien", "Brasilien"],
+        "correctIndex": 1
+    },
+    {
+        "id": "qd_n_022",
+        "theme": "normal",
+        "category": "Sport",
+        "question": "Auf welchem Belag wird das Grand-Slam-Turnier French Open gespielt?",
+        "options": ["Sand", "Rasen", "Hartplatz", "Teppich"],
+        "correctIndex": 0
+    },
+    {
+        "id": "qd_n_023",
+        "theme": "normal",
+        "category": "Sport",
+        "question": "Wie lang ist die offizielle Distanz eines Marathonlaufs?",
+        "options": ["40,000 km", "42,195 km", "43,500 km", "41,850 km"],
+        "correctIndex": 1
+    },
+    {
+        "id": "qd_n_024",
+        "theme": "normal",
+        "category": "Sport",
+        "question": "Wie viele Ringe sind auf der olympischen Flagge miteinander verflochten?",
+        "options": ["4", "6", "7", "5"],
+        "correctIndex": 3
+    },
+    {
+        "id": "qd_n_025",
+        "theme": "normal",
+        "category": "Sport",
+        "question": "Wie viele Spieler einer Mannschaft stehen beim Handball regulär gleichzeitig auf dem Feld?",
+        "options": ["6", "7", "8", "9"],
+        "correctIndex": 1
+    },
+    {
+        "id": "qd_n_026",
+        "theme": "normal",
+        "category": "Popkultur",
+        "question": "Wer führte Regie bei den Filmen „Inception“, „Interstellar“ und „Oppenheimer“?",
+        "options": ["Denis Villeneuve", "Ridley Scott", "Christopher Nolan", "Quentin Tarantino"],
+        "correctIndex": 2
+    },
+    {
+        "id": "qd_n_027",
+        "theme": "normal",
+        "category": "Popkultur",
+        "question": "Wie heißt die fiktive Metropole, in der Batman überwiegend aktiv ist?",
+        "options": ["Gotham City", "Metropolis", "Star City", "Central City"],
+        "correctIndex": 0
+    },
+    {
+        "id": "qd_n_028",
+        "theme": "normal",
+        "category": "Popkultur",
+        "question": "Welche schwedische Band feierte Welthits mit „Dancing Queen“ und „Waterloo“?",
+        "options": ["Roxette", "Ace of Base", "Europe", "ABBA"],
+        "correctIndex": 3
+    },
+    {
+        "id": "qd_n_029",
+        "theme": "normal",
+        "category": "Popkultur",
+        "question": "In welcher Videospielreihe sammelt man goldene Ringe als Schutz vor Treffern?",
+        "options": ["Super Mario", "Sonic the Hedgehog", "Crash Bandicoot", "Rayman"],
+        "correctIndex": 1
+    },
+    {
+        "id": "qd_n_030",
+        "theme": "normal",
+        "category": "Popkultur",
+        "question": "Welcher Schauspieler verkörperte Tony Stark alias Iron Man im Marvel Cinematic Universe?",
+        "options": ["Chris Evans", "Mark Ruffalo", "Robert Downey Jr.", "Benedict Cumberbatch"],
+        "correctIndex": 2
+    }
+]

@@ -10,6 +10,7 @@ import {
   CodenamesTeam,
   GameId,
   QuestionImposterSettings,
+  QuizDuellSettings,
   WavelengthSettings,
 } from '../../shared/types';
 import { RoomManager } from './core/RoomManager';
@@ -118,6 +119,13 @@ io.on('connection', (socket) => {
     'room:updateCodenamesSettings',
     (payload: Partial<CodenamesSettings>, callback?: (res: ActionResult) => void) => {
       callback?.(roomManager.updateCodenamesSettings(socket.id, payload));
+    }
+  );
+
+  socket.on(
+    'room:updateQuizDuellSettings',
+    (payload: Partial<QuizDuellSettings>, callback?: (res: ActionResult) => void) => {
+      callback?.(roomManager.updateQuizDuellSettings(socket.id, payload));
     }
   );
 

@@ -5,6 +5,7 @@
   GameId,
   GameMetadata,
   QuestionImposterSettings,
+  QuizDuellSettings,
   WavelengthSettings,
 } from '../../../shared/types';
 import { GameContext, GameModule } from './GameModule';
@@ -13,6 +14,7 @@ import { ChameleonGame } from '../games/chameleon/ChameleonGame';
 import { QuestionImposterGame } from '../games/questionImposter/QuestionImposterGame';
 import { WavelengthGame } from '../games/wavelength/WavelengthGame';
 import { CodenamesGame } from '../games/codenames/CodenamesGame';
+import { QuizDuellGame } from '../games/quizDuell/QuizDuellGame';
 
 export interface GameStartOptions {
   chameleonSettings?: ChameleonSettings;
@@ -20,6 +22,7 @@ export interface GameStartOptions {
   wavelengthSettings?: WavelengthSettings;
   codenamesSettings?: CodenamesSettings;
   codenamesAssignments?: Record<string, CodenamesPlayerAssignment>;
+  quizDuellSettings?: QuizDuellSettings;
 }
 
 export const AVAILABLE_GAMES: GameMetadata[] = [
@@ -66,10 +69,10 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
   {
     id: 'quiz-duell',
     name: 'Quiz-Duell',
-    tagline: '8 schnelle Multiple-Choice-Runden – wer am schnellsten richtig liegt, räumt ab.',
+    tagline: 'Schnelle Multiple-Choice-Runden mit 15s-Timer – Geschwindigkeit bringt Bonuspunkte.',
     minPlayers: 2,
-    maxPlayers: 8,
-    implemented: false,
+    maxPlayers: 10,
+    implemented: true,
   },
   {
     id: 'pantomime',
@@ -101,6 +104,8 @@ export function createGameInstance(
         options?.codenamesSettings,
         options?.codenamesAssignments
       );
+    case 'quiz-duell':
+      return new QuizDuellGame(ctx, options?.quizDuellSettings);
     default:
       return null;
   }

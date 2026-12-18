@@ -7,6 +7,7 @@ const ChameleonGame_1 = require("../games/chameleon/ChameleonGame");
 const QuestionImposterGame_1 = require("../games/questionImposter/QuestionImposterGame");
 const WavelengthGame_1 = require("../games/wavelength/WavelengthGame");
 const CodenamesGame_1 = require("../games/codenames/CodenamesGame");
+const QuizDuellGame_1 = require("../games/quizDuell/QuizDuellGame");
 exports.AVAILABLE_GAMES = [
     {
         id: 'bluff-pool',
@@ -51,10 +52,10 @@ exports.AVAILABLE_GAMES = [
     {
         id: 'quiz-duell',
         name: 'Quiz-Duell',
-        tagline: '8 schnelle Multiple-Choice-Runden – wer am schnellsten richtig liegt, räumt ab.',
+        tagline: 'Schnelle Multiple-Choice-Runden mit 15s-Timer – Geschwindigkeit bringt Bonuspunkte.',
         minPlayers: 2,
-        maxPlayers: 8,
-        implemented: false,
+        maxPlayers: 10,
+        implemented: true,
     },
     {
         id: 'pantomime',
@@ -77,6 +78,8 @@ function createGameInstance(gameId, ctx, options) {
             return new WavelengthGame_1.WavelengthGame(ctx, options?.wavelengthSettings);
         case 'codenames':
             return new CodenamesGame_1.CodenamesGame(ctx, options?.codenamesSettings, options?.codenamesAssignments);
+        case 'quiz-duell':
+            return new QuizDuellGame_1.QuizDuellGame(ctx, options?.quizDuellSettings);
         default:
             return null;
     }

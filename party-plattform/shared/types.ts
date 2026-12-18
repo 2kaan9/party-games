@@ -281,7 +281,7 @@ export interface CodenamesClientCard {
   word: string;
   revealed: boolean;
   revealedByTeam: CodenamesTeam | null;
-  color: CodenamesCardColor | null; // ANTI-CHEAT: null für Ermittler, solange unaufgedeckt!
+  color: CodenamesCardColor | null;
 }
 
 export interface CodenamesClue {
@@ -332,12 +332,63 @@ export interface CodenamesClientState {
   roundSummary: CodenamesPlayerSummary[];
 }
 
+// ==========================================
+// SPIEL 6: QUIZ-DUELL
+// ==========================================
+
+export type QuizDuellTheme = 'normal' | 'anime' | 'gemischt';
+export type QuizDuellPhase = 'QUESTION' | 'REVEAL' | 'RESULT';
+
+export interface QuizDuellSettings {
+  theme: QuizDuellTheme;
+  rounds: number;
+}
+
+export interface QuizDuellPlayerReveal {
+  playerId: string;
+  name: string;
+  chosenIndex: number | null;
+  isCorrect: boolean;
+  points: number;
+  responseTimeMs: number | null;
+}
+
+export interface QuizDuellPlayerSummary {
+  playerId: string;
+  name: string;
+  roundDelta: number;
+  matchScore: number;
+  correctCount: number;
+  totalQuestions: number;
+  accuracyPercent: number;
+}
+
+export interface QuizDuellClientState {
+  phase: QuizDuellPhase;
+  round: number;
+  totalRounds: number;
+  settings: QuizDuellSettings;
+  category: string;
+  question: string;
+  options: string[];
+  questionDurationMs: number;
+  endsAt: number | null;
+  hasAnswered: boolean;
+  myOptionIndex: number | null;
+  answeredPlayerIds: string[];
+  correctIndex: number | null; // ANTI-CHEAT: In QUESTION strikt null!
+  optionVoteCounts: number[];
+  playerReveals: QuizDuellPlayerReveal[];
+  leaderboard: QuizDuellPlayerSummary[];
+}
+
 export type ActiveGameClientState =
   | BluffPoolClientState
   | ChameleonClientState
   | QuestionImposterClientState
   | WavelengthClientState
-  | CodenamesClientState;
+  | CodenamesClientState
+  | QuizDuellClientState;
 
 export interface ClientRoomState {
   roomCode: string;
@@ -350,6 +401,7 @@ export interface ClientRoomState {
   wavelengthSettings: WavelengthSettings;
   codenamesSettings: CodenamesSettings;
   codenamesAssignments: Record<string, CodenamesPlayerAssignment>;
+  quizDuellSettings: QuizDuellSettings;
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }

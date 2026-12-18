@@ -3,10 +3,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.RoomManager = void 0;
 const gameRegistry_1 = require("./gameRegistry");
 const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const MAX_PLAYERS_PER_ROOM = 8;
+const MAX_PLAYERS_PER_ROOM = 10;
 const EMPTY_ROOM_TTL_MS = 10 * 60 * 1000;
 const VALID_THEMES = ['normal', 'anime', 'gemischt'];
 const VALID_WAVELENGTH_ROUNDS = [4, 6, 8, 10];
+const VALID_QUIZ_ROUNDS = [5, 10, 15];
 const VALID_TEAMS = ['red', 'blue'];
 const VALID_ROLES = ['spymaster', 'operative'];
 function shuffle(items) {
@@ -72,6 +73,7 @@ class RoomManager {
             wavelengthSettings: { theme: 'normal', rounds: 6 },
             codenamesSettings: { theme: 'normal', assassinEnabled: true },
             codenamesAssignments: new Map(),
+            quizDuellSettings: { theme: 'normal', rounds: 10 },
             activeGameId: null,
             activeGame: null,
             cleanupTimer: null,
@@ -259,6 +261,27 @@ class RoomManager {
         this.broadcastRoomState(room);
         return { ok: true };
     }
+    updateQuizDuellSettings(socketId, partial) {
+        const ctx = this.getHostSession(socketId);
+        if (!ctx.ok || !ctx.data)
+            return { ok: false, error: ctx.error };
+        const { room } = ctx.data;
+        if (partial.theme !== undefined) {
+            if (!VALID_THEMES.includes(partial.theme)) {
+                return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
+            }
+            room.quizDuellSettings.theme = partial.theme;
+        }
+        if (partial.rounds !== undefined) {
+            const rounds = Number(partial.rounds);
+            if (!VALID_QUIZ_ROUNDS.includes(rounds)) {
+                return { ok: false, error: 'Ungültige Fragenanzahl ausgewählt.' };
+            }
+            room.quizDuellSettings.rounds = rounds;
+        }
+        this.broadcastRoomState(room);
+        return { ok: true };
+    }
     setCodenamesAssignment(socketId, payload) {
         const session = this.socketToSession.get(socketId);
         if (!session)
@@ -279,7 +302,6 @@ class RoomManager {
         if (!VALID_TEAMS.includes(payload.team) || !VALID_ROLES.includes(payload.role)) {
             return { ok: false, error: 'Ungültige Team- oder Rollenwahl.' };
         }
-        // Pro Team maximal 1 Geheimdienstchef: bisherigen Chef zum Ermittler machen
         if (payload.role === 'spymaster') {
             for (const [pid, assign] of room.codenamesAssignments.entries()) {
                 if (pid !== targetId && assign.team === payload.team && assign.role === 'spymaster') {
@@ -349,7 +371,6 @@ class RoomManager {
                 error: `Für "${meta.name}" werden mindestens ${meta.minPlayers} verbundene Spieler benötigt.`,
             };
         }
-        // Für Codenames: Sicherstellen, dass beide Teams je 1 Geheimdienstchef & >=1 Ermittler haben
         if (gameId === 'codenames') {
             for (const p of connectedPlayers) {
                 if (!room.codenamesAssignments.has(p.id)) {
@@ -392,6 +413,7 @@ class RoomManager {
             wavelengthSettings: { ...room.wavelengthSettings },
             codenamesSettings: { ...room.codenamesSettings },
             codenamesAssignments: assignmentsRecord,
+            quizDuellSettings: { ...room.quizDuellSettings },
         });
         if (!instance) {
             return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
@@ -448,6 +470,7 @@ class RoomManager {
                 wavelengthSettings: { ...room.wavelengthSettings },
                 codenamesSettings: { ...room.codenamesSettings },
                 codenamesAssignments: assignmentsRecord,
+                quizDuellSettings: { ...room.quizDuellSettings },
                 activeGameId: room.activeGameId,
                 gameState: personalizedGameState,
             };

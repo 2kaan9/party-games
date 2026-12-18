@@ -19,6 +19,7 @@ import {
   CodenamesTeam,
   GameId,
   QuestionImposterSettings,
+  QuizDuellSettings,
   WavelengthSettings,
 } from '../../../shared/types';
 
@@ -33,6 +34,7 @@ interface LobbyScreenProps {
   ) => void;
   onUpdateWavelengthSettings: (partial: Partial<WavelengthSettings>) => void;
   onUpdateCodenamesSettings: (partial: Partial<CodenamesSettings>) => void;
+  onUpdateQuizDuellSettings: (partial: Partial<QuizDuellSettings>) => void;
   onSetCodenamesAssignment: (
     team: CodenamesTeam,
     role: CodenamesRole,
@@ -48,6 +50,7 @@ const THEME_OPTIONS: { value: ChameleonTheme; label: string }[] = [
 ];
 
 const WAVELENGTH_ROUND_OPTIONS = [4, 6, 8, 10];
+const QUIZ_ROUND_OPTIONS = [5, 10, 15];
 
 export function LobbyScreen({
   roomState,
@@ -58,6 +61,7 @@ export function LobbyScreen({
   onUpdateQuestionImposterSettings,
   onUpdateWavelengthSettings,
   onUpdateCodenamesSettings,
+  onUpdateQuizDuellSettings,
   onSetCodenamesAssignment,
   onRandomizeCodenamesTeams,
 }: LobbyScreenProps) {
@@ -70,6 +74,7 @@ export function LobbyScreen({
   const qiSettings = roomState.questionImposterSettings;
   const wlSettings = roomState.wavelengthSettings;
   const cnSettings = roomState.codenamesSettings;
+  const qdSettings = roomState.quizDuellSettings;
   const cnAssignments = roomState.codenamesAssignments;
   const myCnAssign = cnAssignments[roomState.myPlayerId];
 
@@ -96,7 +101,7 @@ export function LobbyScreen({
               <div className="flex items-center gap-2">
                 <Users className="h-5 w-5 text-indigo-400" />
                 <h2 className="font-bold text-white">
-                  Spieler ({roomState.players.length}/8)
+                  Spieler ({roomState.players.length}/10)
                 </h2>
               </div>
 
@@ -338,6 +343,59 @@ export function LobbyScreen({
                       </div>
                     )}
 
+                    {/* Lobby-Einstellungen: Quiz-Duell */}
+                    {game.id === 'quiz-duell' && (
+                      <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <SlidersHorizontal className="h-3.5 w-3.5 text-amber-400" />
+                          <span>Einstellungen</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {THEME_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdateQuizDuellSettings({ theme: opt.value })
+                              }
+                              className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
+                                qdSettings.theme === opt.value
+                                  ? 'bg-amber-600 text-white'
+                                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                              } disabled:cursor-default`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                        <div>
+                          <span className="mb-1.5 block text-xs text-slate-400">
+                            Anzahl Fragen
+                          </span>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {QUIZ_ROUND_OPTIONS.map((count) => (
+                              <button
+                                key={count}
+                                type="button"
+                                disabled={!isHost}
+                                onClick={() =>
+                                  onUpdateQuizDuellSettings({ rounds: count })
+                                }
+                                className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
+                                  qdSettings.rounds === count
+                                    ? 'bg-amber-600 text-white'
+                                    : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                                } disabled:cursor-default`}
+                              >
+                                {count} Fragen
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Lobby-Einstellungen + Team-/Rollenwahl: Codenames */}
                     {isCodenames && (
                       <div className="mt-4 space-y-4 rounded-xl border border-slate-800 bg-slate-950/70 p-4">
@@ -359,7 +417,6 @@ export function LobbyScreen({
                           )}
                         </div>
 
-                        {/* Theme + Attentäter */}
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div>
                             <span className="mb-1.5 block text-xs text-slate-400">
@@ -409,9 +466,7 @@ export function LobbyScreen({
                           </div>
                         </div>
 
-                        {/* Team-Spalten Rot & Blau */}
                         <div className="grid gap-3 sm:grid-cols-2">
-                          {/* Team Rot */}
                           <div className="space-y-2 rounded-xl border border-rose-500/30 bg-rose-950/20 p-3">
                             <p className="text-xs font-extrabold uppercase tracking-wider text-rose-300">
                               Team Rot ({redMembers.length})
@@ -484,7 +539,6 @@ export function LobbyScreen({
                             </div>
                           </div>
 
-                          {/* Team Blau */}
                           <div className="space-y-2 rounded-xl border border-sky-500/30 bg-sky-950/20 p-3">
                             <p className="text-xs font-extrabold uppercase tracking-wider text-sky-300">
                               Team Blau ({blueMembers.length})
@@ -563,7 +617,7 @@ export function LobbyScreen({
 
                   <div className="mt-5 flex items-center justify-between border-t border-slate-800 pt-4">
                     <span className="text-xs text-slate-500">
-                      Ab {game.minPlayers} Spielern (ideal 4–8)
+                      {game.minPlayers}–{game.maxPlayers} Spieler
                     </span>
 
                     {isHost ? (
