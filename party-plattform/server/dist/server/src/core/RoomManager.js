@@ -13,6 +13,8 @@ const VALID_PANTOMIME_SKIPS = [1, 2, 3];
 const VALID_HIGHER_LOWER_ROUNDS = [8, 12, 16];
 const VALID_ROUNDS_3_5_8 = [3, 5, 8];
 const VALID_JUST_ONE_ROUNDS = [6, 8, 10, 13];
+const VALID_WORDLE_ROUNDS = [3, 5, 7];
+const VALID_WORDLE_LENGTHS = [5, 6, 'gemischt'];
 const VALID_WORLDLE_DIFFICULTIES = ['easy', 'mixed'];
 const VALID_TEAMS = ['red', 'blue'];
 const VALID_ROLES = ['spymaster', 'operative'];
@@ -86,6 +88,7 @@ class RoomManager {
             stadtLandFlussSettings: { theme: 'normal', rounds: 5, roundSeconds: 60 },
             tabuSettings: { theme: 'normal', roundSeconds: 60 },
             justOneSettings: { theme: 'normal', rounds: 8 },
+            wordleSettings: { theme: 'normal', wordLength: 5, rounds: 3 },
             activeGameId: null,
             activeGame: null,
             cleanupTimer: null,
@@ -434,6 +437,33 @@ class RoomManager {
         this.broadcastRoomState(room);
         return { ok: true };
     }
+    updateWordleSettings(socketId, partial) {
+        const ctx = this.getHostSession(socketId);
+        if (!ctx.ok || !ctx.data)
+            return { ok: false, error: ctx.error };
+        const { room } = ctx.data;
+        if (partial.theme !== undefined) {
+            if (!VALID_THEMES.includes(partial.theme)) {
+                return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
+            }
+            room.wordleSettings.theme = partial.theme;
+        }
+        if (partial.wordLength !== undefined) {
+            if (!VALID_WORDLE_LENGTHS.includes(partial.wordLength)) {
+                return { ok: false, error: 'Ungültige Wortlänge ausgewählt.' };
+            }
+            room.wordleSettings.wordLength = partial.wordLength;
+        }
+        if (partial.rounds !== undefined) {
+            const rounds = Number(partial.rounds);
+            if (!VALID_WORDLE_ROUNDS.includes(rounds)) {
+                return { ok: false, error: 'Ungültige Rundenanzahl ausgewählt.' };
+            }
+            room.wordleSettings.rounds = rounds;
+        }
+        this.broadcastRoomState(room);
+        return { ok: true };
+    }
     setCodenamesAssignment(socketId, payload) {
         const session = this.socketToSession.get(socketId);
         if (!session)
@@ -572,6 +602,7 @@ class RoomManager {
             stadtLandFlussSettings: { ...room.stadtLandFlussSettings },
             tabuSettings: { ...room.tabuSettings },
             justOneSettings: { ...room.justOneSettings },
+            wordleSettings: { ...room.wordleSettings },
         });
         if (!instance) {
             return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
@@ -635,6 +666,7 @@ class RoomManager {
                 stadtLandFlussSettings: { ...room.stadtLandFlussSettings },
                 tabuSettings: { ...room.tabuSettings },
                 justOneSettings: { ...room.justOneSettings },
+                wordleSettings: { ...room.wordleSettings },
                 activeGameId: room.activeGameId,
                 gameState: personalizedGameState,
             };

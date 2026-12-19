@@ -18,6 +18,8 @@ import {
   StadtLandFlussSettings,
   TabuSettings,
   WavelengthSettings,
+  WordleSettings,
+  WordleWordLength,
   WorldleSettings,
 } from '../../../shared/types';
 import { GameContext, GameModule, InternalPlayer } from './GameModule';
@@ -39,6 +41,7 @@ interface Room {
   stadtLandFlussSettings: StadtLandFlussSettings;
   tabuSettings: TabuSettings;
   justOneSettings: JustOneSettings;
+  wordleSettings: WordleSettings;
   activeGameId: GameId | null;
   activeGame: GameModule | null;
   cleanupTimer: NodeJS.Timeout | null;
@@ -55,6 +58,8 @@ const VALID_PANTOMIME_SKIPS = [1, 2, 3] as const;
 const VALID_HIGHER_LOWER_ROUNDS = [8, 12, 16] as const;
 const VALID_ROUNDS_3_5_8 = [3, 5, 8] as const;
 const VALID_JUST_ONE_ROUNDS = [6, 8, 10, 13] as const;
+const VALID_WORDLE_ROUNDS = [3, 5, 7] as const;
+const VALID_WORDLE_LENGTHS: WordleWordLength[] = [5, 6, 'gemischt'];
 const VALID_WORLDLE_DIFFICULTIES = ['easy', 'mixed'] as const;
 const VALID_TEAMS: CodenamesTeam[] = ['red', 'blue'];
 const VALID_ROLES: CodenamesRole[] = ['spymaster', 'operative'];
@@ -143,6 +148,7 @@ export class RoomManager {
       stadtLandFlussSettings: { theme: 'normal', rounds: 5, roundSeconds: 60 },
       tabuSettings: { theme: 'normal', roundSeconds: 60 },
       justOneSettings: { theme: 'normal', rounds: 8 },
+      wordleSettings: { theme: 'normal', wordLength: 5, rounds: 3 },
       activeGameId: null,
       activeGame: null,
       cleanupTimer: null,
@@ -586,6 +592,38 @@ export class RoomManager {
     return { ok: true };
   }
 
+  public updateWordleSettings(
+    socketId: string,
+    partial: Partial<WordleSettings>
+  ): ActionResult {
+    const ctx = this.getHostSession(socketId);
+    if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
+
+    const { room } = ctx.data;
+    if (partial.theme !== undefined) {
+      if (!VALID_THEMES.includes(partial.theme)) {
+        return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
+      }
+      room.wordleSettings.theme = partial.theme;
+    }
+    if (partial.wordLength !== undefined) {
+      if (!VALID_WORDLE_LENGTHS.includes(partial.wordLength)) {
+        return { ok: false, error: 'Ungültige Wortlänge ausgewählt.' };
+      }
+      room.wordleSettings.wordLength = partial.wordLength;
+    }
+    if (partial.rounds !== undefined) {
+      const rounds = Number(partial.rounds);
+      if (!VALID_WORDLE_ROUNDS.includes(rounds as 3 | 5 | 7)) {
+        return { ok: false, error: 'Ungültige Rundenanzahl ausgewählt.' };
+      }
+      room.wordleSettings.rounds = rounds as 3 | 5 | 7;
+    }
+
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
   public setCodenamesAssignment(
     socketId: string,
     payload: { targetPlayerId?: string; team: CodenamesTeam; role: CodenamesRole }
@@ -755,6 +793,7 @@ export class RoomManager {
       stadtLandFlussSettings: { ...room.stadtLandFlussSettings },
       tabuSettings: { ...room.tabuSettings },
       justOneSettings: { ...room.justOneSettings },
+      wordleSettings: { ...room.wordleSettings },
     });
     if (!instance) {
       return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
@@ -832,6 +871,7 @@ export class RoomManager {
         stadtLandFlussSettings: { ...room.stadtLandFlussSettings },
         tabuSettings: { ...room.tabuSettings },
         justOneSettings: { ...room.justOneSettings },
+        wordleSettings: { ...room.wordleSettings },
         activeGameId: room.activeGameId,
         gameState: personalizedGameState,
       };

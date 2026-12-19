@@ -73,6 +73,9 @@ io.on('connection', (socket) => {
     socket.on('room:updateJustOneSettings', (payload, callback) => {
         callback?.(roomManager.updateJustOneSettings(socket.id, payload));
     });
+    socket.on('room:updateWordleSettings', (payload, callback) => {
+        callback?.(roomManager.updateWordleSettings(socket.id, payload));
+    });
     socket.on('room:setCodenamesAssignment', (payload, callback) => {
         callback?.(roomManager.setCodenamesAssignment(socket.id, payload));
     });

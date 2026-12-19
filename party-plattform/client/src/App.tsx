@@ -15,6 +15,7 @@ import {
   StadtLandFlussSettings,
   TabuSettings,
   WavelengthSettings,
+  WordleSettings,
   WorldleSettings,
 } from '../../shared/types';
 import {
@@ -250,6 +251,9 @@ export default function App() {
           }
           onUpdateJustOneSettings={(p: Partial<JustOneSettings>) =>
             emitSettingUpdate('room:updateJustOneSettings', p)
+          }
+          onUpdateWordleSettings={(p: Partial<WordleSettings>) =>
+            emitSettingUpdate('room:updateWordleSettings', p)
           }
           onSetCodenamesAssignment={handleSetCodenamesAssignment}
           onRandomizeCodenamesTeams={handleRandomizeCodenamesTeams}

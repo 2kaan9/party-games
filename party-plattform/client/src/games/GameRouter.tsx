@@ -12,6 +12,7 @@
   StadtLandFlussClientState,
   TabuClientState,
   WavelengthClientState,
+  WordleClientState,
   WorldleClientState,
 } from '../../../shared/types';
 import { BluffPoolView } from './bluffPool/BluffPoolView';
@@ -26,6 +27,7 @@ import { WorldleView } from './worldle/WorldleView';
 import { StadtLandFlussView } from './stadtLandFluss/StadtLandFlussView';
 import { TabuView } from './tabu/TabuView';
 import { JustOneView } from './justOne/JustOneView';
+import { WordleView } from './wordle/WordleView';
 
 interface GameRouterProps {
   roomState: ClientRoomState;
@@ -147,6 +149,15 @@ export function GameRouter({
         <JustOneView
           roomState={roomState}
           gameState={roomState.gameState as JustOneClientState}
+          onGameAction={onGameAction}
+          onEndGame={onEndGame}
+        />
+      );
+    case 'wordle':
+      return (
+        <WordleView
+          roomState={roomState}
+          gameState={roomState.gameState as WordleClientState}
           onGameAction={onGameAction}
           onEndGame={onEndGame}
         />

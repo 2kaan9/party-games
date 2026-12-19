@@ -17,6 +17,7 @@ import {
   StadtLandFlussSettings,
   TabuSettings,
   WavelengthSettings,
+  WordleSettings,
   WorldleSettings,
 } from '../../shared/types';
 import { RoomManager } from './core/RoomManager';
@@ -172,6 +173,13 @@ io.on('connection', (socket) => {
     'room:updateJustOneSettings',
     (payload: Partial<JustOneSettings>, callback?: (res: ActionResult) => void) => {
       callback?.(roomManager.updateJustOneSettings(socket.id, payload));
+    }
+  );
+
+  socket.on(
+    'room:updateWordleSettings',
+    (payload: Partial<WordleSettings>, callback?: (res: ActionResult) => void) => {
+      callback?.(roomManager.updateWordleSettings(socket.id, payload));
     }
   );
 

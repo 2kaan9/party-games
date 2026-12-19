@@ -26,6 +26,8 @@ import {
   StadtLandFlussSettings,
   TabuSettings,
   WavelengthSettings,
+  WordleSettings,
+  WordleWordLength,
   WorldleDifficulty,
   WorldleSettings,
 } from '../../../shared/types';
@@ -50,6 +52,7 @@ interface LobbyScreenProps {
   ) => void;
   onUpdateTabuSettings: (partial: Partial<TabuSettings>) => void;
   onUpdateJustOneSettings: (partial: Partial<JustOneSettings>) => void;
+  onUpdateWordleSettings: (partial: Partial<WordleSettings>) => void;
   onSetCodenamesAssignment: (
     team: CodenamesTeam,
     role: CodenamesRole,
@@ -71,6 +74,12 @@ const PANTOMIME_SKIP_OPTIONS = [1, 2, 3] as const;
 const HIGHER_LOWER_ROUND_OPTIONS = [8, 12, 16] as const;
 const ROUNDS_3_5_8 = [3, 5, 8] as const;
 const JUST_ONE_ROUND_OPTIONS = [6, 8, 10, 13] as const;
+const WORDLE_ROUND_OPTIONS = [3, 5, 7] as const;
+const WORDLE_LENGTH_OPTIONS: { value: WordleWordLength; label: string }[] = [
+  { value: 5, label: '5 Buchst.' },
+  { value: 6, label: '6 Buchst.' },
+  { value: 'gemischt', label: 'Gemischt' },
+];
 const GEO_DIFFICULTY_OPTIONS: { value: WorldleDifficulty; label: string }[] = [
   { value: 'easy', label: 'Bekannte Länder' },
   { value: 'mixed', label: 'Alle Länder' },
@@ -124,6 +133,7 @@ export function LobbyScreen({
   onUpdateStadtLandFlussSettings,
   onUpdateTabuSettings,
   onUpdateJustOneSettings,
+  onUpdateWordleSettings,
   onSetCodenamesAssignment,
   onRandomizeCodenamesTeams,
 }: LobbyScreenProps) {
@@ -139,10 +149,11 @@ export function LobbyScreen({
   const qdSettings = roomState.quizDuellSettings;
   const pmSettings = roomState.pantomimeSettings;
   const hlSettings = roomState.higherLowerSettings;
-  const wdSettings = roomState.worldleSettings;
+  const geoSettings = roomState.worldleSettings;
   const slfSettings = roomState.stadtLandFlussSettings;
   const tbSettings = roomState.tabuSettings;
   const joSettings = roomState.justOneSettings;
+  const wordleSettings = roomState.wordleSettings;
   const cnAssignments = roomState.codenamesAssignments;
   const myCnAssign = cnAssignments[roomState.myPlayerId];
 
@@ -539,7 +550,7 @@ export function LobbyScreen({
                                 onUpdateWorldleSettings({ difficulty: opt.value })
                               }
                               className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                                wdSettings.difficulty === opt.value
+                                geoSettings.difficulty === opt.value
                                   ? 'bg-emerald-600 text-white'
                                   : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
                               } disabled:cursor-default`}
@@ -558,7 +569,7 @@ export function LobbyScreen({
                                 onUpdateWorldleSettings({ rounds: count })
                               }
                               className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
-                                wdSettings.rounds === count
+                                geoSettings.rounds === count
                                   ? 'bg-emerald-600 text-white'
                                   : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
                               } disabled:cursor-default`}
@@ -713,6 +724,70 @@ export function LobbyScreen({
                                 } disabled:cursor-default`}
                               >
                                 {count}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Lobby-Einstellungen: Wordle */}
+                    {game.id === 'wordle' && (
+                      <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-400" />
+                          <span>Einstellungen</span>
+                        </div>
+                        <ThemeSelector
+                          value={wordleSettings.theme}
+                          disabled={!isHost}
+                          activeClass="bg-emerald-600 text-white"
+                          onChange={(theme) => onUpdateWordleSettings({ theme })}
+                        />
+                        <div>
+                          <span className="mb-1 block text-[11px] text-slate-400">
+                            Wortlänge
+                          </span>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {WORDLE_LENGTH_OPTIONS.map((opt) => (
+                              <button
+                                key={String(opt.value)}
+                                type="button"
+                                disabled={!isHost}
+                                onClick={() =>
+                                  onUpdateWordleSettings({ wordLength: opt.value })
+                                }
+                                className={`rounded-lg px-2 py-1.5 text-xs font-bold transition ${
+                                  wordleSettings.wordLength === opt.value
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                                } disabled:cursor-default`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <span className="mb-1 block text-[11px] text-slate-400">
+                            Runden
+                          </span>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {WORDLE_ROUND_OPTIONS.map((count) => (
+                              <button
+                                key={count}
+                                type="button"
+                                disabled={!isHost}
+                                onClick={() =>
+                                  onUpdateWordleSettings({ rounds: count })
+                                }
+                                className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
+                                  wordleSettings.rounds === count
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                                } disabled:cursor-default`}
+                              >
+                                {count} Runden
                               </button>
                             ))}
                           </div>

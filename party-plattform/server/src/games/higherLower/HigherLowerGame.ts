@@ -266,14 +266,18 @@ export class HigherLowerGame implements GameModule {
           currentGroup = groupOrder[groupCursor];
         }
         const left = drawFromGroup(currentGroup);
-        const right = drawFromGroup(currentGroup, left);
-        pairs.push({ left, right });
+        if (!left) continue;
+const right = drawFromGroup(currentGroup, left);
+if (!right) continue;
+pairs.push({ left, right });
         previousRight = right;
         chainCount = 1;
       } else {
         const left = previousRight;
-        const right = drawFromGroup(currentGroup, left);
-        pairs.push({ left, right });
+        if (!left) continue;
+const right = drawFromGroup(currentGroup, left);
+if (!right) continue;
+pairs.push({ left, right });
         previousRight = right;
         chainCount += 1;
       }
@@ -483,3 +487,4 @@ export class HigherLowerGame implements GameModule {
     }
   }
 }
+

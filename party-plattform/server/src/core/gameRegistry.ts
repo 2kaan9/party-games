@@ -12,6 +12,7 @@
   StadtLandFlussSettings,
   TabuSettings,
   WavelengthSettings,
+  WordleSettings,
   WorldleSettings,
 } from '../../../shared/types';
 import { GameContext, GameModule } from './GameModule';
@@ -27,6 +28,7 @@ import { WorldleGame } from '../games/worldle/WorldleGame';
 import { StadtLandFlussGame } from '../games/stadtLandFluss/StadtLandFlussGame';
 import { TabuGame } from '../games/tabu/TabuGame';
 import { JustOneGame } from '../games/justOne/JustOneGame';
+import { WordleGame } from '../games/wordle/WordleGame';
 
 export interface GameStartOptions {
   chameleonSettings?: ChameleonSettings;
@@ -41,6 +43,7 @@ export interface GameStartOptions {
   stadtLandFlussSettings?: StadtLandFlussSettings;
   tabuSettings?: TabuSettings;
   justOneSettings?: JustOneSettings;
+  wordleSettings?: WordleSettings;
 }
 
 export const AVAILABLE_GAMES: GameMetadata[] = [
@@ -140,6 +143,14 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     maxPlayers: 10,
     implemented: true,
   },
+  {
+    id: 'wordle',
+    name: 'Wordle',
+    tagline: 'Multiplayer-Wortrennen in 6 Versuchen – wer knackt das geheime Wort am schnellsten?',
+    minPlayers: 1,
+    maxPlayers: 10,
+    implemented: true,
+  },
 ];
 
 export function createGameInstance(
@@ -176,6 +187,8 @@ export function createGameInstance(
       return new TabuGame(ctx, options?.tabuSettings);
     case 'just-one':
       return new JustOneGame(ctx, options?.justOneSettings);
+    case 'wordle':
+      return new WordleGame(ctx, options?.wordleSettings);
     default:
       return null;
   }

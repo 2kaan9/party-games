@@ -14,6 +14,7 @@ const WorldleGame_1 = require("../games/worldle/WorldleGame");
 const StadtLandFlussGame_1 = require("../games/stadtLandFluss/StadtLandFlussGame");
 const TabuGame_1 = require("../games/tabu/TabuGame");
 const JustOneGame_1 = require("../games/justOne/JustOneGame");
+const WordleGame_1 = require("../games/wordle/WordleGame");
 exports.AVAILABLE_GAMES = [
     {
         id: 'bluff-pool',
@@ -111,6 +112,14 @@ exports.AVAILABLE_GAMES = [
         maxPlayers: 10,
         implemented: true,
     },
+    {
+        id: 'wordle',
+        name: 'Wordle',
+        tagline: 'Multiplayer-Wortrennen in 6 Versuchen – wer knackt das geheime Wort am schnellsten?',
+        minPlayers: 1,
+        maxPlayers: 10,
+        implemented: true,
+    },
 ];
 function createGameInstance(gameId, ctx, options) {
     switch (gameId) {
@@ -138,6 +147,8 @@ function createGameInstance(gameId, ctx, options) {
             return new TabuGame_1.TabuGame(ctx, options?.tabuSettings);
         case 'just-one':
             return new JustOneGame_1.JustOneGame(ctx, options?.justOneSettings);
+        case 'wordle':
+            return new WordleGame_1.WordleGame(ctx, options?.wordleSettings);
         default:
             return null;
     }

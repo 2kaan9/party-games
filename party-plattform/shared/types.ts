@@ -13,7 +13,8 @@ export type GameId =
   | 'worldle'
   | 'stadt-land-fluss'
   | 'tabu'
-  | 'just-one';
+  | 'just-one'
+  | 'wordle';
 
 export interface GameMetadata {
   id: GameId;
@@ -566,11 +567,10 @@ export interface WorldleClientState {
   maxAttempts: number;
   guessDurationMs: number;
   endsAt: number | null;
-  // ANTI-CHEAT: Schrittweise Hinweise – bleiben strikt null, bis der jeweilige Spieler sie freischaltet!
-  populationHint: string | null;  // ab 1 Fehlversuch
-  regionHint: string | null;      // ab 2 Fehlversuchen (grobe Region: Amerika, Europa, ...)
-  firstLetterHint: string | null; // ab 3 Fehlversuchen
-  capitalHint: string | null;     // ab 4 Fehlversuchen
+  populationHint: string | null;
+  regionHint: string | null;
+  firstLetterHint: string | null;
+  capitalHint: string | null;
   countryChoices: WorldleCountryChoice[];
   myGuesses: WorldleGuessFeedback[];
   mySolved: boolean;
@@ -771,6 +771,75 @@ export interface JustOneClientState {
   leaderboard: JustOnePlayerSummary[];
 }
 
+// ==========================================
+// SPIEL 13: WORDLE
+// ==========================================
+
+export type WordleTheme = 'normal' | 'anime' | 'gemischt';
+export type WordleWordLength = 5 | 6 | 'gemischt';
+export type WordlePhase = 'GUESS' | 'REVEAL' | 'RESULT';
+export type WordleLetterStatus = 'correct' | 'present' | 'absent';
+
+export interface WordleSettings {
+  theme: WordleTheme;
+  wordLength: WordleWordLength;
+  rounds: 3 | 5 | 7;
+}
+
+export interface WordleGuessRow {
+  word: string;
+  statuses: WordleLetterStatus[];
+}
+
+export interface WordlePlayerProgress {
+  playerId: string;
+  name: string;
+  attemptsUsed: number;
+  solved: boolean;
+  exhausted: boolean;
+  // ANTI-CHEAT: Nur Farbmuster, niemals die getippten Buchstaben!
+  patterns: WordleLetterStatus[][];
+}
+
+export interface WordlePlayerReveal {
+  playerId: string;
+  name: string;
+  solved: boolean;
+  attemptsUsed: number;
+  solveTimeMs: number | null;
+  gotSpeedBonus: boolean;
+  points: number;
+  patterns: WordleLetterStatus[][];
+}
+
+export interface WordlePlayerSummary {
+  playerId: string;
+  name: string;
+  roundDelta: number;
+  matchScore: number;
+  solvedCount: number;
+  totalRounds: number;
+  avgAttempts: number | null;
+}
+
+export interface WordleClientState {
+  phase: WordlePhase;
+  round: number;
+  totalRounds: number;
+  settings: WordleSettings;
+  wordLength: number;
+  maxAttempts: number;
+  guessDurationMs: number;
+  endsAt: number | null;
+  myGuesses: WordleGuessRow[];
+  mySolved: boolean;
+  myExhausted: boolean;
+  playerProgress: WordlePlayerProgress[];
+  revealedWord: string | null; // ANTI-CHEAT: In GUESS strikt null!
+  playerReveals: WordlePlayerReveal[];
+  leaderboard: WordlePlayerSummary[];
+}
+
 export type ActiveGameClientState =
   | BluffPoolClientState
   | ChameleonClientState
@@ -783,7 +852,8 @@ export type ActiveGameClientState =
   | WorldleClientState
   | StadtLandFlussClientState
   | TabuClientState
-  | JustOneClientState;
+  | JustOneClientState
+  | WordleClientState;
 
 export interface ClientRoomState {
   roomCode: string;
@@ -803,6 +873,7 @@ export interface ClientRoomState {
   stadtLandFlussSettings: StadtLandFlussSettings;
   tabuSettings: TabuSettings;
   justOneSettings: JustOneSettings;
+  wordleSettings: WordleSettings;
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }
