@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RotateCw, Shuffle } from 'lucide-react';
 import {
   ActionResult,
@@ -326,7 +326,7 @@ export default function App() {
     (activePhase === 'RESULT' || activePhase === 'FINISHED');
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen text-slate-800">
       <TopBar
         roomState={roomState}
         connected={connected}

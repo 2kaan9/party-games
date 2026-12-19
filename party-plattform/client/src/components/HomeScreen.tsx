@@ -46,27 +46,29 @@ export function HomeScreen({
     <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
-          <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3.5 py-1 text-xs font-semibold text-[#C5C0E0] backdrop-blur-sm">
-            <Sparkles className="h-3.5 w-3.5 text-[#F5C963]" />
+          <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border-2 border-white/80 bg-white/90 px-3.5 py-1 text-xs font-extrabold text-indigo-700 shadow-sm">
+            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
             <span>Bis zu 10 Spieler &middot; Direkt im Browser</span>
           </div>
 
-          <h1 className="text-4xl font-black tracking-tight text-[#F8F6FF] sm:text-5xl">
-            Party<span className="text-[#F58262]">Box</span>
+          <h1 className="font-display text-5xl font-bold tracking-tight text-white drop-shadow-[0_4px_0_rgba(30,41,59,0.22)] sm:text-6xl">
+            Party
+            <span className="ml-1.5 inline-block rounded-2xl border-2 border-amber-500 border-b-4 border-b-amber-600 bg-amber-300 px-3 py-0.5 text-slate-900 shadow-md">
+              Box
+            </span>
           </h1>
-          <p className="mt-2.5 text-sm text-[#C5C0E0]">
-            Erstelle eine gem&uuml;tliche Lobby oder tritt per 4-stelligem
-            Raum-Code bei.
+          <p className="mt-3 text-sm font-bold text-white/95 drop-shadow-sm">
+            Erstelle eine Lobby oder tritt per 4-stelligem Raum-Code bei.
           </p>
         </div>
 
-        <div className="nb-card rounded-2xl p-6 sm:p-7">
+        <div className="nb-card rounded-2xl bg-white p-6 text-slate-800 sm:p-7">
           {isInvited && (
             <div className="nb-invite-box mb-4 flex items-start gap-2.5 text-sm">
-              <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-[#54C6BE]" />
+              <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
               <span>
                 Du wurdest in Raum{' '}
-                <strong className="font-mono tracking-widest text-[#F8F6FF]">
+                <strong className="font-mono tracking-widest text-slate-900">
                   {normalizedInvite}
                 </strong>{' '}
                 eingeladen &ndash; Name eingeben &amp; beitreten.
@@ -75,23 +77,21 @@ export function HomeScreen({
           )}
 
           {!connected && (
-            <div className="mb-4 rounded-xl border border-[#F5C963]/35 bg-[#F5C963]/12 px-4 py-2.5 text-xs text-[#FAE19E]">
+            <div className="mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-800">
               Verbindung zum Spielserver wird hergestellt&hellip; L&auml;uft der
               Backend-Server auf Port 3001?
             </div>
           )}
 
           {error && (
-            <div className="nb-alert-box mb-4 text-sm font-medium">
-              {error}
-            </div>
+            <div className="nb-alert-box mb-4 text-sm">{error}</div>
           )}
 
           <div className="space-y-5">
             <div>
               <label
                 htmlFor="player-name"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#C5C0E0]"
+                className="mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-slate-600"
               >
                 Dein Spielername
               </label>
@@ -128,7 +128,7 @@ export function HomeScreen({
                       placeholder="CODE"
                       value={roomCode}
                       onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-                      className="nb-input w-28 py-3 text-center font-mono text-lg font-bold tracking-widest uppercase sm:w-32"
+                      className="nb-input w-28 py-3 text-center font-mono text-lg font-extrabold tracking-widest uppercase sm:w-32"
                     />
                     <button
                       type="submit"
@@ -146,11 +146,11 @@ export function HomeScreen({
                 </form>
 
                 <div className="relative flex items-center py-1">
-                  <div className="flex-grow border-t border-white/12" />
-                  <span className="mx-3 text-xs font-medium text-[#C5C0E0]/75">
+                  <div className="flex-grow border-t-2 border-slate-200" />
+                  <span className="mx-3 text-xs font-bold text-slate-500">
                     oder eigenen Raum starten
                   </span>
-                  <div className="flex-grow border-t border-white/12" />
+                  <div className="flex-grow border-t-2 border-slate-200" />
                 </div>
 
                 <button
@@ -159,7 +159,7 @@ export function HomeScreen({
                   onClick={() => onCreateRoom(name.trim())}
                   className="nb-btn nb-btn-dark w-full py-3 text-sm"
                 >
-                  <PlusCircle className="h-4 w-4 text-[#54C6BE]" />
+                  <PlusCircle className="h-4 w-4 text-teal-600" />
                   <span>Neuen Raum erstellen</span>
                 </button>
               </>
@@ -169,18 +169,18 @@ export function HomeScreen({
                   type="button"
                   disabled={!connected || name.trim().length < 2}
                   onClick={() => onCreateRoom(name.trim())}
-                  className="nb-btn nb-btn-coral w-full py-3.5 text-sm font-extrabold"
+                  className="nb-btn nb-btn-coral w-full py-3.5 text-base"
                 >
                   <PlusCircle className="h-5 w-5" />
                   <span>Neuen Raum erstellen</span>
                 </button>
 
                 <div className="relative flex items-center py-1">
-                  <div className="flex-grow border-t border-white/12" />
-                  <span className="mx-3 text-xs font-medium text-[#C5C0E0]/75">
+                  <div className="flex-grow border-t-2 border-slate-200" />
+                  <span className="mx-3 text-xs font-bold text-slate-500">
                     oder per Code beitreten
                   </span>
-                  <div className="flex-grow border-t border-white/12" />
+                  <div className="flex-grow border-t-2 border-slate-200" />
                 </div>
 
                 <form onSubmit={handleJoinSubmit} className="flex gap-2.5">
@@ -190,7 +190,7 @@ export function HomeScreen({
                     placeholder="CODE"
                     value={roomCode}
                     onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-                    className="nb-input w-28 py-3 text-center font-mono text-lg font-bold tracking-widest uppercase sm:w-32"
+                    className="nb-input w-28 py-3 text-center font-mono text-lg font-extrabold tracking-widest uppercase sm:w-32"
                   />
                   <button
                     type="submit"
@@ -199,7 +199,7 @@ export function HomeScreen({
                       name.trim().length < 2 ||
                       roomCode.trim().length !== 4
                     }
-                    className="nb-btn nb-btn-cyan flex-1 py-3 text-sm font-extrabold"
+                    className="nb-btn nb-btn-cyan flex-1 py-3 text-sm"
                   >
                     <DoorOpen className="h-4 w-4" />
                     <span>Beitreten</span>

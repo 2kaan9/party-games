@@ -86,12 +86,11 @@ type GameCategory = 'all' | 'bluff' | 'words' | 'teams-quiz';
 interface GameVisualMeta {
   icon: string;
   categories: Exclude<GameCategory, 'all'>[];
-  iconBg: string;
+  cardBg: string;
+  cardBorder: string;
   iconBorder: string;
+  edgeColor: string;
   hoverBorder: string;
-  hoverTopBorder: string;
-  hoverGlow: string;
-  titleHover: string;
 }
 
 const CATEGORY_FILTERS: { id: GameCategory; label: string }[] = [
@@ -105,144 +104,130 @@ const GAME_VISUALS: Record<GameId, GameVisualMeta> = {
   'bluff-pool': {
     icon: '\u{1F3AD}',
     categories: ['bluff'],
-    iconBg: 'linear-gradient(135deg, rgba(167, 139, 250, 0.34), rgba(124, 58, 237, 0.18))',
-    iconBorder: 'rgba(182, 157, 248, 0.42)',
-    hoverBorder: 'rgba(182, 157, 248, 0.56)',
-    hoverTopBorder: 'rgba(221, 214, 254, 0.72)',
-    hoverGlow: 'rgba(167, 139, 250, 0.24)',
-    titleHover: '#DDD6FE',
+    cardBg: '#F4F0FF',
+    cardBorder: '#DDD6FE',
+    iconBorder: '#8B5CF6',
+    edgeColor: '#8B5CF6',
+    hoverBorder: '#A78BFA',
   },
   chameleon: {
     icon: '\u{1F98E}',
     categories: ['bluff'],
-    iconBg: 'linear-gradient(135deg, rgba(245, 130, 98, 0.34), rgba(234, 88, 12, 0.16))',
-    iconBorder: 'rgba(245, 130, 98, 0.44)',
-    hoverBorder: 'rgba(245, 130, 98, 0.58)',
-    hoverTopBorder: 'rgba(255, 194, 176, 0.74)',
-    hoverGlow: 'rgba(245, 130, 98, 0.24)',
-    titleHover: '#FFC2B0',
+    cardBg: '#FFF1EC',
+    cardBorder: '#FED7CA',
+    iconBorder: '#FF6B57',
+    edgeColor: '#FF6B57',
+    hoverBorder: '#FB927A',
   },
   'question-imposter': {
     icon: '\u{2753}',
     categories: ['bluff'],
-    iconBg: 'linear-gradient(135deg, rgba(251, 113, 133, 0.32), rgba(245, 130, 98, 0.18))',
-    iconBorder: 'rgba(251, 146, 130, 0.44)',
-    hoverBorder: 'rgba(251, 133, 118, 0.58)',
-    hoverTopBorder: 'rgba(254, 202, 202, 0.74)',
-    hoverGlow: 'rgba(251, 113, 133, 0.23)',
-    titleHover: '#FECACA',
+    cardBg: '#FFF0F3',
+    cardBorder: '#FECDD3',
+    iconBorder: '#F43F5E',
+    edgeColor: '#F43F5E',
+    hoverBorder: '#FB7185',
   },
   wavelength: {
     icon: '\u{1F30A}',
     categories: ['bluff', 'teams-quiz'],
-    iconBg: 'linear-gradient(135deg, rgba(100, 181, 246, 0.34), rgba(56, 189, 248, 0.16))',
-    iconBorder: 'rgba(100, 181, 246, 0.44)',
-    hoverBorder: 'rgba(100, 181, 246, 0.58)',
-    hoverTopBorder: 'rgba(186, 230, 253, 0.74)',
-    hoverGlow: 'rgba(100, 181, 246, 0.24)',
-    titleHover: '#BAE6FD',
+    cardBg: '#EEF7FF',
+    cardBorder: '#BAE6FD',
+    iconBorder: '#0EA5E9',
+    edgeColor: '#0EA5E9',
+    hoverBorder: '#38BDF8',
   },
   codenames: {
     icon: '\u{1F575}\u{FE0F}',
     categories: ['words', 'teams-quiz'],
-    iconBg: 'linear-gradient(135deg, rgba(245, 185, 66, 0.34), rgba(217, 119, 6, 0.18))',
-    iconBorder: 'rgba(245, 198, 92, 0.46)',
-    hoverBorder: 'rgba(245, 198, 92, 0.6)',
-    hoverTopBorder: 'rgba(253, 230, 138, 0.76)',
-    hoverGlow: 'rgba(245, 185, 66, 0.24)',
-    titleHover: '#FDE68A',
+    cardBg: '#FFF8E6',
+    cardBorder: '#FDE68A',
+    iconBorder: '#F59E0B',
+    edgeColor: '#F59E0B',
+    hoverBorder: '#FBBF24',
   },
   'quiz-duell': {
     icon: '\u{26A1}',
     categories: ['teams-quiz'],
-    iconBg: 'linear-gradient(135deg, rgba(245, 201, 99, 0.34), rgba(234, 179, 8, 0.16))',
-    iconBorder: 'rgba(245, 201, 99, 0.45)',
-    hoverBorder: 'rgba(245, 201, 99, 0.58)',
-    hoverTopBorder: 'rgba(254, 240, 138, 0.76)',
-    hoverGlow: 'rgba(245, 201, 99, 0.24)',
-    titleHover: '#FEF08A',
+    cardBg: '#FEFCE8',
+    cardBorder: '#FEF08A',
+    iconBorder: '#EAB308',
+    edgeColor: '#EAB308',
+    hoverBorder: '#FACC15',
   },
   pantomime: {
     icon: '\u{1F64C}',
     categories: ['bluff', 'teams-quiz'],
-    iconBg: 'linear-gradient(135deg, rgba(244, 143, 177, 0.34), rgba(245, 130, 98, 0.18))',
-    iconBorder: 'rgba(244, 143, 177, 0.44)',
-    hoverBorder: 'rgba(244, 143, 177, 0.58)',
-    hoverTopBorder: 'rgba(251, 207, 232, 0.74)',
-    hoverGlow: 'rgba(244, 143, 177, 0.23)',
-    titleHover: '#FBCFE8',
+    cardBg: '#FDF0F6',
+    cardBorder: '#FBCFE8',
+    iconBorder: '#EC4899',
+    edgeColor: '#EC4899',
+    hoverBorder: '#F472B6',
   },
   'higher-lower': {
     icon: '\u{1F4C8}',
     categories: ['bluff', 'teams-quiz'],
-    iconBg: 'linear-gradient(135deg, rgba(84, 198, 190, 0.34), rgba(16, 185, 129, 0.16))',
-    iconBorder: 'rgba(84, 198, 190, 0.44)',
-    hoverBorder: 'rgba(84, 198, 190, 0.58)',
-    hoverTopBorder: 'rgba(167, 243, 208, 0.74)',
-    hoverGlow: 'rgba(84, 198, 190, 0.24)',
-    titleHover: '#A7F3D0',
+    cardBg: '#EEFCF5',
+    cardBorder: '#A7F3D0',
+    iconBorder: '#10B981',
+    edgeColor: '#10B981',
+    hoverBorder: '#34D399',
   },
   worldle: {
     icon: '\u{1F30D}',
     categories: ['bluff'],
-    iconBg: 'linear-gradient(135deg, rgba(45, 212, 191, 0.34), rgba(14, 165, 233, 0.16))',
-    iconBorder: 'rgba(56, 217, 192, 0.44)',
-    hoverBorder: 'rgba(56, 217, 192, 0.58)',
-    hoverTopBorder: 'rgba(153, 246, 228, 0.74)',
-    hoverGlow: 'rgba(45, 212, 191, 0.24)',
-    titleHover: '#99F6E4',
+    cardBg: '#ECFBFA',
+    cardBorder: '#99F6E4',
+    iconBorder: '#14B8A6',
+    edgeColor: '#14B8A6',
+    hoverBorder: '#2DD4BF',
   },
   'stadt-land-fluss': {
     icon: '\u{270F}\u{FE0F}',
     categories: ['words'],
-    iconBg: 'linear-gradient(135deg, rgba(251, 146, 60, 0.34), rgba(234, 88, 12, 0.16))',
-    iconBorder: 'rgba(251, 146, 60, 0.44)',
-    hoverBorder: 'rgba(251, 146, 60, 0.58)',
-    hoverTopBorder: 'rgba(254, 215, 170, 0.74)',
-    hoverGlow: 'rgba(251, 146, 60, 0.24)',
-    titleHover: '#FED7AA',
+    cardBg: '#FFF4E8',
+    cardBorder: '#FED7AA',
+    iconBorder: '#F97316',
+    edgeColor: '#F97316',
+    hoverBorder: '#FB923C',
   },
   tabu: {
     icon: '\u{1F910}',
     categories: ['words', 'teams-quiz'],
-    iconBg: 'linear-gradient(135deg, rgba(244, 114, 182, 0.34), rgba(219, 39, 119, 0.16))',
-    iconBorder: 'rgba(244, 114, 182, 0.44)',
-    hoverBorder: 'rgba(244, 114, 182, 0.58)',
-    hoverTopBorder: 'rgba(251, 207, 232, 0.74)',
-    hoverGlow: 'rgba(244, 114, 182, 0.24)',
-    titleHover: '#FBCFE8',
+    cardBg: '#FDF2F8',
+    cardBorder: '#FBCFE8',
+    iconBorder: '#EC4899',
+    edgeColor: '#EC4899',
+    hoverBorder: '#F472B6',
   },
   'just-one': {
     icon: '\u{1F4A1}',
     categories: ['words', 'teams-quiz'],
-    iconBg: 'linear-gradient(135deg, rgba(163, 230, 53, 0.3), rgba(84, 198, 190, 0.18))',
-    iconBorder: 'rgba(154, 230, 120, 0.44)',
-    hoverBorder: 'rgba(154, 230, 120, 0.58)',
-    hoverTopBorder: 'rgba(217, 249, 157, 0.74)',
-    hoverGlow: 'rgba(163, 230, 53, 0.22)',
-    titleHover: '#D9F99D',
+    cardBg: '#F4FCEB',
+    cardBorder: '#D9F99D',
+    iconBorder: '#84CC16',
+    edgeColor: '#84CC16',
+    hoverBorder: '#A3E635',
   },
   wordle: {
     icon: '\u{1F524}',
     categories: ['words'],
-    iconBg: 'linear-gradient(135deg, rgba(74, 222, 128, 0.32), rgba(52, 211, 153, 0.16))',
-    iconBorder: 'rgba(74, 222, 128, 0.44)',
-    hoverBorder: 'rgba(74, 222, 128, 0.58)',
-    hoverTopBorder: 'rgba(187, 247, 208, 0.74)',
-    hoverGlow: 'rgba(74, 222, 128, 0.22)',
-    titleHover: '#BBF7D0',
+    cardBg: '#EFFCF2',
+    cardBorder: '#BBF7D0',
+    iconBorder: '#22C55E',
+    edgeColor: '#22C55E',
+    hoverBorder: '#4ADE80',
   },
 };
 
 const FALLBACK_VISUAL: GameVisualMeta = {
   icon: '\u{1F3AE}',
   categories: ['bluff'],
-  iconBg: 'linear-gradient(135deg, rgba(245, 130, 98, 0.3), rgba(182, 157, 248, 0.16))',
-  iconBorder: 'rgba(255, 255, 255, 0.22)',
-  hoverBorder: 'rgba(245, 130, 98, 0.55)',
-  hoverTopBorder: 'rgba(255, 194, 176, 0.72)',
-  hoverGlow: 'rgba(245, 130, 98, 0.22)',
-  titleHover: '#FFC2B0',
+  cardBg: '#F6F3EC',
+  cardBorder: '#E2DCD0',
+  iconBorder: '#FF6B57',
+  edgeColor: '#FF6B57',
+  hoverBorder: '#FCA5A5',
 };
 
 const THEME_OPTIONS: { value: ChameleonTheme; label: string }[] = [
@@ -286,10 +271,10 @@ function ThemeSelector({
           type="button"
           disabled={disabled}
           onClick={() => onChange(opt.value)}
-          className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+          className={`rounded-xl border-2 px-3 py-2 text-xs font-extrabold transition ${
             value === opt.value
-              ? 'border-[#54C6BE]/60 bg-[#54C6BE] text-[#12292D] shadow-sm'
-              : 'border-white/12 bg-white/6 text-[#C5C0E0] hover:border-white/25 hover:bg-white/10 hover:text-[#F8F6FF]'
+              ? 'border-teal-500 border-b-[3px] border-b-teal-600 bg-teal-400 text-slate-900'
+              : 'border-[#E2DCD0] border-b-[3px] border-b-[#CFC8BA] bg-[#FAF7F1] text-slate-600 hover:bg-white hover:text-slate-900'
           } disabled:cursor-default disabled:opacity-75`}
         >
           {opt.label}
@@ -315,10 +300,10 @@ function OptionPillButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`rounded-xl border px-2.5 py-2 font-mono text-xs font-bold transition ${
+      className={`rounded-xl border-2 px-2.5 py-2 font-mono text-xs font-extrabold transition ${
         active
-          ? 'border-[#54C6BE]/60 bg-[#54C6BE] text-[#12292D] shadow-sm'
-          : 'border-white/12 bg-white/6 text-[#C5C0E0] hover:border-white/25 hover:bg-white/10 hover:text-[#F8F6FF]'
+          ? 'border-teal-500 border-b-[3px] border-b-teal-600 bg-teal-400 text-slate-900'
+          : 'border-[#E2DCD0] border-b-[3px] border-b-[#CFC8BA] bg-[#FAF7F1] text-slate-600 hover:bg-white hover:text-slate-900'
       } disabled:cursor-default disabled:opacity-75`}
     >
       {children}
@@ -495,20 +480,20 @@ export function LobbyScreen({
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
       {error && !selectedGame && (
-        <div className="nb-alert-box mb-5 text-sm font-medium">{error}</div>
+        <div className="nb-alert-box mb-5 text-sm shadow-md">{error}</div>
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-12">
-        {/* Linke Spalte (Sticky): Raumcode, Modus, Inline-PIN, Zuschauer & Spielerliste */}
+        {/* Linke Spalte (Sticky): Soft-Creme Brettspiel-Sidebar */}
         <aside className="space-y-4 lg:sticky lg:top-20 lg:col-span-4">
-          <div className="nb-card space-y-4 rounded-2xl p-5">
+          <div className="nb-card space-y-4 rounded-2xl p-5 text-slate-800">
             {/* Raumcode + Link kopieren */}
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/20 px-3.5 py-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-sky-200 bg-sky-50/90 px-3.5 py-2.5">
               <div className="min-w-0">
-                <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#C5C0E0]">
+                <span className="block text-[10px] font-extrabold uppercase tracking-wider text-sky-700">
                   Raum-Code
                 </span>
-                <span className="font-mono text-lg font-extrabold tracking-widest text-[#F8F6FF]">
+                <span className="font-mono text-lg font-black tracking-widest text-slate-900">
                   {roomState.roomCode}
                 </span>
               </div>
@@ -527,7 +512,7 @@ export function LobbyScreen({
                   </>
                 ) : (
                   <>
-                    <Link2 className="h-3.5 w-3.5 text-[#54C6BE]" />
+                    <Link2 className="h-3.5 w-3.5 text-sky-600" />
                     <span>Link kopieren</span>
                   </>
                 )}
@@ -536,15 +521,15 @@ export function LobbyScreen({
 
             {/* Kompakter Locker / Wettkampf-Umschalter */}
             <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-white/10 bg-black/20 p-1">
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl border-2 border-[#E2DCD0] bg-[#EFEAE0] p-1">
                 <button
                   type="button"
                   disabled={!isHost}
                   onClick={() => onSetMatchMode('locker')}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  className={`font-display rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     !isRanked
-                      ? 'bg-[#54C6BE] text-[#12292D] shadow-sm'
-                      : 'text-[#C5C0E0] hover:text-[#F8F6FF]'
+                      ? 'border border-teal-500 bg-teal-400 text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
                   } disabled:cursor-default`}
                 >
                   Locker
@@ -553,47 +538,47 @@ export function LobbyScreen({
                   type="button"
                   disabled={!isHost}
                   onClick={() => onSetMatchMode('ranked')}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  className={`font-display inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     isRanked
-                      ? 'bg-[#F5C963] text-[#2A210F] shadow-sm'
-                      : 'text-[#C5C0E0] hover:text-[#FAE19E]'
+                      ? 'border border-amber-500 bg-amber-300 text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
                   } disabled:cursor-default`}
                 >
                   <Trophy className="h-3 w-3" />
                   <span>Wettkampf</span>
                 </button>
               </div>
-              <p className="text-[11px] leading-relaxed text-[#C5C0E0]/85">
+              <p className="text-xs font-semibold leading-relaxed text-slate-500">
                 {isRanked
                   ? 'Ranked aktiv: Matches z\u00e4hlen f\u00fcrs Elo-Ranking (4-stellige PIN n\u00f6tig).'
-                  : 'Lockerer Abend ohne Elo und ohne PIN.'}
+                  : 'Lockerer Spieleabend ohne Elo und ohne PIN.'}
               </p>
             </div>
 
             {/* Kompakte Inline-PIN-Verifizierung direkt in der Sidebar */}
             {isRanked && myPlayer && (
-              <div className="rounded-xl border border-[#F5C963]/30 bg-[#F5C963]/10 p-3 text-xs">
+              <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-xs">
                 {isMySpectator ? (
-                  <p className="flex items-center gap-1.5 font-medium text-[#9BE8E2]">
-                    <Eye className="h-3.5 w-3.5 shrink-0" />
+                  <p className="flex items-center gap-1.5 font-bold text-teal-800">
+                    <Eye className="h-3.5 w-3.5 shrink-0 text-teal-600" />
                     <span>Als Zuschauer brauchst du keine PIN.</span>
                   </p>
                 ) : myPlayer.rankedVerified ? (
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#9BE8E2]">
-                      <ShieldCheck className="h-4 w-4 text-[#54C6BE]" />
+                    <span className="inline-flex items-center gap-1.5 font-extrabold text-emerald-700">
+                      <ShieldCheck className="h-4 w-4 text-emerald-600" />
                       <span>PIN best&auml;tigt</span>
                     </span>
                     {myPlayer.soloElo !== null && (
-                      <span className="font-mono font-bold text-[#F5C963]">
+                      <span className="nb-badge nb-badge-amber font-mono">
                         {myPlayer.soloElo} Elo
                       </span>
                     )}
                   </div>
                 ) : (
                   <form onSubmit={handlePinSubmit} className="space-y-2">
-                    <div className="flex items-center gap-1.5 font-semibold text-[#FAE19E]">
-                      <KeyRound className="h-3.5 w-3.5 shrink-0 text-[#F5C963]" />
+                    <div className="flex items-center gap-1.5 font-extrabold text-amber-900">
+                      <KeyRound className="h-3.5 w-3.5 shrink-0 text-amber-600" />
                       <span>4-stellige PIN f&uuml;r {myPlayer.name}</span>
                     </div>
                     <div className="flex gap-2">
@@ -609,7 +594,7 @@ export function LobbyScreen({
                           );
                           setPinError(null);
                         }}
-                        className="nb-input flex-1 py-1.5 text-center font-mono text-sm font-bold tracking-widest"
+                        className="nb-input flex-1 py-1.5 text-center font-mono text-sm font-extrabold tracking-widest"
                       />
                       <button
                         type="submit"
@@ -623,20 +608,20 @@ export function LobbyScreen({
                 )}
 
                 {pinError && (
-                  <p className="mt-1.5 text-[11px] font-medium text-[#FFC2B0]">
+                  <p className="mt-1.5 text-[11px] font-bold text-rose-700">
                     {pinError}
                   </p>
                 )}
                 {pinSuccess && (
-                  <p className="mt-1.5 text-[11px] font-medium text-[#9BE8E2]">
+                  <p className="mt-1.5 text-[11px] font-bold text-emerald-700">
                     {pinSuccess}
                   </p>
                 )}
 
                 {unverifiedConnected.length > 0 && (
-                  <p className="mt-2 border-t border-white/10 pt-2 text-[11px] text-[#FAE19E]/90">
+                  <p className="mt-2 border-t border-amber-200 pt-2 text-[11px] font-semibold text-amber-900">
                     PIN fehlt noch:{' '}
-                    <strong className="text-[#F8F6FF]">
+                    <strong className="text-slate-900">
                       {unverifiedConnected.map((p) => p.name).join(', ')}
                     </strong>
                   </p>
@@ -645,11 +630,11 @@ export function LobbyScreen({
             )}
 
             {/* Spieler-Header + Reset */}
-            <div className="border-t border-white/10 pt-4">
+            <div className="border-t-2 border-[#E7E1D5] pt-4">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4 text-[#64B5F6]" />
-                  <h2 className="text-sm font-bold text-[#F8F6FF]">
+                  <Users className="h-4 w-4 text-sky-600" />
+                  <h2 className="text-base font-bold text-slate-800">
                     Spieler ({roomState.players.length}/10)
                   </h2>
                   {spectatorCount > 0 && (
@@ -665,7 +650,7 @@ export function LobbyScreen({
                     type="button"
                     onClick={onResetScores}
                     title="Gesamtpunkte auf 0 setzen"
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-white/6 px-2 py-1 text-[11px] font-semibold text-[#C5C0E0] transition hover:bg-white/12 hover:text-[#F8F6FF]"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border-2 border-[#E2DCD0] bg-[#FAF7F1] px-2 py-1 text-[11px] font-bold text-slate-600 transition hover:border-[#CFC8BA] hover:bg-white hover:text-slate-900"
                   >
                     <RotateCcw className="h-3 w-3" />
                     <span>Reset</span>
@@ -689,7 +674,7 @@ export function LobbyScreen({
                     </>
                   ) : (
                     <>
-                      <Eye className="h-3.5 w-3.5 text-[#54C6BE]" />
+                      <Eye className="h-3.5 w-3.5 text-teal-600" />
                       <span>Als Zuschauer pausieren</span>
                     </>
                   )}
@@ -702,10 +687,10 @@ export function LobbyScreen({
                   return (
                     <li
                       key={player.id}
-                      className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 transition ${
+                      className={`flex items-center justify-between gap-2 rounded-xl border-2 px-3 py-2 transition ${
                         isMe
-                          ? 'border-[#54C6BE]/40 bg-[#54C6BE]/10'
-                          : 'border-white/10 bg-black/20'
+                          ? 'border-sky-300 bg-sky-50'
+                          : 'border-[#E6E0D4] bg-[#FCFBF7]'
                       } ${player.isSpectator ? 'opacity-75' : ''}`}
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
@@ -720,16 +705,16 @@ export function LobbyScreen({
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span
-                              className={`h-2 w-2 shrink-0 rounded-full ${
+                              className={`h-2.5 w-2.5 shrink-0 rounded-full ${
                                 player.connected
-                                  ? 'bg-[#54C6BE]'
-                                  : 'bg-white/25'
+                                  ? 'bg-emerald-500'
+                                  : 'bg-slate-300'
                               }`}
                             />
-                            <span className="truncate text-sm font-semibold text-[#F8F6FF]">
+                            <span className="truncate text-sm font-extrabold text-slate-800">
                               {player.name}
                               {isMe && (
-                                <span className="ml-1 text-xs font-normal text-[#9BE8E2]">
+                                <span className="ml-1 text-xs font-bold text-sky-600">
                                   (Du)
                                 </span>
                               )}
@@ -771,7 +756,7 @@ export function LobbyScreen({
                               </span>
                             )}
                             {player.soloElo !== null && (
-                              <span className="font-mono text-[10px] font-semibold text-[#C5C0E0]/85">
+                              <span className="font-mono text-[10px] font-bold text-slate-500">
                                 {player.soloElo} Elo
                               </span>
                             )}
@@ -779,9 +764,9 @@ export function LobbyScreen({
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-1 rounded-lg bg-white/8 px-2 py-1 font-mono text-xs font-bold text-[#F8F6FF]">
+                      <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#E2DCD0] bg-white px-2.5 py-1 font-mono text-xs font-extrabold text-slate-800 shadow-xs">
                         {idx === 0 && player.score > 0 && (
-                          <Trophy className="h-3 w-3 text-[#F5C963]" />
+                          <Trophy className="h-3 w-3 text-amber-500" />
                         )}
                         <span>{player.score}</span>
                       </div>
@@ -793,14 +778,14 @@ export function LobbyScreen({
           </div>
         </aside>
 
-        {/* Rechte Spalte: Kategorie-Filter-Pills & Kompakte Spielkarten im 2-3er Grid */}
+        {/* Rechte Spalte: Kategorie-Filter-Pills & Pastell-3D-Spielkarten */}
         <section className="lg:col-span-8">
           <div className="mb-3.5 flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="text-xl font-extrabold tracking-tight text-[#F8F6FF]">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-white drop-shadow-[0_2px_0_rgba(15,23,42,0.2)]">
                 Minispiel w&auml;hlen
               </h2>
-              <p className="mt-0.5 text-sm text-[#C5C0E0]">
+              <p className="mt-0.5 text-sm font-semibold text-white/90">
                 {isHost
                   ? 'Klicke auf ein Spiel f\u00fcr Einstellungen, Teams und Start.'
                   : 'Warte auf den Host \u2013 f\u00fcr Codenames-Teams oder Infos kannst du jede Karte anklicken.'}
@@ -808,8 +793,8 @@ export function LobbyScreen({
             </div>
           </div>
 
-          {/* Unaufdringliche Kategorie-Filter-Pills */}
-          <div className="mb-4 flex flex-wrap items-center gap-1.5">
+          {/* Warme Kategorie-Filter-Pills mit farbigem Active-State */}
+          <div className="mb-4 flex flex-wrap items-center gap-2">
             {CATEGORY_FILTERS.map((cat) => {
               const active = activeCategory === cat.id;
               return (
@@ -817,10 +802,10 @@ export function LobbyScreen({
                   key={cat.id}
                   type="button"
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                  className={`font-display cursor-pointer rounded-full border-2 border-b-4 px-3.5 py-1.5 text-xs font-semibold transition active:translate-y-0.5 ${
                     active
-                      ? 'border-[#54C6BE]/55 bg-[#54C6BE]/20 text-[#9BE8E2] shadow-sm'
-                      : 'border-white/10 bg-white/5 text-[#C5C0E0] hover:border-white/20 hover:bg-white/10 hover:text-[#F8F6FF]'
+                      ? 'border-amber-500 border-b-amber-600 bg-amber-300 text-slate-900 shadow-sm'
+                      : 'border-[#EAE4D7] border-b-[#CFC8BA] bg-[#F6F3EC]/95 text-slate-700 hover:bg-[#FAF7F1] hover:text-slate-900'
                   }`}
                 >
                   {cat.label}
@@ -829,7 +814,7 @@ export function LobbyScreen({
             })}
           </div>
 
-          <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filteredGames.map((game) => {
               const effectiveMinPlayers = isRanked
                 ? Math.max(2, game.minPlayers)
@@ -837,10 +822,10 @@ export function LobbyScreen({
               const visual = GAME_VISUALS[game.id] ?? FALLBACK_VISUAL;
 
               const cardStyle = {
+                '--game-card-bg': visual.cardBg,
+                '--game-card-border': visual.cardBorder,
+                '--game-edge': visual.edgeColor,
                 '--game-border-hover': visual.hoverBorder,
-                '--game-border-top-hover': visual.hoverTopBorder,
-                '--game-glow': visual.hoverGlow,
-                '--game-title-hover': visual.titleHover,
               } as CSSProperties;
 
               return (
@@ -850,10 +835,10 @@ export function LobbyScreen({
                   disabled={!game.implemented}
                   onClick={() => setSelectedGameId(game.id)}
                   style={cardStyle}
-                  className={`nb-card party-game-card group flex flex-col justify-between rounded-2xl p-4 text-left ${
+                  className={`party-game-card group flex flex-col justify-between rounded-2xl p-4 text-left ${
                     game.implemented
                       ? 'cursor-pointer'
-                      : 'cursor-not-allowed opacity-50'
+                      : 'cursor-not-allowed opacity-60'
                   }`}
                 >
                   <div>
@@ -861,27 +846,26 @@ export function LobbyScreen({
                       <span
                         aria-hidden="true"
                         style={{
-                          background: visual.iconBg,
                           borderColor: visual.iconBorder,
                         }}
-                        className="party-game-icon flex h-11 w-11 items-center justify-center rounded-xl border text-2xl shadow-sm transition-transform duration-200"
+                        className="party-game-icon flex h-12 w-12 items-center justify-center rounded-xl border-2 border-b-[3px] bg-white/95 text-[26px] leading-none shadow-sm transition-transform duration-150"
                       >
                         {visual.icon}
                       </span>
 
-                      <span className="rounded-full border border-white/12 bg-black/25 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#C5C0E0]">
+                      <span className="rounded-full border border-slate-300/70 bg-white/80 px-2.5 py-0.5 font-mono text-[11px] font-bold text-slate-600">
                         {game.implemented
                           ? `${effectiveMinPlayers}\u2013${game.maxPlayers} Sp.`
                           : 'Bald'}
                       </span>
                     </div>
 
-                    <h3 className="party-game-title text-base font-extrabold text-[#F8F6FF] transition-colors duration-150">
+                    <h3 className="font-display text-lg font-bold text-slate-800">
                       {game.name}
                     </h3>
                     <p
                       title={game.tagline}
-                      className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#C5C0E0]"
+                      className="mt-1 line-clamp-2 text-xs font-semibold leading-relaxed text-slate-600"
                     >
                       {game.tagline}
                     </p>
@@ -893,7 +877,7 @@ export function LobbyScreen({
         </section>
       </div>
 
-      {/* Zentrales Setup-Modal fuer das ausgewaehlte Minispiel */}
+      {/* Zentrales Soft-Creme Setup-Modal fuer das ausgewaehlte Minispiel */}
       {selectedGame && (() => {
         const { effectiveMinPlayers, canStart, startLabel } =
           getStartStatus(selectedGame);
@@ -902,29 +886,28 @@ export function LobbyScreen({
 
         return (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#14132C]/75 p-3 backdrop-blur-sm sm:p-5"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-sm sm:p-5"
             onClick={() => setSelectedGameId(null)}
           >
             <div
-              className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#2D2959]/95 shadow-2xl backdrop-blur-md"
+              className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-[#E2DCD0] border-b-4 border-b-[#CFC8BA] bg-[#F6F3EC] text-slate-800 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal-Header */}
-              <div className="flex items-start justify-between gap-3 border-b border-white/10 bg-black/15 px-5 py-4">
+              <div className="flex items-start justify-between gap-3 border-b-2 border-[#E7E1D5] bg-[#EFEAE0] px-5 py-4">
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     aria-hidden="true"
                     style={{
-                      background: visual.iconBg,
                       borderColor: visual.iconBorder,
                     }}
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border text-2xl shadow-sm"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-b-[3px] bg-white/95 text-[26px] leading-none shadow-sm"
                   >
                     {visual.icon}
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-lg font-extrabold text-[#F8F6FF]">
+                      <h3 className="font-display text-xl font-bold text-slate-800">
                         {selectedGame.name}
                       </h3>
                       <span className="nb-badge nb-badge-dark font-mono text-[11px]">
@@ -932,7 +915,7 @@ export function LobbyScreen({
                         Spieler
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-[#C5C0E0]">
+                    <p className="mt-0.5 text-xs font-semibold text-slate-600">
                       {selectedGame.tagline}
                     </p>
                   </div>
@@ -950,14 +933,10 @@ export function LobbyScreen({
 
               {/* Modal-Inhalt: Alle Spiel-Einstellungen */}
               <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
-                {error && (
-                  <div className="nb-alert-box text-xs font-semibold">
-                    {error}
-                  </div>
-                )}
+                {error && <div className="nb-alert-box text-xs">{error}</div>}
 
                 {!hasSettings && (
-                  <div className="rounded-xl border border-white/10 bg-white/6 p-4 text-sm text-[#C5C0E0]">
+                  <div className="rounded-xl border-2 border-[#E2DCD0] bg-[#FAF7F1] p-4 text-sm font-semibold text-slate-600">
                     Keine zus&auml;tzlichen Einstellungen n&ouml;tig &ndash;
                     ihr k&ouml;nnt direkt loslegen!
                   </div>
@@ -967,8 +946,8 @@ export function LobbyScreen({
                 {selectedGame.id === 'chameleon' && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#C5C0E0]">
-                        <SlidersHorizontal className="h-3.5 w-3.5 text-[#54C6BE]" />
+                      <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                        <SlidersHorizontal className="h-3.5 w-3.5 text-teal-600" />
                         <span>Wortpaket</span>
                       </div>
                       <ThemeSelector
@@ -980,12 +959,12 @@ export function LobbyScreen({
                       />
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/6 px-4 py-3">
+                    <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#E2DCD0] bg-[#FAF7F1] px-4 py-3">
                       <div>
-                        <p className="text-sm font-semibold text-[#F8F6FF]">
+                        <p className="text-sm font-extrabold text-slate-800">
                           Letzte Chance (Wort erraten)
                         </p>
-                        <p className="text-xs text-[#C5C0E0]">
+                        <p className="text-xs font-semibold text-slate-500">
                           Der enttarnte Imposter darf noch einmal das geheime
                           Wort tippen.
                         </p>
@@ -1013,8 +992,8 @@ export function LobbyScreen({
                 {/* Fragen-Imposter */}
                 {selectedGame.id === 'question-imposter' && (
                   <div className="space-y-2">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#C5C0E0]">
-                      <SlidersHorizontal className="h-3.5 w-3.5 text-[#54C6BE]" />
+                    <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                      <SlidersHorizontal className="h-3.5 w-3.5 text-teal-600" />
                       <span>Fragenpaket</span>
                     </div>
                     <ThemeSelector
@@ -1031,7 +1010,7 @@ export function LobbyScreen({
                 {selectedGame.id === 'wavelength' && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Themenpaket
                       </span>
                       <ThemeSelector
@@ -1043,7 +1022,7 @@ export function LobbyScreen({
                       />
                     </div>
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Anzahl Runden
                       </span>
                       <div className="grid grid-cols-4 gap-2">
@@ -1068,7 +1047,7 @@ export function LobbyScreen({
                 {selectedGame.id === 'quiz-duell' && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Fragenpaket
                       </span>
                       <ThemeSelector
@@ -1080,7 +1059,7 @@ export function LobbyScreen({
                       />
                     </div>
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Anzahl Fragen
                       </span>
                       <div className="grid grid-cols-3 gap-2">
@@ -1105,7 +1084,7 @@ export function LobbyScreen({
                 {selectedGame.id === 'pantomime' && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Begriffspaket
                       </span>
                       <ThemeSelector
@@ -1118,7 +1097,7 @@ export function LobbyScreen({
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-2">
-                        <span className="block text-xs font-bold text-[#C5C0E0]">
+                        <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                           Zeit pro Zug
                         </span>
                         <div className="grid grid-cols-3 gap-2">
@@ -1137,7 +1116,7 @@ export function LobbyScreen({
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <span className="block text-xs font-bold text-[#C5C0E0]">
+                        <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                           &Uuml;berspringen
                         </span>
                         <div className="grid grid-cols-3 gap-2">
@@ -1165,7 +1144,7 @@ export function LobbyScreen({
                 {selectedGame.id === 'higher-lower' && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Themenpaket
                       </span>
                       <ThemeSelector
@@ -1177,7 +1156,7 @@ export function LobbyScreen({
                       />
                     </div>
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Anzahl Runden
                       </span>
                       <div className="grid grid-cols-3 gap-2">
@@ -1202,7 +1181,7 @@ export function LobbyScreen({
                 {selectedGame.id === 'worldle' && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Schwierigkeit
                       </span>
                       <div className="grid grid-cols-2 gap-2">
@@ -1214,10 +1193,10 @@ export function LobbyScreen({
                             onClick={() =>
                               onUpdateWorldleSettings({ difficulty: opt.value })
                             }
-                            className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                            className={`rounded-xl border-2 px-3 py-2 text-xs font-extrabold transition ${
                               geoSettings.difficulty === opt.value
-                                ? 'border-[#54C6BE]/60 bg-[#54C6BE] text-[#12292D]'
-                                : 'border-white/12 bg-white/6 text-[#C5C0E0] hover:bg-white/10 hover:text-[#F8F6FF]'
+                                ? 'border-teal-500 border-b-[3px] border-b-teal-600 bg-teal-400 text-slate-900'
+                                : 'border-[#E2DCD0] border-b-[3px] border-b-[#CFC8BA] bg-[#FAF7F1] text-slate-600 hover:bg-white hover:text-slate-900'
                             } disabled:cursor-default disabled:opacity-75`}
                           >
                             {opt.label}
@@ -1226,7 +1205,7 @@ export function LobbyScreen({
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Anzahl L&auml;nder
                       </span>
                       <div className="grid grid-cols-3 gap-2">
@@ -1251,7 +1230,7 @@ export function LobbyScreen({
                 {selectedGame.id === 'stadt-land-fluss' && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Kategorienpaket
                       </span>
                       <ThemeSelector
@@ -1264,7 +1243,7 @@ export function LobbyScreen({
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-2">
-                        <span className="block text-xs font-bold text-[#C5C0E0]">
+                        <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                           Buchstaben
                         </span>
                         <div className="grid grid-cols-3 gap-2">
@@ -1285,7 +1264,7 @@ export function LobbyScreen({
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <span className="block text-xs font-bold text-[#C5C0E0]">
+                        <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                           Zeit / Runde
                         </span>
                         <div className="grid grid-cols-3 gap-2">
@@ -1313,7 +1292,7 @@ export function LobbyScreen({
                 {selectedGame.id === 'tabu' && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Kartenpaket
                       </span>
                       <ThemeSelector
@@ -1323,7 +1302,7 @@ export function LobbyScreen({
                       />
                     </div>
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Zeit pro Erkl&auml;rer-Zug
                       </span>
                       <div className="grid grid-cols-3 gap-2">
@@ -1348,7 +1327,7 @@ export function LobbyScreen({
                 {selectedGame.id === 'just-one' && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Wortpaket
                       </span>
                       <ThemeSelector
@@ -1358,7 +1337,7 @@ export function LobbyScreen({
                       />
                     </div>
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Anzahl Karten
                       </span>
                       <div className="grid grid-cols-4 gap-2">
@@ -1383,7 +1362,7 @@ export function LobbyScreen({
                 {selectedGame.id === 'wordle' && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Wortpaket
                       </span>
                       <ThemeSelector
@@ -1393,7 +1372,7 @@ export function LobbyScreen({
                       />
                     </div>
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Wortl&auml;nge
                       </span>
                       <div className="grid grid-cols-3 gap-2">
@@ -1412,7 +1391,7 @@ export function LobbyScreen({
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Runden
                       </span>
                       <div className="grid grid-cols-3 gap-2">
@@ -1438,7 +1417,7 @@ export function LobbyScreen({
                   <div className="space-y-4">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div className="space-y-2">
-                        <span className="block text-xs font-bold text-[#C5C0E0]">
+                        <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                           Wortpaket
                         </span>
                         <ThemeSelector
@@ -1450,8 +1429,8 @@ export function LobbyScreen({
                         />
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/6 px-3.5 py-2.5">
-                        <span className="text-xs font-semibold text-[#F8F6FF]">
+                      <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#E2DCD0] bg-[#FAF7F1] px-3.5 py-2.5">
+                        <span className="text-xs font-extrabold text-slate-800">
                           Schwarzer Attent&auml;ter
                         </span>
                         <button
@@ -1474,7 +1453,7 @@ export function LobbyScreen({
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#C5C0E0]">
+                      <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
                         Teams &amp; Rollen
                       </span>
                       {isHost && (
@@ -1483,7 +1462,7 @@ export function LobbyScreen({
                           onClick={onRandomizeCodenamesTeams}
                           className="nb-btn nb-btn-dark px-3 py-1.5 text-xs"
                         >
-                          <Shuffle className="h-3.5 w-3.5 text-[#54C6BE]" />
+                          <Shuffle className="h-3.5 w-3.5 text-sky-600" />
                           <span>Zuf&auml;llig mischen</span>
                         </button>
                       )}
@@ -1491,8 +1470,8 @@ export function LobbyScreen({
 
                     <div className="grid gap-3 sm:grid-cols-2">
                       {/* Team Rot */}
-                      <div className="space-y-2.5 rounded-xl border border-[#F58262]/35 bg-[#F58262]/10 p-3.5">
-                        <p className="text-xs font-bold uppercase tracking-wider text-[#FFC2B0]">
+                      <div className="space-y-2.5 rounded-xl border-2 border-rose-200 bg-rose-50 p-3.5">
+                        <p className="text-xs font-extrabold uppercase tracking-wider text-rose-700">
                           Team Rot ({redMembers.length})
                         </p>
                         <div className="space-y-1.5">
@@ -1502,16 +1481,16 @@ export function LobbyScreen({
                               return (
                                 <div
                                   key={p.id}
-                                  className="flex items-center justify-between rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs"
+                                  className="flex items-center justify-between rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs"
                                 >
-                                  <span className="truncate font-semibold text-[#F8F6FF]">
+                                  <span className="truncate font-bold text-slate-800">
                                     {p.name}
                                   </span>
                                   <span
-                                    className={`inline-flex shrink-0 items-center gap-1 font-semibold ${
+                                    className={`inline-flex shrink-0 items-center gap-1 font-bold ${
                                       role === 'spymaster'
-                                        ? 'text-[#F5C963]'
-                                        : 'text-[#C5C0E0]'
+                                        ? 'text-amber-600'
+                                        : 'text-slate-500'
                                     }`}
                                   >
                                     {role === 'spymaster' ? (
@@ -1528,7 +1507,7 @@ export function LobbyScreen({
                               );
                             })
                           ) : (
-                            <p className="text-xs text-[#C5C0E0]/70">
+                            <p className="text-xs font-semibold text-rose-400">
                               Noch leer
                             </p>
                           )}
@@ -1568,8 +1547,8 @@ export function LobbyScreen({
                       </div>
 
                       {/* Team Blau */}
-                      <div className="space-y-2.5 rounded-xl border border-[#64B5F6]/35 bg-[#64B5F6]/10 p-3.5">
-                        <p className="text-xs font-bold uppercase tracking-wider text-[#B6DFFC]">
+                      <div className="space-y-2.5 rounded-xl border-2 border-sky-200 bg-sky-50 p-3.5">
+                        <p className="text-xs font-extrabold uppercase tracking-wider text-sky-700">
                           Team Blau ({blueMembers.length})
                         </p>
                         <div className="space-y-1.5">
@@ -1579,16 +1558,16 @@ export function LobbyScreen({
                               return (
                                 <div
                                   key={p.id}
-                                  className="flex items-center justify-between rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs"
+                                  className="flex items-center justify-between rounded-lg border border-sky-200 bg-white px-2.5 py-1.5 text-xs"
                                 >
-                                  <span className="truncate font-semibold text-[#F8F6FF]">
+                                  <span className="truncate font-bold text-slate-800">
                                     {p.name}
                                   </span>
                                   <span
-                                    className={`inline-flex shrink-0 items-center gap-1 font-semibold ${
+                                    className={`inline-flex shrink-0 items-center gap-1 font-bold ${
                                       role === 'spymaster'
-                                        ? 'text-[#F5C963]'
-                                        : 'text-[#C5C0E0]'
+                                        ? 'text-amber-600'
+                                        : 'text-slate-500'
                                     }`}
                                   >
                                     {role === 'spymaster' ? (
@@ -1605,7 +1584,7 @@ export function LobbyScreen({
                               );
                             })
                           ) : (
-                            <p className="text-xs text-[#C5C0E0]/70">
+                            <p className="text-xs font-semibold text-sky-400">
                               Noch leer
                             </p>
                           )}
@@ -1649,7 +1628,7 @@ export function LobbyScreen({
               </div>
 
               {/* Modal-Footer */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-black/15 px-5 py-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-[#E7E1D5] bg-[#EFEAE0] px-5 py-3.5">
                 <button
                   type="button"
                   onClick={() => setSelectedGameId(null)}
@@ -1663,7 +1642,7 @@ export function LobbyScreen({
                     type="button"
                     disabled={!canStart}
                     onClick={() => onStartGame(selectedGame.id)}
-                    className={`nb-btn px-5 py-2.5 text-sm font-extrabold ${
+                    className={`nb-btn px-5 py-2.5 text-sm ${
                       isRanked ? 'nb-btn-amber' : 'nb-btn-coral'
                     }`}
                   >
@@ -1671,7 +1650,7 @@ export function LobbyScreen({
                     <span>{startLabel}</span>
                   </button>
                 ) : (
-                  <span className="text-xs font-medium text-[#C5C0E0]">
+                  <span className="text-xs font-bold text-slate-500">
                     Nur der Host kann das Spiel starten.
                   </span>
                 )}
