@@ -25,18 +25,120 @@ export interface GameMetadata {
   implemented: boolean;
 }
 
+export interface ActionResult<T = undefined> {
+  ok: boolean;
+  error?: string;
+  data?: T;
+}
+
+// ==========================================
+// PERSISTENTES WETTKAMPF- & RANKING-SYSTEM
+// ==========================================
+
+export type MatchMode = 'locker' | 'ranked';
+
+export type AvatarOverlay = 'none' | 'sunglasses' | 'party' | 'halo' | 'clown';
+
+export type GameModeCategory = 'solo' | '2v2' | '3v3' | '4v4';
+
+export type TeamModeCategory = '2v2' | '3v3' | '4v4';
+
+export interface GameStatBreakdown {
+  elo: number;
+  wins: number;
+  losses: number;
+  matches: number;
+}
+
+export interface PlayerExtraStats {
+  totalGames: number;
+  fastestSolveCount: number;
+  bluffTricks: number;
+  closeLosses: number;
+  bestAccuracy: number; // 0 bis 100 in %
+}
+
+// Öffentliches Spieler-Profil (NIEMALS pinHash!)
+export interface PlayerRankingProfile {
+  name: string;
+  avatar: string | null;
+  overlay: AvatarOverlay;
+  isSoloCrown: boolean;
+  solo: {
+    elo: number;
+    wins: number;
+    losses: number;
+    matches: number;
+    winrate: number; // 0 bis 100 in %
+    byGame: Partial<Record<GameId, GameStatBreakdown>>;
+  };
+  stats: PlayerExtraStats;
+}
+
+export interface TeamRankingEntry {
+  key: string; // Alphabetisch sortiert, z. B. "Kaan & Max"
+  size: 2 | 3 | 4;
+  mode: TeamModeCategory;
+  members: string[];
+  elo: number;
+  wins: number;
+  losses: number;
+  matches: number;
+  winrate: number; // 0 bis 100 in %
+  byGame: Partial<Record<GameId, GameStatBreakdown>>;
+}
+
+export interface MatchHistoryEntry {
+  id: string;
+  timestamp: number;
+  gameId: GameId;
+  mode: GameModeCategory;
+  winners: string[];
+  losers: string[];
+  eloDelta: Record<string, number>;
+  summary: string;
+}
+
+export type AwardTitleId =
+  | 'scharfschuetze'
+  | 'speedrunner'
+  | 'luegner'
+  | 'pechvogel';
+
+export interface RankingAwardTitle {
+  id: AwardTitleId;
+  title: string;
+  description: string;
+  playerName: string;
+  avatar: string | null;
+  overlay: AvatarOverlay;
+  valueLabel: string;
+}
+
+export interface RankingsResponse {
+  gameFilter: GameId | null;
+  soloCrownHolder: string | null;
+  solo: PlayerRankingProfile[];
+  teams: {
+    '2v2': TeamRankingEntry[];
+    '3v3': TeamRankingEntry[];
+    '4v4': TeamRankingEntry[];
+  };
+  history: MatchHistoryEntry[];
+  titles: RankingAwardTitle[];
+}
+
 export interface PublicPlayer {
   id: string;
   name: string;
   score: number;
   connected: boolean;
   isHost: boolean;
-}
-
-export interface ActionResult<T = undefined> {
-  ok: boolean;
-  error?: string;
-  data?: T;
+  rankedVerified: boolean;
+  avatar: string | null;
+  overlay: AvatarOverlay;
+  isSoloCrown: boolean;
+  soloElo: number | null;
 }
 
 // ==========================================
@@ -797,7 +899,6 @@ export interface WordlePlayerProgress {
   attemptsUsed: number;
   solved: boolean;
   exhausted: boolean;
-  // ANTI-CHEAT: Nur Farbmuster, niemals die getippten Buchstaben!
   patterns: WordleLetterStatus[][];
 }
 
@@ -835,7 +936,7 @@ export interface WordleClientState {
   mySolved: boolean;
   myExhausted: boolean;
   playerProgress: WordlePlayerProgress[];
-  revealedWord: string | null; // ANTI-CHEAT: In GUESS strikt null!
+  revealedWord: string | null;
   playerReveals: WordlePlayerReveal[];
   leaderboard: WordlePlayerSummary[];
 }
@@ -859,6 +960,8 @@ export interface ClientRoomState {
   roomCode: string;
   hostId: string;
   myPlayerId: string;
+  matchMode: MatchMode;
+  lastRankedMatch: MatchHistoryEntry | null;
   players: PublicPlayer[];
   availableGames: GameMetadata[];
   chameleonSettings: ChameleonSettings;

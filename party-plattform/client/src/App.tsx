@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from 'react';
 import {
   ActionResult,
+  AvatarOverlay,
   ChameleonSettings,
   ClientRoomState,
   CodenamesRole,
@@ -9,7 +10,9 @@ import {
   GameId,
   HigherLowerSettings,
   JustOneSettings,
+  MatchMode,
   PantomimeSettings,
+  PlayerRankingProfile,
   QuestionImposterSettings,
   QuizDuellSettings,
   StadtLandFlussSettings,
@@ -28,12 +31,16 @@ import {
 import { HomeScreen } from './components/HomeScreen';
 import { TopBar } from './components/TopBar';
 import { LobbyScreen } from './components/LobbyScreen';
+import { RankingsModal } from './components/RankingsModal';
 import { GameRouter } from './games/GameRouter';
 
 export default function App() {
   const [connected, setConnected] = useState(socket.connected);
   const [roomState, setRoomState] = useState<ClientRoomState | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [rankingsOpen, setRankingsOpen] = useState(false);
+  // Nur im RAM der aktuellen Browser-Sitzung gehalten (für bequemen Overlay-Wechsel)
+  const [verifiedPin, setVerifiedPin] = useState<string | null>(null);
 
   const savedSession = loadSavedSession();
 
@@ -125,7 +132,55 @@ export default function App() {
     socket.emit('room:leave');
     clearSavedRoom();
     setRoomState(null);
+    setVerifiedPin(null);
+    setRankingsOpen(false);
     setError(null);
+  };
+
+  const handleSetMatchMode = (mode: MatchMode) => {
+    setError(null);
+    socket.emit('room:setMatchMode', { mode }, (res: ActionResult) => {
+      if (!res.ok) {
+        setError(res.error ?? 'Spielmodus konnte nicht geändert werden.');
+      }
+    });
+  };
+
+  const handleRankingAuth = (
+    name: string,
+    pin: string,
+    callback: (
+      res: ActionResult<{ profile: PlayerRankingProfile; created: boolean }>
+    ) => void
+  ) => {
+    socket.emit(
+      'ranking:auth',
+      { name, pin },
+      (res: ActionResult<{ profile: PlayerRankingProfile; created: boolean }>) => {
+        if (res.ok) {
+          setVerifiedPin(pin);
+        }
+        callback(res);
+      }
+    );
+  };
+
+  const handleSetOverlay = (
+    name: string,
+    pin: string,
+    overlay: AvatarOverlay,
+    callback: (res: ActionResult<PlayerRankingProfile>) => void
+  ) => {
+    socket.emit(
+      'ranking:setOverlay',
+      { name, pin, overlay },
+      (res: ActionResult<PlayerRankingProfile>) => {
+        if (res.ok) {
+          setVerifiedPin(pin);
+        }
+        callback(res);
+      }
+    );
   };
 
   const emitSettingUpdate = (event: string, partial: unknown) => {
@@ -198,6 +253,8 @@ export default function App() {
     );
   }
 
+  const myPlayer = roomState.players.find((p) => p.id === roomState.myPlayerId);
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <TopBar
@@ -205,7 +262,46 @@ export default function App() {
         connected={connected}
         onLeave={handleLeaveRoom}
         onEndGame={handleEndGame}
+        onOpenRankings={() => setRankingsOpen(true)}
       />
+
+      {/* Kompakte Elo-Wertung nach Abschluss eines Ranked-Matches */}
+      {roomState.activeGameId && roomState.lastRankedMatch && (
+        <div className="mx-auto max-w-4xl px-4 pt-4">
+          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                🏆 Wettkampf-Wertung gespeichert
+              </span>
+              <button
+                type="button"
+                onClick={() => setRankingsOpen(true)}
+                className="text-xs font-bold text-amber-200 underline underline-offset-2 hover:text-white"
+              >
+                Rangliste ansehen
+              </button>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {Object.entries(roomState.lastRankedMatch.eloDelta).map(
+                ([label, delta]) => (
+                  <span
+                    key={label}
+                    className={`rounded-lg border px-2 py-0.5 font-mono text-xs font-bold ${
+                      delta > 0
+                        ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                        : delta < 0
+                        ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+                        : 'border-slate-700 bg-slate-900 text-slate-300'
+                    }`}
+                  >
+                    {label}: {delta > 0 ? `+${delta}` : delta} Elo
+                  </span>
+                )
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {roomState.activeGameId && roomState.gameState ? (
         <GameRouter
@@ -219,6 +315,8 @@ export default function App() {
           error={error}
           onStartGame={handleStartGame}
           onResetScores={handleResetScores}
+          onSetMatchMode={handleSetMatchMode}
+          onRankingAuth={handleRankingAuth}
           onUpdateChameleonSettings={(p: Partial<ChameleonSettings>) =>
             emitSettingUpdate('room:updateChameleonSettings', p)
           }
@@ -259,6 +357,17 @@ export default function App() {
           onRandomizeCodenamesTeams={handleRandomizeCodenamesTeams}
         />
       )}
+
+      <RankingsModal
+        open={rankingsOpen}
+        onClose={() => setRankingsOpen(false)}
+        availableGames={roomState.availableGames}
+        myPlayerName={myPlayer?.name ?? savedSession.playerName}
+        myRankedVerified={myPlayer?.rankedVerified ?? false}
+        myCurrentOverlay={myPlayer?.overlay ?? 'none'}
+        verifiedPin={verifiedPin}
+        onSetOverlay={handleSetOverlay}
+      />
     </div>
   );
 }

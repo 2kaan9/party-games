@@ -4,6 +4,7 @@ import cors from 'cors';
 import { Server } from 'socket.io';
 import {
   ActionResult,
+  AvatarOverlay,
   ChameleonSettings,
   CodenamesRole,
   CodenamesSettings,
@@ -11,15 +12,20 @@ import {
   GameId,
   HigherLowerSettings,
   JustOneSettings,
+  MatchMode,
   PantomimeSettings,
+  PlayerRankingProfile,
   QuestionImposterSettings,
   QuizDuellSettings,
+  RankingsResponse,
   StadtLandFlussSettings,
   TabuSettings,
   WavelengthSettings,
   WordleSettings,
   WorldleSettings,
 } from '../../shared/types';
+import { AVAILABLE_GAMES } from './core/gameRegistry';
+import { RankingStore } from './core/RankingStore';
 import { RoomManager } from './core/RoomManager';
 
 const PORT = Number(process.env.PORT) || 3001;
@@ -41,7 +47,8 @@ const io = new Server(httpServer, {
   },
 });
 
-const roomManager = new RoomManager(io);
+const rankingStore = new RankingStore();
+const roomManager = new RoomManager(io, rankingStore);
 
 io.on('connection', (socket) => {
   console.log(`[Socket] Verbunden: ${socket.id}`);
@@ -92,6 +99,83 @@ io.on('connection', (socket) => {
   socket.on('room:resetScores', (callback?: (res: ActionResult) => void) => {
     callback?.(roomManager.resetScores(socket.id));
   });
+
+  // ==========================================================
+  // WETTKAMPF- & RANKING-EVENTS
+  // ==========================================================
+
+  socket.on(
+    'room:setMatchMode',
+    (
+      payload: { mode?: MatchMode; matchMode?: MatchMode },
+      callback?: (res: ActionResult) => void
+    ) => {
+      const nextMode = payload?.mode ?? payload?.matchMode;
+      if (!nextMode) {
+        callback?.({ ok: false, error: 'Kein Spielmodus angegeben.' });
+        return;
+      }
+      callback?.(roomManager.setMatchMode(socket.id, nextMode));
+    }
+  );
+
+  socket.on(
+    'ranking:auth',
+    (
+      payload: { name: string; pin: string },
+      callback?: (
+        res: ActionResult<{ profile: PlayerRankingProfile; created: boolean }>
+      ) => void
+    ) => {
+      const name = typeof payload?.name === 'string' ? payload.name : '';
+      const pin = typeof payload?.pin === 'string' ? payload.pin : '';
+      callback?.(roomManager.authenticateRankingPlayer(socket.id, name, pin));
+    }
+  );
+
+  socket.on(
+    'ranking:setOverlay',
+    (
+      payload: { name: string; pin: string; overlay: AvatarOverlay },
+      callback?: (res: ActionResult<PlayerRankingProfile>) => void
+    ) => {
+      const name = typeof payload?.name === 'string' ? payload.name : '';
+      const pin = typeof payload?.pin === 'string' ? payload.pin : '';
+      callback?.(
+        roomManager.setPlayerOverlay(socket.id, name, pin, payload?.overlay)
+      );
+    }
+  );
+
+  socket.on(
+    'ranking:get',
+    (
+      payloadOrCallback?:
+        | { gameId?: GameId | null }
+        | ((res: ActionResult<RankingsResponse>) => void),
+      maybeCallback?: (res: ActionResult<RankingsResponse>) => void
+    ) => {
+      const callback =
+        typeof payloadOrCallback === 'function' ? payloadOrCallback : maybeCallback;
+
+      const rawGameId =
+        typeof payloadOrCallback === 'object' && payloadOrCallback !== null
+          ? payloadOrCallback.gameId
+          : undefined;
+
+      const validGameId =
+        rawGameId && AVAILABLE_GAMES.some((g) => g.id === rawGameId)
+          ? rawGameId
+          : undefined;
+
+      const data = rankingStore.getPublicRankings(validGameId);
+      callback?.({ ok: true, data });
+    }
+  );
+
+  // ==========================================================
+  // SPIEL-EINSTELLUNGEN & STEUERUNG
+  // ==========================================================
 
   socket.on(
     'room:updateChameleonSettings',

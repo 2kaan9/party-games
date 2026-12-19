@@ -7,6 +7,8 @@ const express_1 = __importDefault(require("express"));
 const http_1 = __importDefault(require("http"));
 const cors_1 = __importDefault(require("cors"));
 const socket_io_1 = require("socket.io");
+const gameRegistry_1 = require("./core/gameRegistry");
+const RankingStore_1 = require("./core/RankingStore");
 const RoomManager_1 = require("./core/RoomManager");
 const PORT = Number(process.env.PORT) || 3001;
 const app = (0, express_1.default)();
@@ -22,7 +24,8 @@ const io = new socket_io_1.Server(httpServer, {
         methods: ['GET', 'POST'],
     },
 });
-const roomManager = new RoomManager_1.RoomManager(io);
+const rankingStore = new RankingStore_1.RankingStore();
+const roomManager = new RoomManager_1.RoomManager(io, rankingStore);
 io.on('connection', (socket) => {
     console.log(`[Socket] Verbunden: ${socket.id}`);
     socket.on('room:create', (payload, callback) => {
@@ -40,6 +43,41 @@ io.on('connection', (socket) => {
     socket.on('room:resetScores', (callback) => {
         callback?.(roomManager.resetScores(socket.id));
     });
+    // ==========================================================
+    // WETTKAMPF- & RANKING-EVENTS
+    // ==========================================================
+    socket.on('room:setMatchMode', (payload, callback) => {
+        const nextMode = payload?.mode ?? payload?.matchMode;
+        if (!nextMode) {
+            callback?.({ ok: false, error: 'Kein Spielmodus angegeben.' });
+            return;
+        }
+        callback?.(roomManager.setMatchMode(socket.id, nextMode));
+    });
+    socket.on('ranking:auth', (payload, callback) => {
+        const name = typeof payload?.name === 'string' ? payload.name : '';
+        const pin = typeof payload?.pin === 'string' ? payload.pin : '';
+        callback?.(roomManager.authenticateRankingPlayer(socket.id, name, pin));
+    });
+    socket.on('ranking:setOverlay', (payload, callback) => {
+        const name = typeof payload?.name === 'string' ? payload.name : '';
+        const pin = typeof payload?.pin === 'string' ? payload.pin : '';
+        callback?.(roomManager.setPlayerOverlay(socket.id, name, pin, payload?.overlay));
+    });
+    socket.on('ranking:get', (payloadOrCallback, maybeCallback) => {
+        const callback = typeof payloadOrCallback === 'function' ? payloadOrCallback : maybeCallback;
+        const rawGameId = typeof payloadOrCallback === 'object' && payloadOrCallback !== null
+            ? payloadOrCallback.gameId
+            : undefined;
+        const validGameId = rawGameId && gameRegistry_1.AVAILABLE_GAMES.some((g) => g.id === rawGameId)
+            ? rawGameId
+            : undefined;
+        const data = rankingStore.getPublicRankings(validGameId);
+        callback?.({ ok: true, data });
+    });
+    // ==========================================================
+    // SPIEL-EINSTELLUNGEN & STEUERUNG
+    // ==========================================================
     socket.on('room:updateChameleonSettings', (payload, callback) => {
         callback?.(roomManager.updateChameleonSettings(socket.id, payload));
     });

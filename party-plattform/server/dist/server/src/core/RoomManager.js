@@ -5,6 +5,7 @@ const gameRegistry_1 = require("./gameRegistry");
 const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_PLAYERS_PER_ROOM = 10;
 const EMPTY_ROOM_TTL_MS = 10 * 60 * 1000;
+const VALID_MATCH_MODES = ['locker', 'ranked'];
 const VALID_THEMES = ['normal', 'anime', 'gemischt'];
 const VALID_WAVELENGTH_ROUNDS = [4, 6, 8, 10];
 const VALID_QUIZ_ROUNDS = [5, 10, 15];
@@ -28,10 +29,14 @@ function shuffle(items) {
 }
 class RoomManager {
     io;
+    rankingStore;
     rooms = new Map();
     socketToSession = new Map();
-    constructor(io) {
+    // Merkt sich eine vor dem Raumbeitritt erfolgte PIN-Verifizierung pro Socket
+    socketVerifiedName = new Map();
+    constructor(io, rankingStore) {
         this.io = io;
+        this.rankingStore = rankingStore;
     }
     generateRoomCode() {
         for (let attempt = 0; attempt < 50; attempt++) {
@@ -46,6 +51,12 @@ class RoomManager {
     }
     sanitizeName(raw) {
         return raw.trim().replace(/\s+/g, ' ').slice(0, 18);
+    }
+    isPlayerVerifiedInRoom(room, player) {
+        const verifiedName = room.verifiedPlayers.get(player.id);
+        if (!verifiedName)
+            return false;
+        return verifiedName.toLowerCase() === player.name.toLowerCase();
     }
     autoAssignPlayerToCodenames(room, playerId) {
         const entries = Array.from(room.codenamesAssignments.values());
@@ -65,17 +76,29 @@ class RoomManager {
         }
         this.detachSocketFromCurrentRoom(socket.id);
         const code = this.generateRoomCode();
+        const preVerified = this.socketVerifiedName.get(socket.id);
+        const displayName = preVerified && preVerified.toLowerCase() === name.toLowerCase()
+            ? preVerified
+            : name;
         const player = {
             id: playerId,
-            name,
+            name: displayName,
             socketId: socket.id,
             score: 0,
             connected: true,
         };
+        const verifiedPlayers = new Map();
+        if (preVerified && preVerified.toLowerCase() === displayName.toLowerCase()) {
+            verifiedPlayers.set(playerId, preVerified);
+        }
         const room = {
             code,
             hostId: playerId,
+            matchMode: 'locker',
             players: new Map([[playerId, player]]),
+            verifiedPlayers,
+            activeMatchRecorded: false,
+            lastRankedMatch: null,
             chameleonSettings: { theme: 'normal', lastChance: true },
             questionImposterSettings: { theme: 'normal' },
             wavelengthSettings: { theme: 'normal', rounds: 6 },
@@ -122,19 +145,26 @@ class RoomManager {
                 error: 'Es läuft gerade ein Spiel. Bitte warte bis zur nächsten Lobby-Pause.',
             };
         }
-        const nameTaken = Array.from(room.players.values()).some((p) => p.name.toLowerCase() === name.toLowerCase());
+        const preVerified = this.socketVerifiedName.get(socket.id);
+        const displayName = preVerified && preVerified.toLowerCase() === name.toLowerCase()
+            ? preVerified
+            : name;
+        const nameTaken = Array.from(room.players.values()).some((p) => p.name.toLowerCase() === displayName.toLowerCase());
         if (nameTaken) {
-            return { ok: false, error: `Der Name "${name}" ist in diesem Raum bereits vergeben.` };
+            return { ok: false, error: `Der Name "${displayName}" ist in diesem Raum bereits vergeben.` };
         }
         this.detachSocketFromCurrentRoom(socket.id);
         this.cancelCleanupTimer(room);
         room.players.set(playerId, {
             id: playerId,
-            name,
+            name: displayName,
             socketId: socket.id,
             score: 0,
             connected: true,
         });
+        if (preVerified && preVerified.toLowerCase() === displayName.toLowerCase()) {
+            room.verifiedPlayers.set(playerId, preVerified);
+        }
         this.autoAssignPlayerToCodenames(room, playerId);
         this.socketToSession.set(socket.id, { roomCode: code, playerId });
         this.broadcastRoomState(room);
@@ -155,10 +185,15 @@ class RoomManager {
         }
         player.socketId = socket.id;
         player.connected = true;
-        if (rawName) {
+        // Nur bei unbestätigten Profilen darf Reconnect den Namen überschreiben
+        if (rawName && !this.isPlayerVerifiedInRoom(room, player)) {
             const cleaned = this.sanitizeName(rawName);
             if (cleaned.length >= 2)
                 player.name = cleaned;
+        }
+        const verifiedName = room.verifiedPlayers.get(playerId);
+        if (verifiedName) {
+            this.socketVerifiedName.set(socket.id, verifiedName);
         }
         this.cancelCleanupTimer(room);
         this.socketToSession.set(socket.id, { roomCode: code, playerId });
@@ -175,6 +210,7 @@ class RoomManager {
         if (!room)
             return;
         room.players.delete(session.playerId);
+        room.verifiedPlayers.delete(session.playerId);
         room.codenamesAssignments.delete(session.playerId);
         if (room.players.size === 0) {
             this.destroyRoom(room);
@@ -188,6 +224,7 @@ class RoomManager {
         this.broadcastRoomState(room);
     }
     handleDisconnect(socketId) {
+        this.socketVerifiedName.delete(socketId);
         const session = this.socketToSession.get(socketId);
         if (!session)
             return;
@@ -207,6 +244,84 @@ class RoomManager {
             this.scheduleCleanupTimer(room);
         }
     }
+    // ==========================================================================
+    // WETTKAMPF-MODUS & PIN-AUTHENTIFIZIERUNG
+    // ==========================================================================
+    setMatchMode(socketId, mode) {
+        const ctx = this.getHostSession(socketId);
+        if (!ctx.ok || !ctx.data)
+            return { ok: false, error: ctx.error };
+        const { room } = ctx.data;
+        if (room.activeGame) {
+            return {
+                ok: false,
+                error: 'Der Spielmodus kann nur in der Lobby gewechselt werden.',
+            };
+        }
+        if (!VALID_MATCH_MODES.includes(mode)) {
+            return { ok: false, error: 'Ungültiger Spielmodus ausgewählt.' };
+        }
+        room.matchMode = mode;
+        this.broadcastRoomState(room);
+        return { ok: true };
+    }
+    authenticateRankingPlayer(socketId, rawName, rawPin) {
+        const authResult = this.rankingStore.verifyOrCreatePlayer(rawName, rawPin);
+        if (!authResult.ok || !authResult.data) {
+            return authResult;
+        }
+        const { profile } = authResult.data;
+        const session = this.socketToSession.get(socketId);
+        if (session) {
+            const room = this.rooms.get(session.roomCode);
+            const player = room?.players.get(session.playerId);
+            if (room && player) {
+                // Prüfen, ob der gewünschte Profilname bereits von einem anderen Spieler im Raum genutzt wird
+                const takenByOther = Array.from(room.players.values()).some((other) => other.id !== player.id &&
+                    other.name.toLowerCase() === profile.name.toLowerCase());
+                if (takenByOther) {
+                    return {
+                        ok: false,
+                        error: `Der Profilname "${profile.name}" ist in diesem Raum bereits von jemand anderem belegt.`,
+                    };
+                }
+                if (room.activeGame &&
+                    player.name.toLowerCase() !== profile.name.toLowerCase()) {
+                    return {
+                        ok: false,
+                        error: 'Während eines laufenden Spiels kann der Profilname nicht geändert werden.',
+                    };
+                }
+                player.name = profile.name;
+                room.verifiedPlayers.set(player.id, profile.name);
+                this.socketVerifiedName.set(socketId, profile.name);
+                this.broadcastRoomState(room);
+            }
+        }
+        else {
+            // Vorab-Verifizierung vor Raumbeitritt merken
+            this.socketVerifiedName.set(socketId, profile.name);
+        }
+        return authResult;
+    }
+    setPlayerOverlay(socketId, rawName, rawPin, overlay) {
+        const result = this.rankingStore.setOverlay(rawName, rawPin, overlay);
+        if (!result.ok || !result.data) {
+            return result;
+        }
+        // Falls der Spieler aktuell in einem Raum ist, direkt für alle sichtbar machen
+        const session = this.socketToSession.get(socketId);
+        if (session) {
+            const room = this.rooms.get(session.roomCode);
+            if (room) {
+                this.broadcastRoomState(room);
+            }
+        }
+        return result;
+    }
+    // ==========================================================================
+    // SPIEL-EINSTELLUNGEN
+    // ==========================================================================
     updateChameleonSettings(socketId, partial) {
         const ctx = this.getHostSession(socketId);
         if (!ctx.ok || !ctx.data)
@@ -537,6 +652,9 @@ class RoomManager {
         this.broadcastRoomState(room);
         return { ok: true };
     }
+    // ==========================================================================
+    // SPIELSTART & RANKED-VERIFIZIERUNGSPFLICHT
+    // ==========================================================================
     startGame(socketId, gameId) {
         const ctx = this.getHostSession(socketId);
         if (!ctx.ok || !ctx.data)
@@ -552,6 +670,24 @@ class RoomManager {
                 ok: false,
                 error: `Für "${meta.name}" werden mindestens ${meta.minPlayers} verbundene Spieler benötigt.`,
             };
+        }
+        // Im Wettkampf-Modus müssen mindestens 2 Spieler dabei und ALLE per PIN verifiziert sein
+        if (room.matchMode === 'ranked') {
+            if (connectedPlayers.length < 2) {
+                return {
+                    ok: false,
+                    error: 'Für ein gewertetes Wettkampf-Match werden mindestens 2 Spieler benötigt.',
+                };
+            }
+            const unverifiedNames = connectedPlayers
+                .filter((p) => !this.isPlayerVerifiedInRoom(room, p))
+                .map((p) => p.name);
+            if (unverifiedNames.length > 0) {
+                return {
+                    ok: false,
+                    error: `Wettkampf-Start gesperrt – folgende Spieler müssen erst ihre 4-stellige PIN bestätigen: ${unverifiedNames.join(', ')}.`,
+                };
+            }
         }
         if (gameId === 'codenames') {
             for (const p of connectedPlayers) {
@@ -573,6 +709,8 @@ class RoomManager {
             }
         }
         room.activeGame?.destroy();
+        room.activeMatchRecorded = false;
+        room.lastRankedMatch = null;
         const gameContext = {
             roomCode: room.code,
             getPlayers: () => Array.from(room.players.values()),
@@ -630,14 +768,230 @@ class RoomManager {
         }
         return room.activeGame.handleAction(session.playerId, actionType, payload);
     }
-    broadcastRoomState(room) {
-        const publicPlayers = Array.from(room.players.values()).map((p) => ({
-            id: p.id,
-            name: p.name,
-            score: p.score,
-            connected: p.connected,
-            isHost: p.id === room.hostId,
+    // ==========================================================================
+    // AUTOMATISCHE RANKED-WERTUNG BEI REGULÄREM MATCH-ENDE (RESULT / FINISHED)
+    // ==========================================================================
+    maybeRecordFinishedRankedMatch(room) {
+        if (!room.activeGame || !room.activeGameId)
+            return;
+        const samplePlayerId = room.hostId || Array.from(room.players.keys())[0] || '';
+        const sampleState = room.activeGame.getClientState(samplePlayerId);
+        const phase = sampleState?.phase;
+        const isTerminalPhase = phase === 'RESULT' || phase === 'FINISHED';
+        if (!isTerminalPhase) {
+            // Neue Runde oder „Nochmal spielen“ gestartet -> Sperre für nächste Wertung zurücksetzen
+            room.activeMatchRecorded = false;
+            room.lastRankedMatch = null;
+            return;
+        }
+        // Im Locker-Modus oder bereits gewertet -> nichts eintragen
+        if (room.matchMode !== 'ranked' || room.activeMatchRecorded) {
+            return;
+        }
+        room.activeMatchRecorded = true;
+        const matchInput = this.buildRecordMatchInput(room, room.activeGameId, sampleState);
+        if (!matchInput)
+            return;
+        const recorded = this.rankingStore.recordMatch(matchInput);
+        if (recorded.ok && recorded.data) {
+            room.lastRankedMatch = recorded.data;
+        }
+        else if (recorded.error) {
+            console.warn(`[RoomManager] Ranked-Match (${room.activeGameId}) nicht gewertet: ${recorded.error}`);
+        }
+    }
+    buildRecordMatchInput(room, gameId, state) {
+        // 1. Team-Spiel: Codenames (2v2 / 3v3 / 4v4, bei ungleicher Teamgröße Fallback auf Solo)
+        if (gameId === 'codenames') {
+            const cn = state;
+            if (!cn.winnerTeam)
+                return null;
+            const redNames = cn.players
+                .filter((p) => p.team === 'red')
+                .map((p) => p.name);
+            const blueNames = cn.players
+                .filter((p) => p.team === 'blue')
+                .map((p) => p.name);
+            const winningTeam = cn.winnerTeam === 'red' ? redNames : blueNames;
+            const losingTeam = cn.winnerTeam === 'red' ? blueNames : redNames;
+            if (winningTeam.length === losingTeam.length &&
+                (winningTeam.length === 2 ||
+                    winningTeam.length === 3 ||
+                    winningTeam.length === 4)) {
+                const mode = `${winningTeam.length}v${winningTeam.length}`;
+                return {
+                    gameId,
+                    mode,
+                    winningTeam,
+                    losingTeam,
+                    summary: `Codenames (${mode}): ${winningTeam.join(' & ')} gewinnt gegen ${losingTeam.join(' & ')}`,
+                };
+            }
+            const participants = [
+                ...winningTeam.map((name) => ({ name, rank: 1, score: 1000 })),
+                ...losingTeam.map((name) => ({ name, rank: 2, score: 0 })),
+            ];
+            return {
+                gameId,
+                mode: 'solo',
+                participants,
+                summary: `Codenames: Team ${cn.winnerTeam === 'red' ? 'Rot' : 'Blau'} gewinnt`,
+            };
+        }
+        // 2. Alle übrigen Spiele -> Solo-Wertung (Jeder gegen jeden)
+        const rawState = state;
+        const rawList = Array.isArray(rawState.leaderboard)
+            ? rawState.leaderboard
+            : Array.isArray(rawState.roundSummary)
+                ? rawState.roundSummary
+                : [];
+        if (rawList.length < 2)
+            return null;
+        // Bei Einzelrunden-Spielen mit RESULT pro Runde (Imposter / Fragen-Imposter) zählt roundDelta
+        const useRoundDelta = gameId === 'chameleon' || gameId === 'question-imposter';
+        const extraStatsByName = this.extractGameExtraStats(gameId, state);
+        const scored = rawList.map((row) => ({
+            name: row.name,
+            score: useRoundDelta ? (row.roundDelta ?? 0) : (row.matchScore ?? 0),
+            row,
         }));
+        scored.sort((a, b) => b.score - a.score);
+        const participants = [];
+        let currentRank = 1;
+        scored.forEach((entry, idx) => {
+            if (idx > 0 && entry.score < scored[idx - 1].score) {
+                currentRank = idx + 1;
+            }
+            const statDelta = {
+                ...(extraStatsByName.get(entry.name.toLowerCase()) ?? {}),
+            };
+            // Trefferquote aus Spielen mit Genauigkeits-Metrik übernehmen
+            if (typeof entry.row.accuracyPercent === 'number') {
+                statDelta.accuracyPercent = entry.row.accuracyPercent;
+            }
+            else if (typeof entry.row.correctCount === 'number' &&
+                typeof rawState.totalRounds === 'number' &&
+                rawState.totalRounds > 0) {
+                statDelta.accuracyPercent = Math.round((entry.row.correctCount / rawState.totalRounds) * 100);
+            }
+            else if (typeof entry.row.solvedCount === 'number' &&
+                typeof entry.row.totalRounds === 'number' &&
+                entry.row.totalRounds > 0) {
+                statDelta.accuracyPercent = Math.round((entry.row.solvedCount / entry.row.totalRounds) * 100);
+            }
+            participants.push({
+                name: entry.name,
+                rank: currentRank,
+                score: entry.score,
+                statDelta,
+            });
+        });
+        const gameMeta = gameRegistry_1.AVAILABLE_GAMES.find((g) => g.id === gameId);
+        const winners = participants
+            .filter((p) => p.rank === 1)
+            .map((p) => p.name);
+        return {
+            gameId,
+            mode: 'solo',
+            participants,
+            summary: `${gameMeta?.name ?? gameId}: ${winners.join(' & ')} gewinnt (${participants.length} Spieler)`,
+        };
+    }
+    extractGameExtraStats(gameId, state) {
+        const map = new Map();
+        const addStat = (name, patch) => {
+            const key = name.toLowerCase();
+            const prev = map.get(key) ?? {};
+            map.set(key, {
+                fastestSolveCount: (prev.fastestSolveCount ?? 0) + (patch.fastestSolveCount ?? 0),
+                bluffTricks: (prev.bluffTricks ?? 0) + (patch.bluffTricks ?? 0),
+                closeLosses: (prev.closeLosses ?? 0) + (patch.closeLosses ?? 0),
+                accuracyPercent: patch.accuracyPercent ?? prev.accuracyPercent,
+            });
+        };
+        if (gameId === 'bluff-pool') {
+            const bp = state;
+            for (const opt of bp.revealOptions) {
+                if (!opt.isCorrect && opt.voterNames.length > 0) {
+                    for (const author of opt.authorNames) {
+                        addStat(author, { bluffTricks: opt.voterNames.length });
+                    }
+                }
+            }
+        }
+        else if (gameId === 'chameleon') {
+            const ch = state;
+            if (ch.chameleonName &&
+                (ch.outcome === 'CHAMELEON_ESCAPED' ||
+                    ch.outcome === 'CHAMELEON_GUESSED_WORD')) {
+                addStat(ch.chameleonName, { bluffTricks: 1 });
+            }
+        }
+        else if (gameId === 'question-imposter') {
+            const qi = state;
+            if (qi.imposterName && qi.outcome === 'IMPOSTER_ESCAPED') {
+                addStat(qi.imposterName, { bluffTricks: 1 });
+            }
+        }
+        else if (gameId === 'wordle') {
+            const wd = state;
+            for (const rev of wd.playerReveals) {
+                if (rev.gotSpeedBonus) {
+                    addStat(rev.name, { fastestSolveCount: 1 });
+                }
+            }
+        }
+        else if (gameId === 'quiz-duell') {
+            const qd = state;
+            const fastestCorrect = qd.playerReveals
+                .filter((r) => r.isCorrect && r.responseTimeMs !== null)
+                .sort((a, b) => (a.responseTimeMs ?? Infinity) - (b.responseTimeMs ?? Infinity))[0];
+            if (fastestCorrect) {
+                addStat(fastestCorrect.name, { fastestSolveCount: 1 });
+            }
+        }
+        else if (gameId === 'worldle') {
+            const geo = state;
+            const fastestSolved = geo.playerReveals
+                .filter((r) => r.solved && r.solveTimeMs !== null)
+                .sort((a, b) => (a.solveTimeMs ?? Infinity) - (b.solveTimeMs ?? Infinity))[0];
+            if (fastestSolved) {
+                addStat(fastestSolved.name, { fastestSolveCount: 1 });
+            }
+        }
+        else if (gameId === 'higher-lower') {
+            const hl = state;
+            for (const entry of hl.leaderboard) {
+                if (hl.totalRounds > 0) {
+                    addStat(entry.name, {
+                        accuracyPercent: Math.round((entry.correctCount / hl.totalRounds) * 100),
+                    });
+                }
+            }
+        }
+        return map;
+    }
+    // ==========================================================================
+    // KERN-SICHERHEIT: Individuell gefiltertes State-Broadcast pro Socket
+    // ==========================================================================
+    broadcastRoomState(room) {
+        // Vor dem Aussenden prüfen, ob das laufende Spiel gerade regulär beendet wurde
+        this.maybeRecordFinishedRankedMatch(room);
+        const publicPlayers = Array.from(room.players.values()).map((p) => {
+            const profile = this.rankingStore.getPlayerProfile(p.name);
+            return {
+                id: p.id,
+                name: p.name,
+                score: p.score,
+                connected: p.connected,
+                isHost: p.id === room.hostId,
+                rankedVerified: this.isPlayerVerifiedInRoom(room, p),
+                avatar: profile?.avatar ?? null,
+                overlay: profile?.overlay ?? 'none',
+                isSoloCrown: profile?.isSoloCrown ?? false,
+                soloElo: profile?.solo.elo ?? null,
+            };
+        });
         const assignmentsRecord = {};
         for (const [pid, assign] of room.codenamesAssignments.entries()) {
             assignmentsRecord[pid] = { ...assign };
@@ -652,6 +1006,8 @@ class RoomManager {
                 roomCode: room.code,
                 hostId: room.hostId,
                 myPlayerId: player.id,
+                matchMode: room.matchMode,
+                lastRankedMatch: room.lastRankedMatch,
                 players: publicPlayers,
                 availableGames: gameRegistry_1.AVAILABLE_GAMES,
                 chameleonSettings: { ...room.chameleonSettings },
@@ -677,6 +1033,8 @@ class RoomManager {
         room.activeGame?.destroy();
         room.activeGame = null;
         room.activeGameId = null;
+        room.activeMatchRecorded = false;
+        room.lastRankedMatch = null;
         this.broadcastRoomState(room);
     }
     getHostSession(socketId) {
