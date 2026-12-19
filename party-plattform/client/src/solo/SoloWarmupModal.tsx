@@ -71,25 +71,25 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0d12]/85 p-3 backdrop-blur-sm sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#14132C]/75 p-3 backdrop-blur-sm sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
         }
       }}
     >
-      <div className="nb-card flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden border-[3px] border-[#3c4a69] bg-[#141925] p-0 shadow-[7px_7px_0_#000]">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#2B2755]/95 shadow-2xl backdrop-blur-md">
         {/* Kopfzeile */}
-        <div className="flex items-center justify-between gap-3 border-b-2 border-[#33405c] bg-[#0f131d] px-4 py-3.5 sm:px-5 sm:py-4">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-black bg-[#ff4d8d] text-[#0b0d12] shadow-[3px_3px_0_#000]">
+        <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/15 px-4 py-3.5 sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#F58262]/35 bg-[#F58262]/15 text-[#F58262]">
               <Flame className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="truncate text-base font-black tracking-tight text-white sm:text-lg">
+              <h2 className="truncate text-base font-extrabold text-[#F8F6FF] sm:text-lg">
                 Solo &amp; Warm-Up
               </h2>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-[#C5C0E0]">
                 Lokale Mini-Spiele zum Aufw&auml;rmen &ndash; komplett ohne
                 Server und ohne Elo.
               </p>
@@ -106,17 +106,17 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
           </button>
         </div>
 
-        {/* Kompakte Bestwert-Leiste im Neo-Brutalism-Stil */}
-        <div className="border-b-2 border-[#33405c] bg-[#101522] px-4 py-3 sm:px-5">
+        {/* Kompakte Bestwert-Leiste */}
+        <div className="border-b border-white/10 bg-white/5 px-4 py-3 sm:px-5">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="nb-badge nb-badge-amber uppercase">
-              <Trophy className="h-3 w-3" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#F5C963]">
+              <Trophy className="h-3.5 w-3.5" />
               <span>Pers&ouml;nliche Bestwerte</span>
             </span>
 
             {confirmReset ? (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-extrabold text-[#ff73a5]">
+                <span className="text-xs font-semibold text-[#FFC2B0]">
                   Wirklich l&ouml;schen?
                 </span>
                 <button
@@ -141,16 +141,16 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
                 onClick={() => setConfirmReset(true)}
                 className="nb-btn nb-btn-dark px-2.5 py-1 text-[11px]"
               >
-                <RotateCcw className="h-3 w-3 text-[#ff4d8d]" />
+                <RotateCcw className="h-3 w-3 text-[#F58262]" />
                 <span>Bestwerte zur&uuml;cksetzen</span>
               </button>
             )}
           </div>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#33405c] bg-[#141925] px-3 py-2 shadow-[3px_3px_0_#000]">
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-200">
-                <Zap className="h-3.5 w-3.5 text-[#22d3ee]" />
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5C0E0]">
+                <Zap className="h-3.5 w-3.5 text-[#54C6BE]" />
                 <span>Reaktionstest</span>
               </span>
               <span className="nb-badge nb-badge-cyan font-mono text-[11px]">
@@ -160,9 +160,9 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#33405c] bg-[#141925] px-3 py-2 shadow-[3px_3px_0_#000]">
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-200">
-                <Brain className="h-3.5 w-3.5 text-[#a78bfa]" />
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5C0E0]">
+                <Brain className="h-3.5 w-3.5 text-[#B69DF8]" />
                 <span>Chimp-Test</span>
               </span>
               <span className="nb-badge nb-badge-violet font-mono text-[11px]">
@@ -172,9 +172,9 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#33405c] bg-[#141925] px-3 py-2 shadow-[3px_3px_0_#000]">
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-200">
-                <Calculator className="h-3.5 w-3.5 text-[#fbbf24]" />
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5C0E0]">
+                <Calculator className="h-3.5 w-3.5 text-[#F5C963]" />
                 <span>Kopfrechnen</span>
               </span>
               <span className="nb-badge nb-badge-amber font-mono text-[11px]">
@@ -186,8 +186,8 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
           </div>
         </div>
 
-        {/* Tab-Leiste als Neo-Brutalism Buttons */}
-        <div className="grid grid-cols-1 gap-2 border-b-2 border-[#33405c] bg-[#0f131d] px-4 py-3 sm:grid-cols-3 sm:px-5">
+        {/* Tab-Leiste */}
+        <div className="grid grid-cols-1 gap-2 border-b border-white/10 bg-black/15 px-4 py-3 sm:grid-cols-3 sm:px-5">
           <button
             type="button"
             onClick={() => setActiveTab('reaction')}
@@ -199,7 +199,7 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
               <Zap className="h-4 w-4" />
               <span>Reaktionstest</span>
             </span>
-            <span className="font-mono text-[11px] opacity-90">
+            <span className="font-mono text-[11px] opacity-85">
               {scores.reactionBestMs !== null
                 ? `${scores.reactionBestMs} ms`
                 : 'Neu'}
@@ -217,7 +217,7 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
               <Brain className="h-4 w-4" />
               <span>Chimp-Test</span>
             </span>
-            <span className="font-mono text-[11px] opacity-90">
+            <span className="font-mono text-[11px] opacity-85">
               {scores.chimpBestLevel !== null
                 ? `Lvl ${scores.chimpBestLevel}`
                 : 'Neu'}
@@ -235,7 +235,7 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
               <Calculator className="h-4 w-4" />
               <span>Kopfrechnen</span>
             </span>
-            <span className="font-mono text-[11px] opacity-90">
+            <span className="font-mono text-[11px] opacity-85">
               {scores.mathBestScore !== null
                 ? `${scores.mathBestScore} Pkt.`
                 : 'Neu'}
@@ -268,7 +268,7 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
         </div>
 
         {/* Fusszeile */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#33405c] bg-[#0f131d] px-4 py-3 text-xs text-slate-300 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-black/15 px-4 py-3 text-xs text-[#C5C0E0] sm:px-5">
           <span>
             Bestwerte werden lokal im Browser (localStorage) gespeichert.
           </span>
@@ -292,8 +292,8 @@ export function SoloWarmupButton({
 
   const buttonClass =
     variant === 'floating'
-      ? 'nb-btn nb-btn-coral px-3.5 py-2 text-xs'
-      : 'nb-btn nb-btn-coral px-2.5 py-1.5 text-xs sm:px-3';
+      ? 'nb-btn nb-btn-dark rounded-full px-4 py-2 text-xs'
+      : 'nb-btn nb-btn-dark px-3 py-1.5 text-xs';
 
   return (
     <>
@@ -303,7 +303,7 @@ export function SoloWarmupButton({
         title={'Solo-Warm-Up \u00f6ffnen'}
         className={buttonClass}
       >
-        <Flame className="h-3.5 w-3.5" />
+        <Flame className="h-3.5 w-3.5 text-[#F58262]" />
         <span>Warm-Up</span>
       </button>
 

@@ -6,42 +6,61 @@
   }
 }
 
-/* === DARK NEO-BRUTALISM START === */
+/* === COZY PARTY THEME (ATMOSPHERE UPGRADE) === */
 :root {
-  --nb-bg: #0b0d12;
-  --nb-surface: #141925;
-  --nb-surface-alt: #1b2233;
-  --nb-border: #33405c;
-  --nb-border-strong: #000000;
-  --nb-text: #f3f6fc;
-  --nb-muted: #9aa7c2;
-  --nb-lime: #d4ff2a;
-  --nb-cyan: #22d3ee;
-  --nb-coral: #ff4d8d;
-  --nb-amber: #fbbf24;
+  --party-bg-1: #231d4a;
+  --party-bg-2: #1d234a;
+  --party-bg-3: #141c38;
+  --party-surface: rgba(255, 255, 255, 0.08);
+  --party-surface-solid: #332f60;
+  --party-surface-deep: rgba(18, 20, 44, 0.48);
+  --party-border: rgba(255, 255, 255, 0.12);
+  --party-border-top: rgba(255, 255, 255, 0.22);
+  --party-border-hover: rgba(255, 255, 255, 0.24);
+  --party-text: #f8f6ff;
+  --party-muted: #c5c0e0;
+  --party-coral: #f58262;
+  --party-coral-hover: #fa977b;
+  --party-mint: #54c6be;
+  --party-mint-hover: #6ad3cc;
+  --party-sky: #64b5f6;
+  --party-honey: #f5c963;
+  --party-honey-hover: #f8d47e;
+  --party-violet: #b69df8;
+  --party-shadow: 0 14px 36px rgba(10, 12, 30, 0.34);
+  --party-shadow-soft: 0 6px 18px rgba(10, 12, 30, 0.22);
 }
 
 html,
 body {
-  background-color: var(--nb-bg);
-  color: var(--nb-text);
+  min-height: 100%;
+  background-color: var(--party-bg-2);
+  color: var(--party-text);
   background-image:
-    radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px),
-    linear-gradient(to right, rgba(34, 211, 238, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(34, 211, 238, 0.035) 1px, transparent 1px);
-  background-size: 24px 24px, 96px 96px, 96px 96px;
-  background-position: 0 0, -1px -1px, -1px -1px;
+    radial-gradient(rgba(248, 246, 255, 0.045) 1px, transparent 1px),
+    radial-gradient(circle 680px at 8% 6%, rgba(148, 108, 255, 0.21), transparent 65%),
+    radial-gradient(circle 660px at 92% 90%, rgba(245, 130, 98, 0.18), transparent 65%),
+    radial-gradient(circle 580px at 78% 18%, rgba(84, 198, 190, 0.16), transparent 62%),
+    linear-gradient(155deg, var(--party-bg-1) 0%, var(--party-bg-2) 50%, var(--party-bg-3) 100%);
+  background-size:
+    26px 26px,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
 }
 
 #root {
   min-height: 100vh;
 }
 
-/* Layout-Basis in @layer components, damit Tailwind-Spacing/Width-Utilities Vorrang behalten */
+/* Basis-Geometrie in @layer components, damit Tailwind-Utilities Vorrang behalten */
 @layer components {
   .nb-card {
-    border-radius: 1rem;
+    border-radius: 1.125rem;
     padding: 1.25rem;
   }
 
@@ -49,13 +68,12 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    border-radius: 0.65rem;
-    padding: 0.5rem 0.9rem;
+    gap: 0.45rem;
+    border-radius: 0.85rem;
+    padding: 0.55rem 0.95rem;
     font-size: 0.8125rem;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: 0.01em;
+    font-weight: 700;
+    line-height: 1.15;
     cursor: pointer;
     user-select: none;
   }
@@ -65,67 +83,108 @@ body {
     align-items: center;
     gap: 0.35rem;
     border-radius: 9999px;
-    padding: 0.25rem 0.65rem;
+    padding: 0.22rem 0.62rem;
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.15;
-    letter-spacing: 0.02em;
   }
 
   .nb-input {
     width: 100%;
-    border-radius: 0.7rem;
+    border-radius: 0.85rem;
     padding: 0.65rem 0.9rem;
     font-size: 0.9375rem;
-    font-weight: 600;
+    font-weight: 500;
   }
 }
 
-/* Neo-Brutalism Oberflaechen, scharfe Rahmen & harte Schlagschatten ohne Blur */
+/* Leicht glaeserne Karten mit feiner heller Oberkante */
 .nb-card {
-  background-color: var(--nb-surface);
-  border: 2px solid var(--nb-border);
-  box-shadow: 5px 5px 0 #000000;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.095) 0%,
+    rgba(255, 255, 255, 0.055) 100%
+  );
+  border: 1px solid var(--party-border);
+  border-top-color: var(--party-border-top);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    var(--party-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-.nb-card-lime {
-  border-color: var(--nb-lime);
-  box-shadow: 5px 5px 0 var(--nb-lime);
-}
-
+.nb-card-lime,
 .nb-card-cyan {
-  border-color: var(--nb-cyan);
-  box-shadow: 5px 5px 0 var(--nb-cyan);
+  border-color: rgba(84, 198, 190, 0.32);
+  border-top-color: rgba(155, 232, 226, 0.42);
 }
 
 .nb-card-coral {
-  border-color: var(--nb-coral);
-  box-shadow: 5px 5px 0 var(--nb-coral);
+  border-color: rgba(245, 130, 98, 0.34);
+  border-top-color: rgba(255, 194, 176, 0.44);
 }
 
 .nb-card-amber {
-  border-color: var(--nb-amber);
-  box-shadow: 5px 5px 0 var(--nb-amber);
+  border-color: rgba(245, 201, 99, 0.36);
+  border-top-color: rgba(250, 225, 158, 0.46);
 }
 
+.nb-card-violet {
+  border-color: rgba(182, 157, 248, 0.34);
+  border-top-color: rgba(223, 210, 255, 0.44);
+}
+
+/* Spielkarten mit eigener Akzentfarbe bei Hover & leichtem Glow */
+.party-game-card {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 200ms ease,
+    background-color 180ms ease;
+}
+
+.party-game-card:hover:not(:disabled) {
+  transform: translateY(-4px);
+  border-color: var(--game-border-hover, rgba(245, 130, 98, 0.55));
+  border-top-color: var(--game-border-top-hover, rgba(245, 130, 98, 0.72));
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.075) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 18px 34px rgba(10, 12, 30, 0.42),
+    0 0 26px var(--game-glow, rgba(245, 130, 98, 0.22));
+}
+
+.party-game-card:hover:not(:disabled) .party-game-title {
+  color: var(--game-title-hover, #f8f6ff);
+}
+
+.party-game-card:hover:not(:disabled) .party-game-icon {
+  transform: scale(1.06);
+}
+
+/* Harmonische Buttons */
 .nb-btn {
-  border: 2px solid var(--nb-border-strong);
-  box-shadow: 3px 3px 0 #000000;
-  transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease, border-color 120ms ease;
+  border: 1px solid var(--party-border);
+  box-shadow: var(--party-shadow-soft);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease, box-shadow 150ms ease, opacity 150ms ease;
 }
 
 .nb-btn:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 #000000;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(10, 12, 30, 0.3);
 }
 
 .nb-btn:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #000000;
+  transform: translateY(0);
 }
 
 .nb-btn:focus-visible {
-  outline: 2px solid var(--nb-cyan);
+  outline: 2px solid rgba(100, 181, 246, 0.75);
   outline-offset: 2px;
 }
 
@@ -133,358 +192,138 @@ body {
   opacity: 0.45;
   cursor: not-allowed;
   transform: none;
-  box-shadow: 2px 2px 0 #000000;
+  box-shadow: none;
 }
 
+/* Primary / Start: Warmes Koralle/Pfirsich */
+.nb-btn-coral,
 .nb-btn-lime {
-  background-color: var(--nb-lime);
-  color: #0b0d12;
-  border-color: #000000;
+  background-color: var(--party-coral);
+  color: #1f1730;
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
+.nb-btn-coral:hover:not(:disabled),
 .nb-btn-lime:hover:not(:disabled) {
-  background-color: #e2ff66;
+  background-color: var(--party-coral-hover);
 }
 
+/* Sekundaer / Aktiv: Sanftes Tuerkis/Mint */
 .nb-btn-cyan {
-  background-color: var(--nb-cyan);
-  color: #0b0d12;
-  border-color: #000000;
+  background-color: var(--party-mint);
+  color: #12292d;
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .nb-btn-cyan:hover:not(:disabled) {
-  background-color: #5ee6fb;
+  background-color: var(--party-mint-hover);
 }
 
-.nb-btn-coral {
-  background-color: var(--nb-coral);
-  color: #0b0d12;
-  border-color: #000000;
-}
-
-.nb-btn-coral:hover:not(:disabled) {
-  background-color: #ff73a5;
-}
-
+/* Ranked / Highlight: Warmes Honiggelb */
 .nb-btn-amber {
-  background-color: var(--nb-amber);
-  color: #0b0d12;
-  border-color: #000000;
+  background-color: var(--party-honey);
+  color: #2a210f;
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .nb-btn-amber:hover:not(:disabled) {
-  background-color: #fcd34d;
-}
-
-.nb-btn-dark {
-  background-color: var(--nb-surface-alt);
-  color: var(--nb-text);
-  border-color: #465578;
-}
-
-.nb-btn-dark:hover:not(:disabled) {
-  background-color: #252f46;
-  border-color: var(--nb-cyan);
-}
-
-.nb-badge {
-  border: 2px solid #000000;
-  box-shadow: 2px 2px 0 #000000;
-}
-
-.nb-badge-lime {
-  background-color: var(--nb-lime);
-  color: #0b0d12;
-}
-
-.nb-badge-cyan {
-  background-color: var(--nb-cyan);
-  color: #0b0d12;
-}
-
-.nb-badge-coral {
-  background-color: var(--nb-coral);
-  color: #0b0d12;
-}
-
-.nb-badge-amber {
-  background-color: var(--nb-amber);
-  color: #0b0d12;
-}
-
-.nb-badge-dark {
-  background-color: var(--nb-surface-alt);
-  color: var(--nb-text);
-  border-color: #465578;
-}
-
-.nb-input {
-  background-color: #0f131d;
-  color: #ffffff;
-  border: 2px solid #3c4a69;
-  box-shadow: 3px 3px 0 #000000;
-  outline: none;
-  transition: border-color 110ms ease, box-shadow 110ms ease, background-color 110ms ease;
-}
-
-.nb-input::placeholder {
-  color: #6b7a99;
-}
-
-.nb-input:focus {
-  background-color: #131927;
-  border-color: var(--nb-cyan);
-  box-shadow: 4px 4px 0 var(--nb-cyan);
-}
-
-/* Hero-Ueberschrift & Einladungs-Hervorhebung fuer HomeScreen */
-.nb-home-shell {
-  background-color: transparent;
-}
-
-.nb-hero-title {
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  color: #ffffff;
-  text-shadow: 3px 3px 0 #000000;
-}
-
-.nb-hero-title span {
-  display: inline-block;
-  margin-left: 0.25rem;
-  padding: 0.05em 0.35em;
-  border: 2px solid #000000;
-  border-radius: 0.5rem;
-  background-color: var(--nb-lime);
-  color: #0b0d12;
-  text-shadow: none;
-  box-shadow: 4px 4px 0 #000000;
-}
-
-.nb-invite-box {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 0.85rem;
-  padding: 0.65rem 1rem;
-  border: 2px solid #000000;
-  background-color: var(--nb-cyan);
-  color: #0b0d12;
-  font-weight: 800;
-  box-shadow: 4px 4px 0 #000000;
-}
-
-.nb-invite-box strong,
-.nb-invite-box code,
-.nb-invite-box span {
-  color: #0b0d12;
-}
-
-.nb-alert-box {
-  border-radius: 0.85rem;
-  padding: 0.65rem 1rem;
-  border: 2px solid #000000;
-  background-color: var(--nb-coral);
-  color: #0b0d12;
-  font-weight: 800;
-  box-shadow: 4px 4px 0 #000000;
-}
-
-/* SoloWarmupButton in TopBar & HomeScreen nahtlos im Neo-Brutalism-Stil */
-.nb-topbar-warmup button,
-.nb-floating-warmup button {
-  background-color: var(--nb-coral);
-  color: #0b0d12;
-  border: 2px solid #000000;
-  border-radius: 0.65rem;
-  font-weight: 800;
-  box-shadow: 3px 3px 0 #000000;
-  transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
-}
-
-.nb-topbar-warmup button svg,
-.nb-floating-warmup button svg {
-  color: #0b0d12;
-}
-
-.nb-topbar-warmup button:hover,
-.nb-floating-warmup button:hover {
-  background-color: #ff73a5;
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 #000000;
-}
-
-.nb-topbar-warmup button:active,
-.nb-floating-warmup button:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #000000;
-}
-/* === DARK NEO-BRUTALISM END === */
-
-/* === DARK NEO-BRUTALISM D2 START === */
-:root {
-  --nb-violet: #a78bfa;
-}
-
-.nb-card-violet {
-  border-color: var(--nb-violet);
-  box-shadow: 5px 5px 0 var(--nb-violet);
+  background-color: var(--party-honey-hover);
 }
 
 .nb-btn-violet {
-  background-color: var(--nb-violet);
-  color: #0b0d12;
-  border-color: #000000;
+  background-color: var(--party-violet);
+  color: #21183b;
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .nb-btn-violet:hover:not(:disabled) {
-  background-color: #c4b5fd;
+  background-color: #c8b3fa;
+}
+
+/* Dezenter Glas-Button */
+.nb-btn-dark {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--party-text);
+  border-color: var(--party-border);
+  box-shadow: none;
+}
+
+.nb-btn-dark:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--party-border-hover);
+  box-shadow: 0 6px 16px rgba(10, 12, 30, 0.22);
+}
+
+/* Soft Badges */
+.nb-badge {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+.nb-badge-lime,
+.nb-badge-cyan {
+  background-color: rgba(84, 198, 190, 0.18);
+  color: #9be8e2;
+  border-color: rgba(84, 198, 190, 0.34);
+}
+
+.nb-badge-coral {
+  background-color: rgba(245, 130, 98, 0.18);
+  color: #ffc2b0;
+  border-color: rgba(245, 130, 98, 0.36);
+}
+
+.nb-badge-amber {
+  background-color: rgba(245, 201, 99, 0.18);
+  color: #fae19e;
+  border-color: rgba(245, 201, 99, 0.36);
 }
 
 .nb-badge-violet {
-  background-color: var(--nb-violet);
-  color: #0b0d12;
+  background-color: rgba(182, 157, 248, 0.18);
+  color: #dfd2ff;
+  border-color: rgba(182, 157, 248, 0.34);
 }
 
-/* RankingsModal Dark Neo-Brutalism Veredelung (ohne Logik-/Prop-Aenderung) */
-.nb-rankings-modal .nb-rankings-shell {
-  background-color: var(--nb-surface);
-  border: 3px solid #3c4a69;
-  box-shadow: 7px 7px 0 #000000;
+.nb-badge-dark {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--party-muted);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
-.nb-rankings-modal .nb-rankings-subcard {
-  background-color: #101522;
-  border: 2px solid #33405c;
-  box-shadow: 4px 4px 0 #000000;
+/* Weiche Eingabefelder */
+.nb-input {
+  background-color: rgba(18, 20, 44, 0.5);
+  color: var(--party-text);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 2px rgba(10, 12, 28, 0.25);
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
 }
 
-.nb-rankings-modal .nb-rankings-btn {
-  border: 2px solid #000000;
-  box-shadow: 3px 3px 0 #000000;
-  font-weight: 800;
+.nb-input::placeholder {
+  color: rgba(197, 192, 224, 0.55);
 }
 
-.nb-rankings-modal .nb-rankings-btn[class*="bg-amber-500"]:not([class*="bg-amber-500/"]),
-.nb-rankings-modal .nb-rankings-btn[class*="bg-amber-400"]:not([class*="bg-amber-400/"]) {
-  background-color: var(--nb-amber);
-  color: #0b0d12;
-  border-color: #000000;
+.nb-input:focus {
+  background-color: rgba(18, 20, 44, 0.68);
+  border-color: var(--party-mint);
+  box-shadow: 0 0 0 3px rgba(84, 198, 190, 0.22);
 }
 
-.nb-rankings-modal .nb-rankings-btn[class*="bg-indigo-600"]:not([class*="bg-indigo-600/"]),
-.nb-rankings-modal .nb-rankings-btn[class*="bg-indigo-500"]:not([class*="bg-indigo-500/"]) {
-  background-color: var(--nb-lime);
-  color: #0b0d12;
-  border-color: #000000;
+/* Zarte Hinweisboxen */
+.nb-invite-box {
+  border-radius: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(84, 198, 190, 0.35);
+  background-color: rgba(84, 198, 190, 0.14);
+  color: #d6f7f4;
 }
 
-.nb-rankings-modal .nb-rankings-btn[class*="bg-sky-500"]:not([class*="bg-sky-500/"]),
-.nb-rankings-modal .nb-rankings-btn[class*="bg-sky-600"]:not([class*="bg-sky-600/"]),
-.nb-rankings-modal .nb-rankings-btn[class*="bg-cyan-500"]:not([class*="bg-cyan-500/"]) {
-  background-color: var(--nb-cyan);
-  color: #0b0d12;
-  border-color: #000000;
+.nb-alert-box {
+  border-radius: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(245, 130, 98, 0.4);
+  background-color: rgba(245, 130, 98, 0.16);
+  color: #ffd3c6;
 }
-
-.nb-rankings-modal .nb-rankings-btn[class*="bg-emerald-500"]:not([class*="bg-emerald-500/"]),
-.nb-rankings-modal .nb-rankings-btn[class*="bg-emerald-600"]:not([class*="bg-emerald-600/"]) {
-  background-color: var(--nb-lime);
-  color: #0b0d12;
-  border-color: #000000;
-}
-
-.nb-rankings-modal .nb-rankings-btn[class*="bg-slate-900"],
-.nb-rankings-modal .nb-rankings-btn[class*="bg-slate-800"],
-.nb-rankings-modal .nb-rankings-btn[class*="bg-slate-950"] {
-  background-color: var(--nb-surface-alt);
-  border-color: #465578;
-}
-
-.nb-rankings-modal .nb-rankings-btn[class*="bg-slate-"]:hover:not(:disabled) {
-  border-color: var(--nb-cyan);
-}
-
-/* Hoher Kontrast fuer Statistik-Badges & +/- Elo-Werte */
-.nb-rankings-modal .nb-rankings-pill {
-  font-weight: 900;
-}
-
-.nb-rankings-modal .nb-rankings-pill[class*="bg-emerald-"] {
-  background-color: var(--nb-lime);
-  color: #0b0d12;
-  border: 2px solid #000000;
-  box-shadow: 2px 2px 0 #000000;
-}
-
-.nb-rankings-modal .nb-rankings-pill[class*="bg-rose-"] {
-  background-color: var(--nb-coral);
-  color: #0b0d12;
-  border: 2px solid #000000;
-  box-shadow: 2px 2px 0 #000000;
-}
-
-.nb-rankings-modal .nb-rankings-pill[class*="bg-amber-"] {
-  background-color: var(--nb-amber);
-  color: #0b0d12;
-  border: 2px solid #000000;
-  box-shadow: 2px 2px 0 #000000;
-}
-
-.nb-rankings-modal .nb-rankings-pill[class*="bg-sky-"],
-.nb-rankings-modal .nb-rankings-pill[class*="bg-cyan-"],
-.nb-rankings-modal .nb-rankings-pill[class*="bg-indigo-"] {
-  background-color: var(--nb-cyan);
-  color: #0b0d12;
-  border: 2px solid #000000;
-  box-shadow: 2px 2px 0 #000000;
-}
-
-.nb-rankings-modal .nb-rankings-pill[class*="text-emerald-"]:not([class*="bg-"]) {
-  color: var(--nb-lime);
-}
-
-.nb-rankings-modal .nb-rankings-pill[class*="text-rose-"]:not([class*="bg-"]) {
-  color: #ff6b9d;
-}
-
-.nb-rankings-modal .nb-rankings-pill[class*="text-amber-"]:not([class*="bg-"]) {
-  color: var(--nb-amber);
-}
-
-/* Sauberes horizontales Scrollen fuer Tabellen & Match-Verlauf auf schmalen Screens */
-.nb-rankings-modal .nb-table-wrap {
-  overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch;
-  border: 2px solid #33405c;
-  box-shadow: 4px 4px 0 #000000;
-  background-color: #0f131d;
-}
-
-.nb-rankings-modal .nb-rankings-table {
-  width: 100%;
-  min-width: 500px;
-  border-collapse: collapse;
-}
-
-.nb-rankings-modal .nb-rankings-table thead {
-  background-color: #161d2e;
-  border-bottom: 2px solid #33405c;
-}
-
-.nb-rankings-modal .nb-rankings-table tbody tr {
-  border-bottom: 1px solid #263149;
-}
-
-.nb-rankings-modal .nb-rankings-table tbody tr:hover {
-  background-color: rgba(34, 211, 238, 0.08);
-}
-
-.nb-rankings-modal .nb-history-scroll {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-/* === DARK NEO-BRUTALISM D2 END === */
-

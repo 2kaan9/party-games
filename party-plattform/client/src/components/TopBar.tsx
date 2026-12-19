@@ -8,7 +8,6 @@ import {
   Play,
   StopCircle,
   Trophy,
-  Wifi,
   WifiOff,
 } from 'lucide-react';
 import { ClientRoomState } from '../../../shared/types';
@@ -33,14 +32,10 @@ export function TopBar({
 }: TopBarProps) {
   const [copied, setCopied] = useState(false);
   const isHost = roomState.hostId === roomState.myPlayerId;
-  const isRanked = roomState.matchMode === 'ranked';
   const isPaused = Boolean(roomState.isPaused);
 
   const myPlayer = roomState.players.find((p) => p.id === roomState.myPlayerId);
   const isSpectator = Boolean(myPlayer?.isSpectator);
-  const spectatorCount = roomState.players.filter(
-    (p) => p.connected && p.isSpectator
-  ).length;
 
   const currentPhase = (roomState.gameState as { phase?: string } | null)?.phase;
   const isTerminalPhase =
@@ -64,92 +59,60 @@ export function TopBar({
   };
 
   return (
-    <header
-      className={`sticky top-0 z-20 border-b-[3px] bg-[#0b0d12]/95 backdrop-blur-sm ${
-        isPaused
-          ? 'border-[#fbbf24]'
-          : isRanked
-          ? 'border-[#fbbf24]'
-          : 'border-[#33405c]'
-      }`}
-    >
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
-        {/* Linke Gruppe: Logo, Raum-Code & kompakte Status-Badges */}
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2.5">
-          <span className="inline-flex items-center text-base font-black tracking-tight text-white sm:text-lg">
-            <span>Party</span>
-            <span className="ml-1 rounded-md border-2 border-black bg-[#d4ff2a] px-1.5 py-0.5 text-xs font-black uppercase tracking-wider text-[#0b0d12] shadow-[2px_2px_0_#000] sm:text-sm">
-              Box
-            </span>
+    <header className="sticky top-0 z-20 border-b border-white/10 bg-[#232049]/80 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-3">
+        {/* Links: Logo + kompakter Raumcode-Chip */}
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <span className="text-lg font-extrabold tracking-tight text-[#F8F6FF]">
+            Party<span className="text-[#F58262]">Box</span>
           </span>
 
           <button
             type="button"
             onClick={handleCopyCode}
             title="Raum-Code kopieren"
-            className="nb-btn nb-btn-dark px-2.5 py-1 font-mono text-xs font-black tracking-widest text-[#22d3ee] sm:px-3 sm:text-sm"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3 py-1.5 font-mono text-xs font-bold tracking-widest text-[#F8F6FF] transition hover:border-white/25 hover:bg-white/12 sm:text-sm"
           >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                connected ? 'bg-[#54C6BE]' : 'bg-[#F5C963]'
+              }`}
+              title={connected ? 'Verbunden' : 'Verbinde neu...'}
+            />
             <span>{roomState.roomCode}</span>
             {copied ? (
-              <Check className="h-3.5 w-3.5 text-[#d4ff2a]" />
+              <Check className="h-3.5 w-3.5 text-[#54C6BE]" />
             ) : (
-              <Copy className="h-3.5 w-3.5" />
+              <Copy className="h-3.5 w-3.5 text-[#C5C0E0]" />
             )}
           </button>
 
-          {isRanked && (
-            <span className="nb-badge nb-badge-amber">
-              <Trophy className="h-3 w-3" />
-              <span className="hidden md:inline">Wettkampf</span>
+          {!connected && (
+            <span className="hidden items-center gap-1 text-xs font-medium text-[#F5C963] sm:inline-flex">
+              <WifiOff className="h-3.5 w-3.5" />
+              <span>Verbinde neu&hellip;</span>
             </span>
           )}
 
-          {isSpectator ? (
-            <span className="nb-badge nb-badge-cyan">
+          {isSpectator && (
+            <span className="hidden items-center gap-1 rounded-full border border-[#54C6BE]/30 bg-[#54C6BE]/15 px-2.5 py-1 text-[11px] font-semibold text-[#9BE8E2] md:inline-flex">
               <Eye className="h-3 w-3" />
               <span>Zuschauer</span>
             </span>
-          ) : (
-            spectatorCount > 0 && (
-              <span
-                title={`${spectatorCount} Zuschauer im Raum`}
-                className="nb-badge nb-badge-cyan"
-              >
-                <Eye className="h-3 w-3" />
-                <span>{spectatorCount}</span>
-              </span>
-            )
           )}
-
-          <span
-            title={connected ? 'Verbunden' : 'Verbinde neu...'}
-            className={`nb-badge ${
-              connected ? 'nb-badge-lime' : 'nb-badge-amber'
-            }`}
-          >
-            {connected ? (
-              <Wifi className="h-3 w-3" />
-            ) : (
-              <WifiOff className="h-3 w-3" />
-            )}
-            <span className="hidden lg:inline">
-              {connected ? 'Live' : 'Reconnect'}
-            </span>
-          </span>
         </div>
 
-        {/* Rechte Gruppe: Einheitliche Neo-Brutalism Aktions-Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <div className="nb-topbar-warmup">
-            <SoloWarmupButton />
-          </div>
+        {/* Rechts: Dezente, einheitliche Aktions-Buttons */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <SoloWarmupButton variant="topbar" />
+
           <button
             type="button"
             onClick={onOpenRankings}
             title={'Wettkampf-Rangliste \u00f6ffnen'}
-            className="nb-btn nb-btn-amber px-2.5 py-1.5 text-xs sm:px-3"
+            className="nb-btn nb-btn-dark px-3 py-1.5 text-xs"
           >
-            <Trophy className="h-3.5 w-3.5" />
+            <Trophy className="h-3.5 w-3.5 text-[#F5C963]" />
             <span className="hidden sm:inline">Ranking</span>
           </button>
 
@@ -157,8 +120,8 @@ export function TopBar({
             <button
               type="button"
               onClick={onTogglePause}
-              className={`nb-btn px-2.5 py-1.5 text-xs sm:px-3 ${
-                isPaused ? 'nb-btn-lime' : 'nb-btn-cyan'
+              className={`nb-btn px-3 py-1.5 text-xs ${
+                isPaused ? 'nb-btn-cyan' : 'nb-btn-dark'
               }`}
             >
               {isPaused ? (
@@ -168,7 +131,7 @@ export function TopBar({
                 </>
               ) : (
                 <>
-                  <Pause className="h-3.5 w-3.5" />
+                  <Pause className="h-3.5 w-3.5 text-[#64B5F6]" />
                   <span className="hidden sm:inline">Pause</span>
                 </>
               )}
@@ -180,9 +143,9 @@ export function TopBar({
               type="button"
               onClick={onEndGame}
               title="Spiel beenden und zur Lobby"
-              className="nb-btn nb-btn-dark px-2.5 py-1.5 text-xs sm:px-3"
+              className="nb-btn nb-btn-dark px-3 py-1.5 text-xs"
             >
-              <StopCircle className="h-3.5 w-3.5 text-[#fbbf24]" />
+              <StopCircle className="h-3.5 w-3.5 text-[#F5C963]" />
               <span className="hidden sm:inline">Lobby</span>
             </button>
           )}
@@ -191,25 +154,25 @@ export function TopBar({
             type="button"
             onClick={onLeave}
             title="Raum verlassen"
-            className="nb-btn nb-btn-dark px-2.5 py-1.5 text-xs hover:border-[#ff4d8d] sm:px-3"
+            className="nb-btn nb-btn-dark px-3 py-1.5 text-xs hover:border-[#F58262]/45 hover:text-[#FFD3C6]"
           >
-            <LogOut className="h-3.5 w-3.5 text-[#ff4d8d]" />
+            <LogOut className="h-3.5 w-3.5 text-[#F58262]" />
             <span className="hidden md:inline">Verlassen</span>
           </button>
         </div>
       </div>
 
-      {/* Klares Pause-Banner im Neo-Brutalism-Kontrast */}
+      {/* Sanftes Pause-Banner */}
       {isPaused && roomState.activeGameId && (
-        <div className="border-t-2 border-black bg-[#fbbf24] px-3 py-2 text-[#0b0d12] sm:px-4">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 text-xs font-black sm:text-sm">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 uppercase tracking-wide">
+        <div className="border-t border-[#F5C963]/30 bg-[#F5C963]/15 px-4 py-2.5 backdrop-blur-md">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#F8F6FF] sm:text-sm">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#F5C963]">
                 <Pause className="h-4 w-4" />
                 <span>Pause durch Host</span>
               </span>
               {frozenSeconds !== null && (
-                <span className="nb-badge nb-badge-dark font-mono text-[11px]">
+                <span className="rounded-full border border-white/15 bg-black/20 px-2.5 py-0.5 font-mono text-xs text-[#F8F6FF]">
                   Timer eingefroren bei {frozenSeconds}s
                 </span>
               )}
@@ -219,7 +182,7 @@ export function TopBar({
               <button
                 type="button"
                 onClick={onTogglePause}
-                className="nb-btn nb-btn-lime px-3 py-1 text-xs"
+                className="nb-btn nb-btn-cyan px-3.5 py-1.5 text-xs"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
                 <span>Spiel fortsetzen</span>

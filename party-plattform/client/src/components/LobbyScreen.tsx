@@ -1,4 +1,4 @@
-﻿import { FormEvent, useState } from 'react';
+﻿import { CSSProperties, FormEvent, ReactNode, useEffect, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -15,6 +15,7 @@ import {
   SlidersHorizontal,
   Trophy,
   Users,
+  X,
 } from 'lucide-react';
 import {
   ActionResult,
@@ -80,6 +81,170 @@ interface LobbyScreenProps {
   onRandomizeCodenamesTeams: () => void;
 }
 
+type GameCategory = 'all' | 'bluff' | 'words' | 'teams-quiz';
+
+interface GameVisualMeta {
+  icon: string;
+  categories: Exclude<GameCategory, 'all'>[];
+  iconBg: string;
+  iconBorder: string;
+  hoverBorder: string;
+  hoverTopBorder: string;
+  hoverGlow: string;
+  titleHover: string;
+}
+
+const CATEGORY_FILTERS: { id: GameCategory; label: string }[] = [
+  { id: 'all', label: 'Alle' },
+  { id: 'bluff', label: 'Bluff & Raten' },
+  { id: 'words', label: 'W\u00f6rter' },
+  { id: 'teams-quiz', label: 'Teams & Quiz' },
+];
+
+const GAME_VISUALS: Record<GameId, GameVisualMeta> = {
+  'bluff-pool': {
+    icon: '\u{1F3AD}',
+    categories: ['bluff'],
+    iconBg: 'linear-gradient(135deg, rgba(167, 139, 250, 0.34), rgba(124, 58, 237, 0.18))',
+    iconBorder: 'rgba(182, 157, 248, 0.42)',
+    hoverBorder: 'rgba(182, 157, 248, 0.56)',
+    hoverTopBorder: 'rgba(221, 214, 254, 0.72)',
+    hoverGlow: 'rgba(167, 139, 250, 0.24)',
+    titleHover: '#DDD6FE',
+  },
+  chameleon: {
+    icon: '\u{1F98E}',
+    categories: ['bluff'],
+    iconBg: 'linear-gradient(135deg, rgba(245, 130, 98, 0.34), rgba(234, 88, 12, 0.16))',
+    iconBorder: 'rgba(245, 130, 98, 0.44)',
+    hoverBorder: 'rgba(245, 130, 98, 0.58)',
+    hoverTopBorder: 'rgba(255, 194, 176, 0.74)',
+    hoverGlow: 'rgba(245, 130, 98, 0.24)',
+    titleHover: '#FFC2B0',
+  },
+  'question-imposter': {
+    icon: '\u{2753}',
+    categories: ['bluff'],
+    iconBg: 'linear-gradient(135deg, rgba(251, 113, 133, 0.32), rgba(245, 130, 98, 0.18))',
+    iconBorder: 'rgba(251, 146, 130, 0.44)',
+    hoverBorder: 'rgba(251, 133, 118, 0.58)',
+    hoverTopBorder: 'rgba(254, 202, 202, 0.74)',
+    hoverGlow: 'rgba(251, 113, 133, 0.23)',
+    titleHover: '#FECACA',
+  },
+  wavelength: {
+    icon: '\u{1F30A}',
+    categories: ['bluff', 'teams-quiz'],
+    iconBg: 'linear-gradient(135deg, rgba(100, 181, 246, 0.34), rgba(56, 189, 248, 0.16))',
+    iconBorder: 'rgba(100, 181, 246, 0.44)',
+    hoverBorder: 'rgba(100, 181, 246, 0.58)',
+    hoverTopBorder: 'rgba(186, 230, 253, 0.74)',
+    hoverGlow: 'rgba(100, 181, 246, 0.24)',
+    titleHover: '#BAE6FD',
+  },
+  codenames: {
+    icon: '\u{1F575}\u{FE0F}',
+    categories: ['words', 'teams-quiz'],
+    iconBg: 'linear-gradient(135deg, rgba(245, 185, 66, 0.34), rgba(217, 119, 6, 0.18))',
+    iconBorder: 'rgba(245, 198, 92, 0.46)',
+    hoverBorder: 'rgba(245, 198, 92, 0.6)',
+    hoverTopBorder: 'rgba(253, 230, 138, 0.76)',
+    hoverGlow: 'rgba(245, 185, 66, 0.24)',
+    titleHover: '#FDE68A',
+  },
+  'quiz-duell': {
+    icon: '\u{26A1}',
+    categories: ['teams-quiz'],
+    iconBg: 'linear-gradient(135deg, rgba(245, 201, 99, 0.34), rgba(234, 179, 8, 0.16))',
+    iconBorder: 'rgba(245, 201, 99, 0.45)',
+    hoverBorder: 'rgba(245, 201, 99, 0.58)',
+    hoverTopBorder: 'rgba(254, 240, 138, 0.76)',
+    hoverGlow: 'rgba(245, 201, 99, 0.24)',
+    titleHover: '#FEF08A',
+  },
+  pantomime: {
+    icon: '\u{1F64C}',
+    categories: ['bluff', 'teams-quiz'],
+    iconBg: 'linear-gradient(135deg, rgba(244, 143, 177, 0.34), rgba(245, 130, 98, 0.18))',
+    iconBorder: 'rgba(244, 143, 177, 0.44)',
+    hoverBorder: 'rgba(244, 143, 177, 0.58)',
+    hoverTopBorder: 'rgba(251, 207, 232, 0.74)',
+    hoverGlow: 'rgba(244, 143, 177, 0.23)',
+    titleHover: '#FBCFE8',
+  },
+  'higher-lower': {
+    icon: '\u{1F4C8}',
+    categories: ['bluff', 'teams-quiz'],
+    iconBg: 'linear-gradient(135deg, rgba(84, 198, 190, 0.34), rgba(16, 185, 129, 0.16))',
+    iconBorder: 'rgba(84, 198, 190, 0.44)',
+    hoverBorder: 'rgba(84, 198, 190, 0.58)',
+    hoverTopBorder: 'rgba(167, 243, 208, 0.74)',
+    hoverGlow: 'rgba(84, 198, 190, 0.24)',
+    titleHover: '#A7F3D0',
+  },
+  worldle: {
+    icon: '\u{1F30D}',
+    categories: ['bluff'],
+    iconBg: 'linear-gradient(135deg, rgba(45, 212, 191, 0.34), rgba(14, 165, 233, 0.16))',
+    iconBorder: 'rgba(56, 217, 192, 0.44)',
+    hoverBorder: 'rgba(56, 217, 192, 0.58)',
+    hoverTopBorder: 'rgba(153, 246, 228, 0.74)',
+    hoverGlow: 'rgba(45, 212, 191, 0.24)',
+    titleHover: '#99F6E4',
+  },
+  'stadt-land-fluss': {
+    icon: '\u{270F}\u{FE0F}',
+    categories: ['words'],
+    iconBg: 'linear-gradient(135deg, rgba(251, 146, 60, 0.34), rgba(234, 88, 12, 0.16))',
+    iconBorder: 'rgba(251, 146, 60, 0.44)',
+    hoverBorder: 'rgba(251, 146, 60, 0.58)',
+    hoverTopBorder: 'rgba(254, 215, 170, 0.74)',
+    hoverGlow: 'rgba(251, 146, 60, 0.24)',
+    titleHover: '#FED7AA',
+  },
+  tabu: {
+    icon: '\u{1F910}',
+    categories: ['words', 'teams-quiz'],
+    iconBg: 'linear-gradient(135deg, rgba(244, 114, 182, 0.34), rgba(219, 39, 119, 0.16))',
+    iconBorder: 'rgba(244, 114, 182, 0.44)',
+    hoverBorder: 'rgba(244, 114, 182, 0.58)',
+    hoverTopBorder: 'rgba(251, 207, 232, 0.74)',
+    hoverGlow: 'rgba(244, 114, 182, 0.24)',
+    titleHover: '#FBCFE8',
+  },
+  'just-one': {
+    icon: '\u{1F4A1}',
+    categories: ['words', 'teams-quiz'],
+    iconBg: 'linear-gradient(135deg, rgba(163, 230, 53, 0.3), rgba(84, 198, 190, 0.18))',
+    iconBorder: 'rgba(154, 230, 120, 0.44)',
+    hoverBorder: 'rgba(154, 230, 120, 0.58)',
+    hoverTopBorder: 'rgba(217, 249, 157, 0.74)',
+    hoverGlow: 'rgba(163, 230, 53, 0.22)',
+    titleHover: '#D9F99D',
+  },
+  wordle: {
+    icon: '\u{1F524}',
+    categories: ['words'],
+    iconBg: 'linear-gradient(135deg, rgba(74, 222, 128, 0.32), rgba(52, 211, 153, 0.16))',
+    iconBorder: 'rgba(74, 222, 128, 0.44)',
+    hoverBorder: 'rgba(74, 222, 128, 0.58)',
+    hoverTopBorder: 'rgba(187, 247, 208, 0.74)',
+    hoverGlow: 'rgba(74, 222, 128, 0.22)',
+    titleHover: '#BBF7D0',
+  },
+};
+
+const FALLBACK_VISUAL: GameVisualMeta = {
+  icon: '\u{1F3AE}',
+  categories: ['bluff'],
+  iconBg: 'linear-gradient(135deg, rgba(245, 130, 98, 0.3), rgba(182, 157, 248, 0.16))',
+  iconBorder: 'rgba(255, 255, 255, 0.22)',
+  hoverBorder: 'rgba(245, 130, 98, 0.55)',
+  hoverTopBorder: 'rgba(255, 194, 176, 0.72)',
+  hoverGlow: 'rgba(245, 130, 98, 0.22)',
+  titleHover: '#FFC2B0',
+};
+
 const THEME_OPTIONS: { value: ChameleonTheme; label: string }[] = [
   { value: 'normal', label: 'Normal' },
   { value: 'anime', label: 'Anime' },
@@ -107,32 +272,57 @@ const GEO_DIFFICULTY_OPTIONS: { value: WorldleDifficulty; label: string }[] = [
 function ThemeSelector({
   value,
   disabled,
-  activeClass,
   onChange,
 }: {
   value: ChameleonTheme;
   disabled: boolean;
-  activeClass: string;
   onChange: (theme: ChameleonTheme) => void;
 }) {
   return (
-    <div className="grid grid-cols-3 gap-1.5">
+    <div className="grid grid-cols-3 gap-2">
       {THEME_OPTIONS.map((opt) => (
         <button
           key={opt.value}
           type="button"
           disabled={disabled}
           onClick={() => onChange(opt.value)}
-          className={`rounded-lg border-2 px-2 py-1.5 text-xs font-extrabold transition ${
+          className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
             value === opt.value
-              ? `${activeClass} border-black shadow-[2px_2px_0_#000]`
-              : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#22d3ee] hover:text-white'
-          } disabled:cursor-default`}
+              ? 'border-[#54C6BE]/60 bg-[#54C6BE] text-[#12292D] shadow-sm'
+              : 'border-white/12 bg-white/6 text-[#C5C0E0] hover:border-white/25 hover:bg-white/10 hover:text-[#F8F6FF]'
+          } disabled:cursor-default disabled:opacity-75`}
         >
           {opt.label}
         </button>
       ))}
     </div>
+  );
+}
+
+function OptionPillButton({
+  active,
+  disabled,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  disabled: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className={`rounded-xl border px-2.5 py-2 font-mono text-xs font-bold transition ${
+        active
+          ? 'border-[#54C6BE]/60 bg-[#54C6BE] text-[#12292D] shadow-sm'
+          : 'border-white/12 bg-white/6 text-[#C5C0E0] hover:border-white/25 hover:bg-white/10 hover:text-[#F8F6FF]'
+      } disabled:cursor-default disabled:opacity-75`}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -164,6 +354,19 @@ export function LobbyScreen({
   const [pinSuccess, setPinSuccess] = useState<string | null>(null);
   const [pinSubmitting, setPinSubmitting] = useState(false);
   const [inviteCopied, setInviteCopied] = useState(false);
+  const [selectedGameId, setSelectedGameId] = useState<GameId | null>(null);
+  const [activeCategory, setActiveCategory] = useState<GameCategory>('all');
+
+  useEffect(() => {
+    if (!selectedGameId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedGameId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedGameId]);
 
   const isHost = roomState.hostId === roomState.myPlayerId;
   const isRanked = roomState.matchMode === 'ranked';
@@ -206,6 +409,18 @@ export function LobbyScreen({
     (p) => !p.isSpectator && cnAssignments[p.id]?.team === 'blue'
   );
 
+  const selectedGame = selectedGameId
+    ? roomState.availableGames.find((g) => g.id === selectedGameId) ?? null
+    : null;
+
+  const filteredGames =
+    activeCategory === 'all'
+      ? roomState.availableGames
+      : roomState.availableGames.filter((game) => {
+          const visual = GAME_VISUALS[game.id] ?? FALLBACK_VISUAL;
+          return visual.categories.includes(activeCategory);
+        });
+
   const handleCopyInviteLink = async () => {
     const inviteUrl = `${window.location.origin}?room=${roomState.roomCode}`;
     try {
@@ -213,7 +428,6 @@ export function LobbyScreen({
       setInviteCopied(true);
       setTimeout(() => setInviteCopied(false), 1800);
     } catch {
-      // Fallback fuer aeltere Browser / unsichere HTTP-Kontexte im lokalen WLAN
       try {
         const temp = document.createElement('textarea');
         temp.value = inviteUrl;
@@ -238,9 +452,7 @@ export function LobbyScreen({
     setPinSuccess(null);
 
     if (!/^\d{4}$/.test(pinInput)) {
-      setPinError(
-        'Bitte gib eine 4-stellige PIN (0000\u20139999) ein.'
-      );
+      setPinError('Bitte gib eine 4-stellige PIN (0000\u20139999) ein.');
       return;
     }
 
@@ -251,8 +463,8 @@ export function LobbyScreen({
         setPinInput('');
         setPinSuccess(
           res.data.created
-            ? `Neues Wettkampf-Profil \u201e${res.data.profile.name}\u201c erstellt (1000 Elo)!`
-            : `Profil \u201e${res.data.profile.name}\u201c geladen (${res.data.profile.solo.elo} Elo).`
+            ? `Profil \u201e${res.data.profile.name}\u201c erstellt (1000 Elo).`
+            : `Verifiziert (${res.data.profile.solo.elo} Elo).`
         );
       } else {
         setPinError(res.error ?? 'PIN-Pr\u00fcfung fehlgeschlagen.');
@@ -260,223 +472,189 @@ export function LobbyScreen({
     });
   };
 
+  const getStartStatus = (game: ClientRoomState['availableGames'][number]) => {
+    const effectiveMinPlayers = isRanked
+      ? Math.max(2, game.minPlayers)
+      : game.minPlayers;
+    const enoughPlayers = connectedCount >= effectiveMinPlayers;
+    const canStart =
+      isHost && game.implemented && enoughPlayers && allRankedReady;
+
+    let startLabel = 'Spiel starten';
+    if (!game.implemented) {
+      startLabel = 'Bald verf\u00fcgbar';
+    } else if (!enoughPlayers) {
+      startLabel = `Min. ${effectiveMinPlayers} Spieler`;
+    } else if (!allRankedReady) {
+      startLabel = 'PINs fehlen';
+    }
+
+    return { effectiveMinPlayers, enoughPlayers, canStart, startLabel };
+  };
+
   return (
-    <main className="mx-auto max-w-5xl px-3 py-5 sm:px-4 sm:py-6">
-      <div
-        className={`transition ${
-          isRanked
-            ? 'nb-card nb-card-amber bg-[#121622] p-3.5 sm:p-5'
-            : ''
-        }`}
-      >
-        {error && (
-          <div className="nb-alert-box mb-5 text-sm">
-            {error}
-          </div>
-        )}
+    <main className="mx-auto max-w-6xl px-4 py-6">
+      {error && !selectedGame && (
+        <div className="nb-alert-box mb-5 text-sm font-medium">{error}</div>
+      )}
 
-        {/* Modus-Leiste: Locker vs. Wettkampf (Ranked) */}
-        <div
-          className={`nb-card mb-5 flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center ${
-            isRanked ? 'nb-card-amber bg-[#1a1c26]' : 'bg-[#141925]'
-          }`}
-        >
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`nb-badge ${
-                  isRanked ? 'nb-badge-amber' : 'nb-badge-cyan'
-                }`}
-              >
-                <Trophy className="h-3 w-3" />
-                <span>{isRanked ? 'RANKED' : 'LOCKER'}</span>
-              </span>
-              <span className="text-sm font-black text-white sm:text-base">
-                {isRanked ? 'Wettkampf (Ranked) aktiv' : 'Lockerer Spieleabend'}
-              </span>
-            </div>
-            <p className="mt-1.5 text-xs text-slate-300">
-              {isRanked
-                ? 'Abgeschlossene Matches flie\u00dfen automatisch ins dauerhafte Elo-Ranking ein. Alle aktiven Spieler ben\u00f6tigen ihre 4-stellige PIN.'
-                : 'Kein Elo, keine PIN \u2013 einfach direkt drauflos spielen.'}
-            </p>
-          </div>
-
-          <div className="grid w-full shrink-0 grid-cols-2 gap-2 rounded-xl border-2 border-[#33405c] bg-[#0f131d] p-1.5 sm:w-auto">
-            <button
-              type="button"
-              disabled={!isHost}
-              onClick={() => onSetMatchMode('locker')}
-              className={`nb-btn px-3.5 py-2 text-xs ${
-                !isRanked ? 'nb-btn-cyan' : 'nb-btn-dark text-slate-300'
-              }`}
-            >
-              Locker
-            </button>
-            <button
-              type="button"
-              disabled={!isHost}
-              onClick={() => onSetMatchMode('ranked')}
-              className={`nb-btn px-3.5 py-2 text-xs ${
-                isRanked ? 'nb-btn-amber' : 'nb-btn-dark text-amber-200'
-              }`}
-            >
-              <Trophy className="h-3.5 w-3.5" />
-              <span>Wettkampf</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Kompakte PIN-Verifizierung im Wettkampf-Modus */}
-        {isRanked && myPlayer && (
-          <div
-            className={`nb-card mb-6 p-4 ${
-              isMySpectator
-                ? 'nb-card-cyan bg-[#111a26]'
-                : myPlayer.rankedVerified
-                ? 'nb-card-lime bg-[#131d19]'
-                : 'nb-card-amber bg-[#1c1a16]'
-            }`}
-          >
-            {isMySpectator ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-sky-200">
-                <span className="inline-flex items-center gap-2">
-                  <Eye className="h-4 w-4 text-[#22d3ee]" />
-                  <span>
-                    Du bist als Zuschauer dabei &ndash; f&uuml;r Zuschauer ist
-                    keine Wettkampf-PIN erforderlich.
-                  </span>
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        {/* Linke Spalte (Sticky): Raumcode, Modus, Inline-PIN, Zuschauer & Spielerliste */}
+        <aside className="space-y-4 lg:sticky lg:top-20 lg:col-span-4">
+          <div className="nb-card space-y-4 rounded-2xl p-5">
+            {/* Raumcode + Link kopieren */}
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/20 px-3.5 py-2.5">
+              <div className="min-w-0">
+                <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#C5C0E0]">
+                  Raum-Code
+                </span>
+                <span className="font-mono text-lg font-extrabold tracking-widest text-[#F8F6FF]">
+                  {roomState.roomCode}
                 </span>
               </div>
-            ) : myPlayer.rankedVerified ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <div className="flex items-center gap-2 font-extrabold text-[#d4ff2a]">
-                  <ShieldCheck className="h-5 w-5 shrink-0" />
-                  <span>
-                    Dein Wettkampf-Profil &bdquo;{myPlayer.name}&ldquo; ist
-                    verifiziert!
-                  </span>
-                </div>
-                {myPlayer.soloElo !== null && (
-                  <span className="nb-badge nb-badge-amber font-mono text-xs">
-                    Solo-Elo: {myPlayer.soloElo}
-                  </span>
-                )}
-              </div>
-            ) : (
-              <form
-                onSubmit={handlePinSubmit}
-                className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+
+              <button
+                type="button"
+                onClick={handleCopyInviteLink}
+                className={`nb-btn shrink-0 px-3 py-1.5 text-xs ${
+                  inviteCopied ? 'nb-btn-cyan' : 'nb-btn-dark'
+                }`}
               >
-                <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 text-sm font-black text-[#fbbf24]">
-                    <KeyRound className="h-4 w-4 shrink-0" />
-                    <span>
-                      4-stellige PIN f&uuml;r &bdquo;{myPlayer.name}&ldquo;
-                      best&auml;tigen
-                    </span>
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-300">
-                    Neuer Name? Deine gew&auml;hlte PIN legt dein Profil an.
-                    Bekannter Name? Gib deine bestehende PIN ein.
-                  </p>
-                </div>
+                {inviteCopied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Kopiert!</span>
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="h-3.5 w-3.5 text-[#54C6BE]" />
+                    <span>Link kopieren</span>
+                  </>
+                )}
+              </button>
+            </div>
 
-                <div className="flex w-full items-center gap-2 sm:w-auto">
-                  <input
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={4}
-                    placeholder="0000"
-                    value={pinInput}
-                    onChange={(e) => {
-                      setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4));
-                      setPinError(null);
-                    }}
-                    className="nb-input flex-1 border-[#fbbf24] py-2 text-center font-mono text-base font-black tracking-widest sm:w-28 sm:flex-none"
-                  />
-                  <button
-                    type="submit"
-                    disabled={pinSubmitting || pinInput.length !== 4}
-                    className="nb-btn nb-btn-amber shrink-0 px-4 py-2.5 text-xs"
-                  >
-                    {pinSubmitting ? 'Pr\u00fcft\u2026' : 'Best\u00e4tigen'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {pinError && (
-              <p className="mt-2.5 text-xs font-extrabold text-[#ff4d8d]">
-                {pinError}
-              </p>
-            )}
-            {pinSuccess && (
-              <p className="mt-2.5 text-xs font-extrabold text-[#d4ff2a]">
-                {pinSuccess}
-              </p>
-            )}
-
-            {unverifiedConnected.length > 0 && (
-              <p className="mt-3 border-t-2 border-[#33405c] pt-2.5 text-xs text-amber-200">
-                Warten auf PIN-Verifizierung:{' '}
-                <strong className="text-white">
-                  {unverifiedConnected.map((p) => p.name).join(', ')}
-                </strong>
-              </p>
-            )}
-          </div>
-        )}
-
-        <div className="grid gap-6 lg:grid-cols-12">
-          {/* Linke Spalte: Raumcode, Zuschauer-Schalter, Spielerliste & Scoreboard */}
-          <section className="space-y-4 lg:col-span-4">
-            <div
-              className={`nb-card p-4 sm:p-5 ${
-                isRanked ? 'nb-card-amber' : ''
-              }`}
-            >
-              {/* Einladungs-Karte: Raumcode + Link kopieren */}
-              <div className="nb-card nb-card-cyan mb-4 flex flex-wrap items-center justify-between gap-2 bg-[#0f1522] p-3">
-                <div className="min-w-0">
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-[#22d3ee]">
-                    Raum-Code
-                  </span>
-                  <span className="font-mono text-lg font-black tracking-widest text-white">
-                    {roomState.roomCode}
-                  </span>
-                </div>
-
+            {/* Kompakter Locker / Wettkampf-Umschalter */}
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-white/10 bg-black/20 p-1">
                 <button
                   type="button"
-                  onClick={handleCopyInviteLink}
-                  className={`nb-btn shrink-0 px-3 py-1.5 text-xs ${
-                    inviteCopied ? 'nb-btn-lime' : 'nb-btn-cyan'
-                  }`}
+                  disabled={!isHost}
+                  onClick={() => onSetMatchMode('locker')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                    !isRanked
+                      ? 'bg-[#54C6BE] text-[#12292D] shadow-sm'
+                      : 'text-[#C5C0E0] hover:text-[#F8F6FF]'
+                  } disabled:cursor-default`}
                 >
-                  {inviteCopied ? (
-                    <>
-                      <Check className="h-3.5 w-3.5" />
-                      <span>Kopiert!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Link2 className="h-3.5 w-3.5" />
-                      <span>Link kopieren</span>
-                    </>
-                  )}
+                  Locker
+                </button>
+                <button
+                  type="button"
+                  disabled={!isHost}
+                  onClick={() => onSetMatchMode('ranked')}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                    isRanked
+                      ? 'bg-[#F5C963] text-[#2A210F] shadow-sm'
+                      : 'text-[#C5C0E0] hover:text-[#FAE19E]'
+                  } disabled:cursor-default`}
+                >
+                  <Trophy className="h-3 w-3" />
+                  <span>Wettkampf</span>
                 </button>
               </div>
+              <p className="text-[11px] leading-relaxed text-[#C5C0E0]/85">
+                {isRanked
+                  ? 'Ranked aktiv: Matches z\u00e4hlen f\u00fcrs Elo-Ranking (4-stellige PIN n\u00f6tig).'
+                  : 'Lockerer Abend ohne Elo und ohne PIN.'}
+              </p>
+            </div>
 
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Users className="h-5 w-5 text-[#22d3ee]" />
-                  <h2 className="font-black text-white">
+            {/* Kompakte Inline-PIN-Verifizierung direkt in der Sidebar */}
+            {isRanked && myPlayer && (
+              <div className="rounded-xl border border-[#F5C963]/30 bg-[#F5C963]/10 p-3 text-xs">
+                {isMySpectator ? (
+                  <p className="flex items-center gap-1.5 font-medium text-[#9BE8E2]">
+                    <Eye className="h-3.5 w-3.5 shrink-0" />
+                    <span>Als Zuschauer brauchst du keine PIN.</span>
+                  </p>
+                ) : myPlayer.rankedVerified ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#9BE8E2]">
+                      <ShieldCheck className="h-4 w-4 text-[#54C6BE]" />
+                      <span>PIN best&auml;tigt</span>
+                    </span>
+                    {myPlayer.soloElo !== null && (
+                      <span className="font-mono font-bold text-[#F5C963]">
+                        {myPlayer.soloElo} Elo
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <form onSubmit={handlePinSubmit} className="space-y-2">
+                    <div className="flex items-center gap-1.5 font-semibold text-[#FAE19E]">
+                      <KeyRound className="h-3.5 w-3.5 shrink-0 text-[#F5C963]" />
+                      <span>4-stellige PIN f&uuml;r {myPlayer.name}</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        maxLength={4}
+                        placeholder="0000"
+                        value={pinInput}
+                        onChange={(e) => {
+                          setPinInput(
+                            e.target.value.replace(/\D/g, '').slice(0, 4)
+                          );
+                          setPinError(null);
+                        }}
+                        className="nb-input flex-1 py-1.5 text-center font-mono text-sm font-bold tracking-widest"
+                      />
+                      <button
+                        type="submit"
+                        disabled={pinSubmitting || pinInput.length !== 4}
+                        className="nb-btn nb-btn-amber shrink-0 px-3 py-1.5 text-xs"
+                      >
+                        {pinSubmitting ? '\u2026' : 'OK'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {pinError && (
+                  <p className="mt-1.5 text-[11px] font-medium text-[#FFC2B0]">
+                    {pinError}
+                  </p>
+                )}
+                {pinSuccess && (
+                  <p className="mt-1.5 text-[11px] font-medium text-[#9BE8E2]">
+                    {pinSuccess}
+                  </p>
+                )}
+
+                {unverifiedConnected.length > 0 && (
+                  <p className="mt-2 border-t border-white/10 pt-2 text-[11px] text-[#FAE19E]/90">
+                    PIN fehlt noch:{' '}
+                    <strong className="text-[#F8F6FF]">
+                      {unverifiedConnected.map((p) => p.name).join(', ')}
+                    </strong>
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Spieler-Header + Reset */}
+            <div className="border-t border-white/10 pt-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Users className="h-4 w-4 text-[#64B5F6]" />
+                  <h2 className="text-sm font-bold text-[#F8F6FF]">
                     Spieler ({roomState.players.length}/10)
                   </h2>
                   {spectatorCount > 0 && (
-                    <span className="nb-badge nb-badge-cyan">
-                      <Eye className="h-3 w-3" />
+                    <span className="nb-badge nb-badge-cyan px-2 py-0.5 text-[10px]">
+                      <Eye className="h-2.5 w-2.5" />
                       <span>{spectatorCount}</span>
                     </span>
                   )}
@@ -487,9 +665,9 @@ export function LobbyScreen({
                     type="button"
                     onClick={onResetScores}
                     title="Gesamtpunkte auf 0 setzen"
-                    className="nb-btn nb-btn-dark px-2.5 py-1 text-xs"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-white/6 px-2 py-1 text-[11px] font-semibold text-[#C5C0E0] transition hover:bg-white/12 hover:text-[#F8F6FF]"
                   >
-                    <RotateCcw className="h-3.5 w-3.5 text-[#fbbf24]" />
+                    <RotateCcw className="h-3 w-3" />
                     <span>Reset</span>
                   </button>
                 )}
@@ -500,35 +678,35 @@ export function LobbyScreen({
                   type="button"
                   disabled={!onToggleSpectator}
                   onClick={() => onToggleSpectator?.()}
-                  className={`nb-btn mb-4 w-full py-2 text-xs ${
-                    isMySpectator ? 'nb-btn-lime' : 'nb-btn-dark text-[#22d3ee]'
+                  className={`nb-btn mb-3 w-full py-2 text-xs ${
+                    isMySpectator ? 'nb-btn-cyan' : 'nb-btn-dark'
                   }`}
                 >
                   {isMySpectator ? (
                     <>
                       <Play className="h-3.5 w-3.5 fill-current" />
-                      <span>Mitspielen (Zuschauen beenden)</span>
+                      <span>Mitspielen</span>
                     </>
                   ) : (
                     <>
-                      <Eye className="h-3.5 w-3.5" />
-                      <span>Zuschauen</span>
+                      <Eye className="h-3.5 w-3.5 text-[#54C6BE]" />
+                      <span>Als Zuschauer pausieren</span>
                     </>
                   )}
                 </button>
               )}
 
-              <ul className="space-y-2.5">
+              <ul className="space-y-2">
                 {sortedPlayers.map((player, idx) => {
                   const isMe = player.id === roomState.myPlayerId;
                   return (
                     <li
                       key={player.id}
-                      className={`flex items-center justify-between gap-2 rounded-xl border-2 px-3 py-2.5 shadow-[3px_3px_0_#000] ${
+                      className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 transition ${
                         isMe
-                          ? 'border-[#22d3ee] bg-[#162133]'
-                          : 'border-[#33405c] bg-[#0f131d]'
-                      } ${player.isSpectator ? 'opacity-85' : ''}`}
+                          ? 'border-[#54C6BE]/40 bg-[#54C6BE]/10'
+                          : 'border-white/10 bg-black/20'
+                      } ${player.isSpectator ? 'opacity-75' : ''}`}
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <PlayerAvatar
@@ -542,23 +720,23 @@ export function LobbyScreen({
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span
-                              className={`h-2.5 w-2.5 shrink-0 rounded-full border border-black ${
+                              className={`h-2 w-2 shrink-0 rounded-full ${
                                 player.connected
-                                  ? 'bg-[#d4ff2a]'
-                                  : 'bg-slate-600'
+                                  ? 'bg-[#54C6BE]'
+                                  : 'bg-white/25'
                               }`}
                             />
-                            <span className="truncate font-extrabold text-white">
+                            <span className="truncate text-sm font-semibold text-[#F8F6FF]">
                               {player.name}
                               {isMe && (
-                                <span className="ml-1 text-xs font-bold text-[#22d3ee]">
+                                <span className="ml-1 text-xs font-normal text-[#9BE8E2]">
                                   (Du)
                                 </span>
                               )}
                             </span>
                           </div>
 
-                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <div className="mt-1 flex flex-wrap items-center gap-1">
                             {player.isHost && (
                               <span className="nb-badge nb-badge-amber px-1.5 py-0.5 text-[10px]">
                                 <Crown className="h-2.5 w-2.5" />
@@ -575,14 +753,14 @@ export function LobbyScreen({
                               <span
                                 className={`nb-badge px-1.5 py-0.5 text-[10px] ${
                                   player.rankedVerified
-                                    ? 'nb-badge-lime'
+                                    ? 'nb-badge-cyan'
                                     : 'nb-badge-coral'
                                 }`}
                               >
                                 {player.rankedVerified ? (
                                   <>
                                     <CheckCircle2 className="h-2.5 w-2.5" />
-                                    <span>PIN OK</span>
+                                    <span>PIN</span>
                                   </>
                                 ) : (
                                   <>
@@ -593,7 +771,7 @@ export function LobbyScreen({
                               </span>
                             )}
                             {player.soloElo !== null && (
-                              <span className="nb-badge nb-badge-dark px-1.5 py-0.5 font-mono text-[10px]">
+                              <span className="font-mono text-[10px] font-semibold text-[#C5C0E0]/85">
                                 {player.soloElo} Elo
                               </span>
                             )}
@@ -601,9 +779,9 @@ export function LobbyScreen({
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#33405c] bg-[#141925] px-2 py-1 font-mono text-sm font-black text-white">
+                      <div className="flex shrink-0 items-center gap-1 rounded-lg bg-white/8 px-2 py-1 font-mono text-xs font-bold text-[#F8F6FF]">
                         {idx === 0 && player.score > 0 && (
-                          <Trophy className="h-3.5 w-3.5 text-[#fbbf24]" />
+                          <Trophy className="h-3 w-3 text-[#F5C963]" />
                         )}
                         <span>{player.score}</span>
                       </div>
@@ -611,837 +789,897 @@ export function LobbyScreen({
                   );
                 })}
               </ul>
-
-              <p className="mt-4 text-xs text-slate-400">
-                Schicke den Einladungslink einfach in den Discord-Chat. Punkte
-                werden &uuml;ber alle Minispiele gesammelt.
-              </p>
             </div>
-          </section>
+          </div>
+        </aside>
 
-          {/* Rechte Spalte: Spielauswahl + Einstellungen */}
-          <section className="lg:col-span-8">
-            <div className="mb-4">
-              <h2 className="text-xl font-black tracking-tight text-white">
+        {/* Rechte Spalte: Kategorie-Filter-Pills & Kompakte Spielkarten im 2-3er Grid */}
+        <section className="lg:col-span-8">
+          <div className="mb-3.5 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-xl font-extrabold tracking-tight text-[#F8F6FF]">
                 Minispiel w&auml;hlen
               </h2>
-              <p className="text-sm text-slate-300">
+              <p className="mt-0.5 text-sm text-[#C5C0E0]">
                 {isHost
-                  ? 'Du bist der Host. W\u00e4hle ein Spiel und passe ggf. die Optionen an.'
-                  : 'Warte darauf, dass der Host ein Minispiel startet (bei Codenames kannst du schon dein Team w\u00e4hlen).'}
+                  ? 'Klicke auf ein Spiel f\u00fcr Einstellungen, Teams und Start.'
+                  : 'Warte auf den Host \u2013 f\u00fcr Codenames-Teams oder Infos kannst du jede Karte anklicken.'}
               </p>
             </div>
+          </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              {roomState.availableGames.map((game) => {
-                const effectiveMinPlayers = isRanked
-                  ? Math.max(2, game.minPlayers)
-                  : game.minPlayers;
-                const enoughPlayers = connectedCount >= effectiveMinPlayers;
-                const canStart =
-                  isHost && game.implemented && enoughPlayers && allRankedReady;
-                const isCodenames = game.id === 'codenames';
+          {/* Unaufdringliche Kategorie-Filter-Pills */}
+          <div className="mb-4 flex flex-wrap items-center gap-1.5">
+            {CATEGORY_FILTERS.map((cat) => {
+              const active = activeCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                    active
+                      ? 'border-[#54C6BE]/55 bg-[#54C6BE]/20 text-[#9BE8E2] shadow-sm'
+                      : 'border-white/10 bg-white/5 text-[#C5C0E0] hover:border-white/20 hover:bg-white/10 hover:text-[#F8F6FF]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
 
-                let startLabel = 'Starten';
-                if (!game.implemented) {
-                  startLabel = 'Bald verf\u00fcgbar';
-                } else if (!enoughPlayers) {
-                  startLabel = `Min. ${effectiveMinPlayers} Spieler`;
-                } else if (!allRankedReady) {
-                  startLabel = 'PINs fehlen';
-                }
+          <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+            {filteredGames.map((game) => {
+              const effectiveMinPlayers = isRanked
+                ? Math.max(2, game.minPlayers)
+                : game.minPlayers;
+              const visual = GAME_VISUALS[game.id] ?? FALLBACK_VISUAL;
 
-                return (
-                  <div
-                    key={game.id}
-                    className={`nb-card flex flex-col justify-between p-4 transition sm:p-5 ${
-                      isCodenames ? 'sm:col-span-2' : ''
-                    } ${
-                      game.implemented
-                        ? isRanked
-                          ? 'border-[#fbbf24] bg-[#141925]'
-                          : 'border-[#33405c] bg-[#141925] hover:border-[#22d3ee]'
-                        : 'border-[#252f46] bg-[#10141f] opacity-60'
-                    }`}
-                  >
-                    <div>
-                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-lg font-black text-white">
-                          {game.name}
-                        </h3>
-                        {game.implemented ? (
-                          <span className="nb-badge nb-badge-lime">
-                            Bereit
-                          </span>
-                        ) : (
-                          <span className="nb-badge nb-badge-dark">
-                            <Lock className="h-3 w-3" />
-                            <span>Folgt</span>
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm text-slate-300">{game.tagline}</p>
+              const cardStyle = {
+                '--game-border-hover': visual.hoverBorder,
+                '--game-border-top-hover': visual.hoverTopBorder,
+                '--game-glow': visual.hoverGlow,
+                '--game-title-hover': visual.titleHover,
+              } as CSSProperties;
 
-                      {/* Lobby-Einstellungen: Imposter */}
-                      {game.id === 'chameleon' && (
-                        <div className="mt-4 space-y-3 rounded-xl border-2 border-[#2a3650] bg-[#0f131d] p-3">
-                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300">
-                            <SlidersHorizontal className="h-3.5 w-3.5 text-[#22d3ee]" />
-                            <span>Einstellungen</span>
-                          </div>
-                          <ThemeSelector
-                            value={chamSettings.theme}
-                            disabled={!isHost}
-                            activeClass="bg-[#22d3ee] text-[#0b0d12]"
-                            onChange={(theme) =>
-                              onUpdateChameleonSettings({ theme })
-                            }
-                          />
-                          <div className="flex items-center justify-between gap-2 pt-0.5">
-                            <span className="text-xs font-semibold text-slate-300">
-                              Letzte Chance (Wort erraten)
-                            </span>
-                            <button
-                              type="button"
-                              disabled={!isHost}
-                              onClick={() =>
-                                onUpdateChameleonSettings({
-                                  lastChance: !chamSettings.lastChance,
-                                })
-                              }
-                              className={`nb-badge cursor-pointer px-2.5 py-0.5 text-xs ${
-                                chamSettings.lastChance
-                                  ? 'nb-badge-lime'
-                                  : 'nb-badge-dark'
-                              } disabled:cursor-default`}
-                            >
-                              {chamSettings.lastChance ? 'An' : 'Aus'}
-                            </button>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Lobby-Einstellungen: Fragen-Imposter */}
-                      {game.id === 'question-imposter' && (
-                        <div className="mt-4 space-y-2.5 rounded-xl border-2 border-[#2a3650] bg-[#0f131d] p-3">
-                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300">
-                            <SlidersHorizontal className="h-3.5 w-3.5 text-[#a78bfa]" />
-                            <span>Fragenpaket</span>
-                          </div>
-                          <ThemeSelector
-                            value={qiSettings.theme}
-                            disabled={!isHost}
-                            activeClass="bg-[#a78bfa] text-[#0b0d12]"
-                            onChange={(theme) =>
-                              onUpdateQuestionImposterSettings({ theme })
-                            }
-                          />
-                        </div>
-                      )}
-
-                      {/* Lobby-Einstellungen: Wavelength */}
-                      {game.id === 'wavelength' && (
-                        <div className="mt-4 space-y-3 rounded-xl border-2 border-[#2a3650] bg-[#0f131d] p-3">
-                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300">
-                            <SlidersHorizontal className="h-3.5 w-3.5 text-[#22d3ee]" />
-                            <span>Einstellungen</span>
-                          </div>
-                          <ThemeSelector
-                            value={wlSettings.theme}
-                            disabled={!isHost}
-                            activeClass="bg-[#22d3ee] text-[#0b0d12]"
-                            onChange={(theme) =>
-                              onUpdateWavelengthSettings({ theme })
-                            }
-                          />
-                          <div className="grid grid-cols-4 gap-1.5">
-                            {WAVELENGTH_ROUND_OPTIONS.map((count) => (
-                              <button
-                                key={count}
-                                type="button"
-                                disabled={!isHost}
-                                onClick={() =>
-                                  onUpdateWavelengthSettings({ rounds: count })
-                                }
-                                className={`rounded-lg border-2 px-2 py-1.5 font-mono text-xs font-extrabold transition ${
-                                  wlSettings.rounds === count
-                                    ? 'border-black bg-[#22d3ee] text-[#0b0d12] shadow-[2px_2px_0_#000]'
-                                    : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#22d3ee]'
-                                } disabled:cursor-default`}
-                              >
-                                {count} R.
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Lobby-Einstellungen: Quiz-Duell */}
-                      {game.id === 'quiz-duell' && (
-                        <div className="mt-4 space-y-3 rounded-xl border-2 border-[#2a3650] bg-[#0f131d] p-3">
-                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300">
-                            <SlidersHorizontal className="h-3.5 w-3.5 text-[#fbbf24]" />
-                            <span>Einstellungen</span>
-                          </div>
-                          <ThemeSelector
-                            value={qdSettings.theme}
-                            disabled={!isHost}
-                            activeClass="bg-[#fbbf24] text-[#0b0d12]"
-                            onChange={(theme) =>
-                              onUpdateQuizDuellSettings({ theme })
-                            }
-                          />
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {QUIZ_ROUND_OPTIONS.map((count) => (
-                              <button
-                                key={count}
-                                type="button"
-                                disabled={!isHost}
-                                onClick={() =>
-                                  onUpdateQuizDuellSettings({ rounds: count })
-                                }
-                                className={`rounded-lg border-2 px-2 py-1.5 font-mono text-xs font-extrabold transition ${
-                                  qdSettings.rounds === count
-                                    ? 'border-black bg-[#fbbf24] text-[#0b0d12] shadow-[2px_2px_0_#000]'
-                                    : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#fbbf24]'
-                                } disabled:cursor-default`}
-                              >
-                                {count} Fragen
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Lobby-Einstellungen: Pantomime */}
-                      {game.id === 'pantomime' && (
-                        <div className="mt-4 space-y-3 rounded-xl border-2 border-[#2a3650] bg-[#0f131d] p-3">
-                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300">
-                            <SlidersHorizontal className="h-3.5 w-3.5 text-[#ff4d8d]" />
-                            <span>Einstellungen</span>
-                          </div>
-                          <ThemeSelector
-                            value={pmSettings.theme}
-                            disabled={!isHost}
-                            activeClass="bg-[#ff4d8d] text-[#0b0d12]"
-                            onChange={(theme) =>
-                              onUpdatePantomimeSettings({ theme })
-                            }
-                          />
-                          <div className="grid grid-cols-2 gap-2">
-                            <div>
-                              <span className="mb-1 block text-[11px] font-semibold text-slate-400">
-                                Zeit pro Zug
-                              </span>
-                              <div className="grid grid-cols-3 gap-1">
-                                {SECONDS_OPTIONS.map((sec) => (
-                                  <button
-                                    key={sec}
-                                    type="button"
-                                    disabled={!isHost}
-                                    onClick={() =>
-                                      onUpdatePantomimeSettings({
-                                        roundSeconds: sec,
-                                      })
-                                    }
-                                    className={`rounded-lg border-2 px-1 py-1.5 font-mono text-xs font-extrabold transition ${
-                                      pmSettings.roundSeconds === sec
-                                        ? 'border-black bg-[#ff4d8d] text-[#0b0d12] shadow-[2px_2px_0_#000]'
-                                        : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#ff4d8d]'
-                                    } disabled:cursor-default`}
-                                  >
-                                    {sec}s
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                            <div>
-                              <span className="mb-1 block text-[11px] font-semibold text-slate-400">
-                                &Uuml;berspringen
-                              </span>
-                              <div className="grid grid-cols-3 gap-1">
-                                {PANTOMIME_SKIP_OPTIONS.map((skips) => (
-                                  <button
-                                    key={skips}
-                                    type="button"
-                                    disabled={!isHost}
-                                    onClick={() =>
-                                      onUpdatePantomimeSettings({
-                                        skipsAllowed: skips,
-                                      })
-                                    }
-                                    className={`rounded-lg border-2 px-1 py-1.5 font-mono text-xs font-extrabold transition ${
-                                      pmSettings.skipsAllowed === skips
-                                        ? 'border-black bg-[#ff4d8d] text-[#0b0d12] shadow-[2px_2px_0_#000]'
-                                        : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#ff4d8d]'
-                                    } disabled:cursor-default`}
-                                  >
-                                    {skips}&times;
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Lobby-Einstellungen: Higher/Lower */}
-                      {game.id === 'higher-lower' && (
-                        <div className="mt-4 space-y-3 rounded-xl border-2 border-[#2a3650] bg-[#0f131d] p-3">
-                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300">
-                            <SlidersHorizontal className="h-3.5 w-3.5 text-[#22d3ee]" />
-                            <span>Einstellungen</span>
-                          </div>
-                          <ThemeSelector
-                            value={hlSettings.theme}
-                            disabled={!isHost}
-                            activeClass="bg-[#22d3ee] text-[#0b0d12]"
-                            onChange={(theme) =>
-                              onUpdateHigherLowerSettings({ theme })
-                            }
-                          />
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {HIGHER_LOWER_ROUND_OPTIONS.map((count) => (
-                              <button
-                                key={count}
-                                type="button"
-                                disabled={!isHost}
-                                onClick={() =>
-                                  onUpdateHigherLowerSettings({ rounds: count })
-                                }
-                                className={`rounded-lg border-2 px-2 py-1.5 font-mono text-xs font-extrabold transition ${
-                                  hlSettings.rounds === count
-                                    ? 'border-black bg-[#22d3ee] text-[#0b0d12] shadow-[2px_2px_0_#000]'
-                                    : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#22d3ee]'
-                                } disabled:cursor-default`}
-                              >
-                                {count} Runden
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Lobby-Einstellungen: Geo-Raten */}
-                      {game.id === 'worldle' && (
-                        <div className="mt-4 space-y-3 rounded-xl border-2 border-[#2a3650] bg-[#0f131d] p-3">
-                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300">
-                            <SlidersHorizontal className="h-3.5 w-3.5 text-[#d4ff2a]" />
-                            <span>Einstellungen</span>
-                          </div>
-                          <div className="grid grid-cols-2 gap-1.5">
-                            {GEO_DIFFICULTY_OPTIONS.map((opt) => (
-                              <button
-                                key={opt.value}
-                                type="button"
-                                disabled={!isHost}
-                                onClick={() =>
-                                  onUpdateWorldleSettings({
-                                    difficulty: opt.value,
-                                  })
-                                }
-                                className={`rounded-lg border-2 px-2 py-1.5 text-xs font-extrabold transition ${
-                                  geoSettings.difficulty === opt.value
-                                    ? 'border-black bg-[#d4ff2a] text-[#0b0d12] shadow-[2px_2px_0_#000]'
-                                    : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#d4ff2a]'
-                                } disabled:cursor-default`}
-                              >
-                                {opt.label}
-                              </button>
-                            ))}
-                          </div>
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {ROUNDS_3_5_8.map((count) => (
-                              <button
-                                key={count}
-                                type="button"
-                                disabled={!isHost}
-                                onClick={() =>
-                                  onUpdateWorldleSettings({ rounds: count })
-                                }
-                                className={`rounded-lg border-2 px-2 py-1.5 font-mono text-xs font-extrabold transition ${
-                                  geoSettings.rounds === count
-                                    ? 'border-black bg-[#d4ff2a] text-[#0b0d12] shadow-[2px_2px_0_#000]'
-                                    : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#d4ff2a]'
-                                } disabled:cursor-default`}
-                              >
-                                {count} L&auml;nder
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Lobby-Einstellungen: Stadt, Land, Fluss */}
-                      {game.id === 'stadt-land-fluss' && (
-                        <div className="mt-4 space-y-3 rounded-xl border-2 border-[#2a3650] bg-[#0f131d] p-3">
-                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300">
-                            <SlidersHorizontal className="h-3.5 w-3.5 text-[#22d3ee]" />
-                            <span>Einstellungen</span>
-                          </div>
-                          <ThemeSelector
-                            value={slfSettings.theme}
-                            disabled={!isHost}
-                            activeClass="bg-[#22d3ee] text-[#0b0d12]"
-                            onChange={(theme) =>
-                              onUpdateStadtLandFlussSettings({ theme })
-                            }
-                          />
-                          <div className="grid grid-cols-2 gap-2">
-                            <div>
-                              <span className="mb-1 block text-[11px] font-semibold text-slate-400">
-                                Buchstaben
-                              </span>
-                              <div className="grid grid-cols-3 gap-1">
-                                {ROUNDS_3_5_8.map((count) => (
-                                  <button
-                                    key={count}
-                                    type="button"
-                                    disabled={!isHost}
-                                    onClick={() =>
-                                      onUpdateStadtLandFlussSettings({
-                                        rounds: count,
-                                      })
-                                    }
-                                    className={`rounded-lg border-2 px-1 py-1.5 font-mono text-xs font-extrabold transition ${
-                                      slfSettings.rounds === count
-                                        ? 'border-black bg-[#22d3ee] text-[#0b0d12] shadow-[2px_2px_0_#000]'
-                                        : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#22d3ee]'
-                                    } disabled:cursor-default`}
-                                  >
-                                    {count}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                            <div>
-                              <span className="mb-1 block text-[11px] font-semibold text-slate-400">
-                                Zeit / Runde
-                              </span>
-                              <div className="grid grid-cols-3 gap-1">
-                                {SECONDS_OPTIONS.map((sec) => (
-                                  <button
-                                    key={sec}
-                                    type="button"
-                                    disabled={!isHost}
-                                    onClick={() =>
-                                      onUpdateStadtLandFlussSettings({
-                                        roundSeconds: sec,
-                                      })
-                                    }
-                                    className={`rounded-lg border-2 px-1 py-1.5 font-mono text-xs font-extrabold transition ${
-                                      slfSettings.roundSeconds === sec
-                                        ? 'border-black bg-[#22d3ee] text-[#0b0d12] shadow-[2px_2px_0_#000]'
-                                        : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#22d3ee]'
-                                    } disabled:cursor-default`}
-                                  >
-                                    {sec}s
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Lobby-Einstellungen: Tabu */}
-                      {game.id === 'tabu' && (
-                        <div className="mt-4 space-y-3 rounded-xl border-2 border-[#2a3650] bg-[#0f131d] p-3">
-                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300">
-                            <SlidersHorizontal className="h-3.5 w-3.5 text-[#fbbf24]" />
-                            <span>Einstellungen</span>
-                          </div>
-                          <ThemeSelector
-                            value={tbSettings.theme}
-                            disabled={!isHost}
-                            activeClass="bg-[#fbbf24] text-[#0b0d12]"
-                            onChange={(theme) => onUpdateTabuSettings({ theme })}
-                          />
-                          <div>
-                            <span className="mb-1.5 block text-xs font-semibold text-slate-400">
-                              Zeit pro Erkl&auml;rer-Zug
-                            </span>
-                            <div className="grid grid-cols-3 gap-1.5">
-                              {SECONDS_OPTIONS.map((sec) => (
-                                <button
-                                  key={sec}
-                                  type="button"
-                                  disabled={!isHost}
-                                  onClick={() =>
-                                    onUpdateTabuSettings({ roundSeconds: sec })
-                                  }
-                                  className={`rounded-lg border-2 px-2 py-1.5 font-mono text-xs font-extrabold transition ${
-                                    tbSettings.roundSeconds === sec
-                                      ? 'border-black bg-[#fbbf24] text-[#0b0d12] shadow-[2px_2px_0_#000]'
-                                      : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#fbbf24]'
-                                  } disabled:cursor-default`}
-                                >
-                                  {sec}s
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Lobby-Einstellungen: Just One */}
-                      {game.id === 'just-one' && (
-                        <div className="mt-4 space-y-3 rounded-xl border-2 border-[#2a3650] bg-[#0f131d] p-3">
-                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300">
-                            <SlidersHorizontal className="h-3.5 w-3.5 text-[#d4ff2a]" />
-                            <span>Einstellungen</span>
-                          </div>
-                          <ThemeSelector
-                            value={joSettings.theme}
-                            disabled={!isHost}
-                            activeClass="bg-[#d4ff2a] text-[#0b0d12]"
-                            onChange={(theme) =>
-                              onUpdateJustOneSettings({ theme })
-                            }
-                          />
-                          <div>
-                            <span className="mb-1.5 block text-xs font-semibold text-slate-400">
-                              Anzahl Karten
-                            </span>
-                            <div className="grid grid-cols-4 gap-1.5">
-                              {JUST_ONE_ROUND_OPTIONS.map((count) => (
-                                <button
-                                  key={count}
-                                  type="button"
-                                  disabled={!isHost}
-                                  onClick={() =>
-                                    onUpdateJustOneSettings({ rounds: count })
-                                  }
-                                  className={`rounded-lg border-2 px-2 py-1.5 font-mono text-xs font-extrabold transition ${
-                                    joSettings.rounds === count
-                                      ? 'border-black bg-[#d4ff2a] text-[#0b0d12] shadow-[2px_2px_0_#000]'
-                                      : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#d4ff2a]'
-                                  } disabled:cursor-default`}
-                                >
-                                  {count}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Lobby-Einstellungen: Wordle */}
-                      {game.id === 'wordle' && (
-                        <div className="mt-4 space-y-3 rounded-xl border-2 border-[#2a3650] bg-[#0f131d] p-3">
-                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300">
-                            <SlidersHorizontal className="h-3.5 w-3.5 text-[#d4ff2a]" />
-                            <span>Einstellungen</span>
-                          </div>
-                          <ThemeSelector
-                            value={wordleSettings.theme}
-                            disabled={!isHost}
-                            activeClass="bg-[#d4ff2a] text-[#0b0d12]"
-                            onChange={(theme) =>
-                              onUpdateWordleSettings({ theme })
-                            }
-                          />
-                          <div>
-                            <span className="mb-1 block text-[11px] font-semibold text-slate-400">
-                              Wortl&auml;nge
-                            </span>
-                            <div className="grid grid-cols-3 gap-1.5">
-                              {WORDLE_LENGTH_OPTIONS.map((opt) => (
-                                <button
-                                  key={String(opt.value)}
-                                  type="button"
-                                  disabled={!isHost}
-                                  onClick={() =>
-                                    onUpdateWordleSettings({
-                                      wordLength: opt.value,
-                                    })
-                                  }
-                                  className={`rounded-lg border-2 px-2 py-1.5 text-xs font-extrabold transition ${
-                                    wordleSettings.wordLength === opt.value
-                                      ? 'border-black bg-[#d4ff2a] text-[#0b0d12] shadow-[2px_2px_0_#000]'
-                                      : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#d4ff2a]'
-                                  } disabled:cursor-default`}
-                                >
-                                  {opt.label}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                          <div>
-                            <span className="mb-1 block text-[11px] font-semibold text-slate-400">
-                              Runden
-                            </span>
-                            <div className="grid grid-cols-3 gap-1.5">
-                              {WORDLE_ROUND_OPTIONS.map((count) => (
-                                <button
-                                  key={count}
-                                  type="button"
-                                  disabled={!isHost}
-                                  onClick={() =>
-                                    onUpdateWordleSettings({ rounds: count })
-                                  }
-                                  className={`rounded-lg border-2 px-2 py-1.5 font-mono text-xs font-extrabold transition ${
-                                    wordleSettings.rounds === count
-                                      ? 'border-black bg-[#d4ff2a] text-[#0b0d12] shadow-[2px_2px_0_#000]'
-                                      : 'border-[#2e3a54] bg-[#141925] text-slate-300 hover:border-[#d4ff2a]'
-                                  } disabled:cursor-default`}
-                                >
-                                  {count} Runden
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Lobby-Einstellungen + Team-/Rollenwahl: Codenames */}
-                      {isCodenames && (
-                        <div className="mt-4 space-y-4 rounded-xl border-2 border-[#2a3650] bg-[#0f131d] p-3.5 sm:p-4">
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300">
-                              <SlidersHorizontal className="h-3.5 w-3.5 text-[#ff4d8d]" />
-                              <span>Einstellungen &amp; Teams</span>
-                            </div>
-
-                            {isHost && (
-                              <button
-                                type="button"
-                                onClick={onRandomizeCodenamesTeams}
-                                className="nb-btn nb-btn-dark px-3 py-1.5 text-xs"
-                              >
-                                <Shuffle className="h-3.5 w-3.5 text-[#22d3ee]" />
-                                <span>Zuf&auml;llig mischen</span>
-                              </button>
-                            )}
-                          </div>
-
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <div>
-                              <span className="mb-1.5 block text-xs font-semibold text-slate-400">
-                                Wortpaket
-                              </span>
-                              <ThemeSelector
-                                value={cnSettings.theme}
-                                disabled={!isHost}
-                                activeClass="bg-[#ff4d8d] text-[#0b0d12]"
-                                onChange={(theme) =>
-                                  onUpdateCodenamesSettings({ theme })
-                                }
-                              />
-                            </div>
-
-                            <div className="flex items-center justify-between rounded-xl border-2 border-[#2e3a54] bg-[#141925] px-3 py-2">
-                              <span className="text-xs font-bold text-slate-200">
-                                Schwarzer Attent&auml;ter
-                              </span>
-                              <button
-                                type="button"
-                                disabled={!isHost}
-                                onClick={() =>
-                                  onUpdateCodenamesSettings({
-                                    assassinEnabled: !cnSettings.assassinEnabled,
-                                  })
-                                }
-                                className={`nb-badge cursor-pointer px-2.5 py-0.5 text-xs ${
-                                  cnSettings.assassinEnabled
-                                    ? 'nb-badge-lime'
-                                    : 'nb-badge-dark'
-                                } disabled:cursor-default`}
-                              >
-                                {cnSettings.assassinEnabled ? 'An' : 'Aus'}
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <div className="space-y-2 rounded-xl border-2 border-[#ff4d8d] bg-[#1d1220] p-3 shadow-[3px_3px_0_#000]">
-                              <p className="text-xs font-black uppercase tracking-wider text-[#ff73a5]">
-                                Team Rot ({redMembers.length})
-                              </p>
-                              <div className="space-y-1.5">
-                                {redMembers.length > 0 ? (
-                                  redMembers.map((p) => {
-                                    const role = cnAssignments[p.id]?.role;
-                                    return (
-                                      <div
-                                        key={p.id}
-                                        className="flex items-center justify-between rounded-lg border border-[#3a253f] bg-[#0f131d] px-2.5 py-1.5 text-xs"
-                                      >
-                                        <span className="truncate font-bold text-white">
-                                          {p.name}
-                                        </span>
-                                        <span
-                                          className={`inline-flex shrink-0 items-center gap-1 font-extrabold ${
-                                            role === 'spymaster'
-                                              ? 'text-[#fbbf24]'
-                                              : 'text-slate-300'
-                                          }`}
-                                        >
-                                          {role === 'spymaster' ? (
-                                            <>
-                                              <Eye className="h-3 w-3" /> Chef
-                                            </>
-                                          ) : (
-                                            <>
-                                              <Search className="h-3 w-3" />{' '}
-                                              Ermittler
-                                            </>
-                                          )}
-                                        </span>
-                                      </div>
-                                    );
-                                  })
-                                ) : (
-                                  <p className="text-xs text-slate-400">
-                                    Noch leer
-                                  </p>
-                                )}
-                              </div>
-                              <div className="grid grid-cols-2 gap-1.5 pt-1">
-                                <button
-                                  type="button"
-                                  disabled={isMySpectator}
-                                  onClick={() =>
-                                    onSetCodenamesAssignment('red', 'spymaster')
-                                  }
-                                  className={`nb-btn px-2 py-1.5 text-[11px] ${
-                                    myCnAssign?.team === 'red' &&
-                                    myCnAssign?.role === 'spymaster'
-                                      ? 'nb-btn-coral'
-                                      : 'nb-btn-dark text-[#ff73a5]'
-                                  }`}
-                                >
-                                  Als Chef
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={isMySpectator}
-                                  onClick={() =>
-                                    onSetCodenamesAssignment('red', 'operative')
-                                  }
-                                  className={`nb-btn px-2 py-1.5 text-[11px] ${
-                                    myCnAssign?.team === 'red' &&
-                                    myCnAssign?.role === 'operative'
-                                      ? 'nb-btn-coral'
-                                      : 'nb-btn-dark text-[#ff73a5]'
-                                  }`}
-                                >
-                                  Als Ermittler
-                                </button>
-                              </div>
-                            </div>
-
-                            <div className="space-y-2 rounded-xl border-2 border-[#22d3ee] bg-[#101c28] p-3 shadow-[3px_3px_0_#000]">
-                              <p className="text-xs font-black uppercase tracking-wider text-[#22d3ee]">
-                                Team Blau ({blueMembers.length})
-                              </p>
-                              <div className="space-y-1.5">
-                                {blueMembers.length > 0 ? (
-                                  blueMembers.map((p) => {
-                                    const role = cnAssignments[p.id]?.role;
-                                    return (
-                                      <div
-                                        key={p.id}
-                                        className="flex items-center justify-between rounded-lg border border-[#1f3b4d] bg-[#0f131d] px-2.5 py-1.5 text-xs"
-                                      >
-                                        <span className="truncate font-bold text-white">
-                                          {p.name}
-                                        </span>
-                                        <span
-                                          className={`inline-flex shrink-0 items-center gap-1 font-extrabold ${
-                                            role === 'spymaster'
-                                              ? 'text-[#fbbf24]'
-                                              : 'text-slate-300'
-                                          }`}
-                                        >
-                                          {role === 'spymaster' ? (
-                                            <>
-                                              <Eye className="h-3 w-3" /> Chef
-                                            </>
-                                          ) : (
-                                            <>
-                                              <Search className="h-3 w-3" />{' '}
-                                              Ermittler
-                                            </>
-                                          )}
-                                        </span>
-                                      </div>
-                                    );
-                                  })
-                                ) : (
-                                  <p className="text-xs text-slate-400">
-                                    Noch leer
-                                  </p>
-                                )}
-                              </div>
-                              <div className="grid grid-cols-2 gap-1.5 pt-1">
-                                <button
-                                  type="button"
-                                  disabled={isMySpectator}
-                                  onClick={() =>
-                                    onSetCodenamesAssignment('blue', 'spymaster')
-                                  }
-                                  className={`nb-btn px-2 py-1.5 text-[11px] ${
-                                    myCnAssign?.team === 'blue' &&
-                                    myCnAssign?.role === 'spymaster'
-                                      ? 'nb-btn-cyan'
-                                      : 'nb-btn-dark text-[#22d3ee]'
-                                  }`}
-                                >
-                                  Als Chef
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={isMySpectator}
-                                  onClick={() =>
-                                    onSetCodenamesAssignment('blue', 'operative')
-                                  }
-                                  className={`nb-btn px-2 py-1.5 text-[11px] ${
-                                    myCnAssign?.team === 'blue' &&
-                                    myCnAssign?.role === 'operative'
-                                      ? 'nb-btn-cyan'
-                                      : 'nb-btn-dark text-[#22d3ee]'
-                                  }`}
-                                >
-                                  Als Ermittler
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#263149] pt-4">
-                      <span className="nb-badge nb-badge-dark font-mono text-[11px]">
-                        {effectiveMinPlayers}&ndash;{game.maxPlayers} Spieler
+              return (
+                <button
+                  key={game.id}
+                  type="button"
+                  disabled={!game.implemented}
+                  onClick={() => setSelectedGameId(game.id)}
+                  style={cardStyle}
+                  className={`nb-card party-game-card group flex flex-col justify-between rounded-2xl p-4 text-left ${
+                    game.implemented
+                      ? 'cursor-pointer'
+                      : 'cursor-not-allowed opacity-50'
+                  }`}
+                >
+                  <div>
+                    <div className="mb-3 flex items-start justify-between gap-2">
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          background: visual.iconBg,
+                          borderColor: visual.iconBorder,
+                        }}
+                        className="party-game-icon flex h-11 w-11 items-center justify-center rounded-xl border text-2xl shadow-sm transition-transform duration-200"
+                      >
+                        {visual.icon}
                       </span>
 
-                      {isHost ? (
-                        <button
-                          type="button"
-                          disabled={!canStart}
-                          onClick={() => onStartGame(game.id)}
-                          className={`nb-btn shrink-0 px-4 py-2 text-xs ${
-                            isRanked ? 'nb-btn-amber' : 'nb-btn-lime'
-                          }`}
-                        >
-                          <Play className="h-3.5 w-3.5 fill-current" />
-                          <span>{startLabel}</span>
-                        </button>
-                      ) : (
-                        <span className="text-xs font-bold text-slate-400">
-                          {game.implemented ? 'Host startet' : 'In Arbeit'}
-                        </span>
-                      )}
+                      <span className="rounded-full border border-white/12 bg-black/25 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#C5C0E0]">
+                        {game.implemented
+                          ? `${effectiveMinPlayers}\u2013${game.maxPlayers} Sp.`
+                          : 'Bald'}
+                      </span>
+                    </div>
+
+                    <h3 className="party-game-title text-base font-extrabold text-[#F8F6FF] transition-colors duration-150">
+                      {game.name}
+                    </h3>
+                    <p
+                      title={game.tagline}
+                      className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#C5C0E0]"
+                    >
+                      {game.tagline}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      {/* Zentrales Setup-Modal fuer das ausgewaehlte Minispiel */}
+      {selectedGame && (() => {
+        const { effectiveMinPlayers, canStart, startLabel } =
+          getStartStatus(selectedGame);
+        const visual = GAME_VISUALS[selectedGame.id] ?? FALLBACK_VISUAL;
+        const hasSettings = selectedGame.id !== 'bluff-pool';
+
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#14132C]/75 p-3 backdrop-blur-sm sm:p-5"
+            onClick={() => setSelectedGameId(null)}
+          >
+            <div
+              className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#2D2959]/95 shadow-2xl backdrop-blur-md"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal-Header */}
+              <div className="flex items-start justify-between gap-3 border-b border-white/10 bg-black/15 px-5 py-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      background: visual.iconBg,
+                      borderColor: visual.iconBorder,
+                    }}
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border text-2xl shadow-sm"
+                  >
+                    {visual.icon}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-lg font-extrabold text-[#F8F6FF]">
+                        {selectedGame.name}
+                      </h3>
+                      <span className="nb-badge nb-badge-dark font-mono text-[11px]">
+                        {effectiveMinPlayers}&ndash;{selectedGame.maxPlayers}{' '}
+                        Spieler
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-[#C5C0E0]">
+                      {selectedGame.tagline}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedGameId(null)}
+                  aria-label="Schliessen"
+                  className="nb-btn nb-btn-dark shrink-0 p-2"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Modal-Inhalt: Alle Spiel-Einstellungen */}
+              <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
+                {error && (
+                  <div className="nb-alert-box text-xs font-semibold">
+                    {error}
+                  </div>
+                )}
+
+                {!hasSettings && (
+                  <div className="rounded-xl border border-white/10 bg-white/6 p-4 text-sm text-[#C5C0E0]">
+                    Keine zus&auml;tzlichen Einstellungen n&ouml;tig &ndash;
+                    ihr k&ouml;nnt direkt loslegen!
+                  </div>
+                )}
+
+                {/* Imposter (chameleon) */}
+                {selectedGame.id === 'chameleon' && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#C5C0E0]">
+                        <SlidersHorizontal className="h-3.5 w-3.5 text-[#54C6BE]" />
+                        <span>Wortpaket</span>
+                      </div>
+                      <ThemeSelector
+                        value={chamSettings.theme}
+                        disabled={!isHost}
+                        onChange={(theme) =>
+                          onUpdateChameleonSettings({ theme })
+                        }
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/6 px-4 py-3">
+                      <div>
+                        <p className="text-sm font-semibold text-[#F8F6FF]">
+                          Letzte Chance (Wort erraten)
+                        </p>
+                        <p className="text-xs text-[#C5C0E0]">
+                          Der enttarnte Imposter darf noch einmal das geheime
+                          Wort tippen.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={!isHost}
+                        onClick={() =>
+                          onUpdateChameleonSettings({
+                            lastChance: !chamSettings.lastChance,
+                          })
+                        }
+                        className={`nb-btn shrink-0 px-3.5 py-1.5 text-xs ${
+                          chamSettings.lastChance
+                            ? 'nb-btn-cyan'
+                            : 'nb-btn-dark'
+                        }`}
+                      >
+                        {chamSettings.lastChance ? 'An' : 'Aus'}
+                      </button>
                     </div>
                   </div>
-                );
-              })}
+                )}
+
+                {/* Fragen-Imposter */}
+                {selectedGame.id === 'question-imposter' && (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#C5C0E0]">
+                      <SlidersHorizontal className="h-3.5 w-3.5 text-[#54C6BE]" />
+                      <span>Fragenpaket</span>
+                    </div>
+                    <ThemeSelector
+                      value={qiSettings.theme}
+                      disabled={!isHost}
+                      onChange={(theme) =>
+                        onUpdateQuestionImposterSettings({ theme })
+                      }
+                    />
+                  </div>
+                )}
+
+                {/* Wavelength */}
+                {selectedGame.id === 'wavelength' && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Themenpaket
+                      </span>
+                      <ThemeSelector
+                        value={wlSettings.theme}
+                        disabled={!isHost}
+                        onChange={(theme) =>
+                          onUpdateWavelengthSettings({ theme })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Anzahl Runden
+                      </span>
+                      <div className="grid grid-cols-4 gap-2">
+                        {WAVELENGTH_ROUND_OPTIONS.map((count) => (
+                          <OptionPillButton
+                            key={count}
+                            active={wlSettings.rounds === count}
+                            disabled={!isHost}
+                            onClick={() =>
+                              onUpdateWavelengthSettings({ rounds: count })
+                            }
+                          >
+                            {count} R.
+                          </OptionPillButton>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Quiz-Duell */}
+                {selectedGame.id === 'quiz-duell' && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Fragenpaket
+                      </span>
+                      <ThemeSelector
+                        value={qdSettings.theme}
+                        disabled={!isHost}
+                        onChange={(theme) =>
+                          onUpdateQuizDuellSettings({ theme })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Anzahl Fragen
+                      </span>
+                      <div className="grid grid-cols-3 gap-2">
+                        {QUIZ_ROUND_OPTIONS.map((count) => (
+                          <OptionPillButton
+                            key={count}
+                            active={qdSettings.rounds === count}
+                            disabled={!isHost}
+                            onClick={() =>
+                              onUpdateQuizDuellSettings({ rounds: count })
+                            }
+                          >
+                            {count} Fragen
+                          </OptionPillButton>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Pantomime */}
+                {selectedGame.id === 'pantomime' && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Begriffspaket
+                      </span>
+                      <ThemeSelector
+                        value={pmSettings.theme}
+                        disabled={!isHost}
+                        onChange={(theme) =>
+                          onUpdatePantomimeSettings({ theme })
+                        }
+                      />
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <span className="block text-xs font-bold text-[#C5C0E0]">
+                          Zeit pro Zug
+                        </span>
+                        <div className="grid grid-cols-3 gap-2">
+                          {SECONDS_OPTIONS.map((sec) => (
+                            <OptionPillButton
+                              key={sec}
+                              active={pmSettings.roundSeconds === sec}
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdatePantomimeSettings({ roundSeconds: sec })
+                              }
+                            >
+                              {sec}s
+                            </OptionPillButton>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <span className="block text-xs font-bold text-[#C5C0E0]">
+                          &Uuml;berspringen
+                        </span>
+                        <div className="grid grid-cols-3 gap-2">
+                          {PANTOMIME_SKIP_OPTIONS.map((skips) => (
+                            <OptionPillButton
+                              key={skips}
+                              active={pmSettings.skipsAllowed === skips}
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdatePantomimeSettings({
+                                  skipsAllowed: skips,
+                                })
+                              }
+                            >
+                              {skips}&times;
+                            </OptionPillButton>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Higher/Lower */}
+                {selectedGame.id === 'higher-lower' && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Themenpaket
+                      </span>
+                      <ThemeSelector
+                        value={hlSettings.theme}
+                        disabled={!isHost}
+                        onChange={(theme) =>
+                          onUpdateHigherLowerSettings({ theme })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Anzahl Runden
+                      </span>
+                      <div className="grid grid-cols-3 gap-2">
+                        {HIGHER_LOWER_ROUND_OPTIONS.map((count) => (
+                          <OptionPillButton
+                            key={count}
+                            active={hlSettings.rounds === count}
+                            disabled={!isHost}
+                            onClick={() =>
+                              onUpdateHigherLowerSettings({ rounds: count })
+                            }
+                          >
+                            {count} Runden
+                          </OptionPillButton>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Geo-Raten (worldle) */}
+                {selectedGame.id === 'worldle' && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Schwierigkeit
+                      </span>
+                      <div className="grid grid-cols-2 gap-2">
+                        {GEO_DIFFICULTY_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            disabled={!isHost}
+                            onClick={() =>
+                              onUpdateWorldleSettings({ difficulty: opt.value })
+                            }
+                            className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                              geoSettings.difficulty === opt.value
+                                ? 'border-[#54C6BE]/60 bg-[#54C6BE] text-[#12292D]'
+                                : 'border-white/12 bg-white/6 text-[#C5C0E0] hover:bg-white/10 hover:text-[#F8F6FF]'
+                            } disabled:cursor-default disabled:opacity-75`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Anzahl L&auml;nder
+                      </span>
+                      <div className="grid grid-cols-3 gap-2">
+                        {ROUNDS_3_5_8.map((count) => (
+                          <OptionPillButton
+                            key={count}
+                            active={geoSettings.rounds === count}
+                            disabled={!isHost}
+                            onClick={() =>
+                              onUpdateWorldleSettings({ rounds: count })
+                            }
+                          >
+                            {count} L&auml;nder
+                          </OptionPillButton>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Stadt, Land, Fluss */}
+                {selectedGame.id === 'stadt-land-fluss' && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Kategorienpaket
+                      </span>
+                      <ThemeSelector
+                        value={slfSettings.theme}
+                        disabled={!isHost}
+                        onChange={(theme) =>
+                          onUpdateStadtLandFlussSettings({ theme })
+                        }
+                      />
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <span className="block text-xs font-bold text-[#C5C0E0]">
+                          Buchstaben
+                        </span>
+                        <div className="grid grid-cols-3 gap-2">
+                          {ROUNDS_3_5_8.map((count) => (
+                            <OptionPillButton
+                              key={count}
+                              active={slfSettings.rounds === count}
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdateStadtLandFlussSettings({
+                                  rounds: count,
+                                })
+                              }
+                            >
+                              {count}
+                            </OptionPillButton>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <span className="block text-xs font-bold text-[#C5C0E0]">
+                          Zeit / Runde
+                        </span>
+                        <div className="grid grid-cols-3 gap-2">
+                          {SECONDS_OPTIONS.map((sec) => (
+                            <OptionPillButton
+                              key={sec}
+                              active={slfSettings.roundSeconds === sec}
+                              disabled={!isHost}
+                              onClick={() =>
+                                onUpdateStadtLandFlussSettings({
+                                  roundSeconds: sec,
+                                })
+                              }
+                            >
+                              {sec}s
+                            </OptionPillButton>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Tabu */}
+                {selectedGame.id === 'tabu' && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Kartenpaket
+                      </span>
+                      <ThemeSelector
+                        value={tbSettings.theme}
+                        disabled={!isHost}
+                        onChange={(theme) => onUpdateTabuSettings({ theme })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Zeit pro Erkl&auml;rer-Zug
+                      </span>
+                      <div className="grid grid-cols-3 gap-2">
+                        {SECONDS_OPTIONS.map((sec) => (
+                          <OptionPillButton
+                            key={sec}
+                            active={tbSettings.roundSeconds === sec}
+                            disabled={!isHost}
+                            onClick={() =>
+                              onUpdateTabuSettings({ roundSeconds: sec })
+                            }
+                          >
+                            {sec}s
+                          </OptionPillButton>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Just One */}
+                {selectedGame.id === 'just-one' && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Wortpaket
+                      </span>
+                      <ThemeSelector
+                        value={joSettings.theme}
+                        disabled={!isHost}
+                        onChange={(theme) => onUpdateJustOneSettings({ theme })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Anzahl Karten
+                      </span>
+                      <div className="grid grid-cols-4 gap-2">
+                        {JUST_ONE_ROUND_OPTIONS.map((count) => (
+                          <OptionPillButton
+                            key={count}
+                            active={joSettings.rounds === count}
+                            disabled={!isHost}
+                            onClick={() =>
+                              onUpdateJustOneSettings({ rounds: count })
+                            }
+                          >
+                            {count}
+                          </OptionPillButton>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Wordle */}
+                {selectedGame.id === 'wordle' && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Wortpaket
+                      </span>
+                      <ThemeSelector
+                        value={wordleSettings.theme}
+                        disabled={!isHost}
+                        onChange={(theme) => onUpdateWordleSettings({ theme })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Wortl&auml;nge
+                      </span>
+                      <div className="grid grid-cols-3 gap-2">
+                        {WORDLE_LENGTH_OPTIONS.map((opt) => (
+                          <OptionPillButton
+                            key={String(opt.value)}
+                            active={wordleSettings.wordLength === opt.value}
+                            disabled={!isHost}
+                            onClick={() =>
+                              onUpdateWordleSettings({ wordLength: opt.value })
+                            }
+                          >
+                            {opt.label}
+                          </OptionPillButton>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#C5C0E0]">
+                        Runden
+                      </span>
+                      <div className="grid grid-cols-3 gap-2">
+                        {WORDLE_ROUND_OPTIONS.map((count) => (
+                          <OptionPillButton
+                            key={count}
+                            active={wordleSettings.rounds === count}
+                            disabled={!isHost}
+                            onClick={() =>
+                              onUpdateWordleSettings({ rounds: count })
+                            }
+                          >
+                            {count} Runden
+                          </OptionPillButton>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Codenames: Einstellungen + Teams & Rollen */}
+                {selectedGame.id === 'codenames' && (
+                  <div className="space-y-4">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <span className="block text-xs font-bold text-[#C5C0E0]">
+                          Wortpaket
+                        </span>
+                        <ThemeSelector
+                          value={cnSettings.theme}
+                          disabled={!isHost}
+                          onChange={(theme) =>
+                            onUpdateCodenamesSettings({ theme })
+                          }
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/6 px-3.5 py-2.5">
+                        <span className="text-xs font-semibold text-[#F8F6FF]">
+                          Schwarzer Attent&auml;ter
+                        </span>
+                        <button
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() =>
+                            onUpdateCodenamesSettings({
+                              assassinEnabled: !cnSettings.assassinEnabled,
+                            })
+                          }
+                          className={`nb-btn px-3 py-1 text-xs ${
+                            cnSettings.assassinEnabled
+                              ? 'nb-btn-cyan'
+                              : 'nb-btn-dark'
+                          }`}
+                        >
+                          {cnSettings.assassinEnabled ? 'An' : 'Aus'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#C5C0E0]">
+                        Teams &amp; Rollen
+                      </span>
+                      {isHost && (
+                        <button
+                          type="button"
+                          onClick={onRandomizeCodenamesTeams}
+                          className="nb-btn nb-btn-dark px-3 py-1.5 text-xs"
+                        >
+                          <Shuffle className="h-3.5 w-3.5 text-[#54C6BE]" />
+                          <span>Zuf&auml;llig mischen</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {/* Team Rot */}
+                      <div className="space-y-2.5 rounded-xl border border-[#F58262]/35 bg-[#F58262]/10 p-3.5">
+                        <p className="text-xs font-bold uppercase tracking-wider text-[#FFC2B0]">
+                          Team Rot ({redMembers.length})
+                        </p>
+                        <div className="space-y-1.5">
+                          {redMembers.length > 0 ? (
+                            redMembers.map((p) => {
+                              const role = cnAssignments[p.id]?.role;
+                              return (
+                                <div
+                                  key={p.id}
+                                  className="flex items-center justify-between rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs"
+                                >
+                                  <span className="truncate font-semibold text-[#F8F6FF]">
+                                    {p.name}
+                                  </span>
+                                  <span
+                                    className={`inline-flex shrink-0 items-center gap-1 font-semibold ${
+                                      role === 'spymaster'
+                                        ? 'text-[#F5C963]'
+                                        : 'text-[#C5C0E0]'
+                                    }`}
+                                  >
+                                    {role === 'spymaster' ? (
+                                      <>
+                                        <Eye className="h-3 w-3" /> Chef
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Search className="h-3 w-3" /> Ermittler
+                                      </>
+                                    )}
+                                  </span>
+                                </div>
+                              );
+                            })
+                          ) : (
+                            <p className="text-xs text-[#C5C0E0]/70">
+                              Noch leer
+                            </p>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5 pt-1">
+                          <button
+                            type="button"
+                            disabled={isMySpectator}
+                            onClick={() =>
+                              onSetCodenamesAssignment('red', 'spymaster')
+                            }
+                            className={`nb-btn px-2 py-1.5 text-[11px] ${
+                              myCnAssign?.team === 'red' &&
+                              myCnAssign?.role === 'spymaster'
+                                ? 'nb-btn-coral'
+                                : 'nb-btn-dark'
+                            }`}
+                          >
+                            Als Chef
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isMySpectator}
+                            onClick={() =>
+                              onSetCodenamesAssignment('red', 'operative')
+                            }
+                            className={`nb-btn px-2 py-1.5 text-[11px] ${
+                              myCnAssign?.team === 'red' &&
+                              myCnAssign?.role === 'operative'
+                                ? 'nb-btn-coral'
+                                : 'nb-btn-dark'
+                            }`}
+                          >
+                            Als Ermittler
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Team Blau */}
+                      <div className="space-y-2.5 rounded-xl border border-[#64B5F6]/35 bg-[#64B5F6]/10 p-3.5">
+                        <p className="text-xs font-bold uppercase tracking-wider text-[#B6DFFC]">
+                          Team Blau ({blueMembers.length})
+                        </p>
+                        <div className="space-y-1.5">
+                          {blueMembers.length > 0 ? (
+                            blueMembers.map((p) => {
+                              const role = cnAssignments[p.id]?.role;
+                              return (
+                                <div
+                                  key={p.id}
+                                  className="flex items-center justify-between rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs"
+                                >
+                                  <span className="truncate font-semibold text-[#F8F6FF]">
+                                    {p.name}
+                                  </span>
+                                  <span
+                                    className={`inline-flex shrink-0 items-center gap-1 font-semibold ${
+                                      role === 'spymaster'
+                                        ? 'text-[#F5C963]'
+                                        : 'text-[#C5C0E0]'
+                                    }`}
+                                  >
+                                    {role === 'spymaster' ? (
+                                      <>
+                                        <Eye className="h-3 w-3" /> Chef
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Search className="h-3 w-3" /> Ermittler
+                                      </>
+                                    )}
+                                  </span>
+                                </div>
+                              );
+                            })
+                          ) : (
+                            <p className="text-xs text-[#C5C0E0]/70">
+                              Noch leer
+                            </p>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5 pt-1">
+                          <button
+                            type="button"
+                            disabled={isMySpectator}
+                            onClick={() =>
+                              onSetCodenamesAssignment('blue', 'spymaster')
+                            }
+                            className={`nb-btn px-2 py-1.5 text-[11px] ${
+                              myCnAssign?.team === 'blue' &&
+                              myCnAssign?.role === 'spymaster'
+                                ? 'nb-btn-cyan'
+                                : 'nb-btn-dark'
+                            }`}
+                          >
+                            Als Chef
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isMySpectator}
+                            onClick={() =>
+                              onSetCodenamesAssignment('blue', 'operative')
+                            }
+                            className={`nb-btn px-2 py-1.5 text-[11px] ${
+                              myCnAssign?.team === 'blue' &&
+                              myCnAssign?.role === 'operative'
+                                ? 'nb-btn-cyan'
+                                : 'nb-btn-dark'
+                            }`}
+                          >
+                            Als Ermittler
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Modal-Footer */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-black/15 px-5 py-3.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedGameId(null)}
+                  className="nb-btn nb-btn-dark px-4 py-2 text-xs"
+                >
+                  Schlie&szlig;en
+                </button>
+
+                {isHost ? (
+                  <button
+                    type="button"
+                    disabled={!canStart}
+                    onClick={() => onStartGame(selectedGame.id)}
+                    className={`nb-btn px-5 py-2.5 text-sm font-extrabold ${
+                      isRanked ? 'nb-btn-amber' : 'nb-btn-coral'
+                    }`}
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    <span>{startLabel}</span>
+                  </button>
+                ) : (
+                  <span className="text-xs font-medium text-[#C5C0E0]">
+                    Nur der Host kann das Spiel starten.
+                  </span>
+                )}
+              </div>
             </div>
-          </section>
-        </div>
-      </div>
+          </div>
+        );
+      })()}
     </main>
   );
 }

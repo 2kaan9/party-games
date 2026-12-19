@@ -1,5 +1,6 @@
 ﻿import { FormEvent, useEffect, useState } from 'react';
 import { DoorOpen, Link2, PlusCircle, Sparkles } from 'lucide-react';
+import { SoloWarmupButton } from '../solo/SoloWarmupModal';
 
 interface HomeScreenProps {
   initialName: string;
@@ -42,43 +43,46 @@ export function HomeScreen({
   };
 
   return (
-    <div className="nb-home-shell flex min-h-screen items-center justify-center px-4 py-10">
+    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
-          <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Bis zu 10 Spieler · Direkt im Browser</span>
+          <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3.5 py-1 text-xs font-semibold text-[#C5C0E0] backdrop-blur-sm">
+            <Sparkles className="h-3.5 w-3.5 text-[#F5C963]" />
+            <span>Bis zu 10 Spieler &middot; Direkt im Browser</span>
           </div>
-          <h1 className="nb-hero-title text-4xl font-black tracking-tight text-white">
-            Party<span className="text-indigo-400">Box</span>
+
+          <h1 className="text-4xl font-black tracking-tight text-[#F8F6FF] sm:text-5xl">
+            Party<span className="text-[#F58262]">Box</span>
           </h1>
-          <p className="mt-2 text-sm text-slate-400">
-            Erstelle eine Lobby oder tritt per 4-stelligem Raum-Code bei.
+          <p className="mt-2.5 text-sm text-[#C5C0E0]">
+            Erstelle eine gem&uuml;tliche Lobby oder tritt per 4-stelligem
+            Raum-Code bei.
           </p>
         </div>
 
-        <div className="nb-badge nb-badge-cyan nb-invite-box rounded-2xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl">
+        <div className="nb-card rounded-2xl p-6 sm:p-7">
           {isInvited && (
-            <div className="nb-badge nb-badge-cyan nb-invite-box mb-4 flex items-start gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-3 text-sm text-emerald-200">
-              <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+            <div className="nb-invite-box mb-4 flex items-start gap-2.5 text-sm">
+              <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-[#54C6BE]" />
               <span>
                 Du wurdest in Raum{' '}
-                <strong className="font-mono tracking-widest text-white">
+                <strong className="font-mono tracking-widest text-[#F8F6FF]">
                   {normalizedInvite}
                 </strong>{' '}
-                eingeladen – Name eingeben &amp; beitreten.
+                eingeladen &ndash; Name eingeben &amp; beitreten.
               </span>
             </div>
           )}
 
           {!connected && (
-            <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-300">
-              Verbindung zum Spielserver wird hergestellt… Läuft der Backend-Server auf Port 3001?
+            <div className="mb-4 rounded-xl border border-[#F5C963]/35 bg-[#F5C963]/12 px-4 py-2.5 text-xs text-[#FAE19E]">
+              Verbindung zum Spielserver wird hergestellt&hellip; L&auml;uft der
+              Backend-Server auf Port 3001?
             </div>
           )}
 
           {error && (
-            <div className="nb-badge nb-badge-coral nb-alert-box mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300">
+            <div className="nb-alert-box mb-4 text-sm font-medium">
               {error}
             </div>
           )}
@@ -87,7 +91,7 @@ export function HomeScreen({
             <div>
               <label
                 htmlFor="player-name"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#C5C0E0]"
               >
                 Dein Spielername
               </label>
@@ -110,21 +114,21 @@ export function HomeScreen({
                     onJoinRoom(roomCode.trim().toUpperCase(), name.trim());
                   }
                 }}
-                className="nb-input w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-base text-white placeholder-slate-500 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25"
+                className="nb-input py-3 text-base"
               />
             </div>
 
             {isInvited ? (
               <>
                 <form onSubmit={handleJoinSubmit} className="space-y-3">
-                  <div className="flex gap-2">
+                  <div className="flex gap-2.5">
                     <input
                       type="text"
                       maxLength={4}
                       placeholder="CODE"
                       value={roomCode}
                       onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-                      className="nb-input w-32 rounded-xl border border-emerald-500/50 bg-slate-950 px-3 py-3 text-center font-mono text-lg font-bold tracking-widest text-white placeholder-slate-600 uppercase outline-none transition focus:border-emerald-400"
+                      className="nb-input w-28 py-3 text-center font-mono text-lg font-bold tracking-widest uppercase sm:w-32"
                     />
                     <button
                       type="submit"
@@ -133,7 +137,7 @@ export function HomeScreen({
                         name.trim().length < 2 ||
                         roomCode.trim().length !== 4
                       }
-                      className="nb-btn nb-btn-cyan flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="nb-btn nb-btn-coral flex-1 py-3 text-sm"
                     >
                       <DoorOpen className="h-4 w-4" />
                       <span>Raum beitreten</span>
@@ -142,20 +146,20 @@ export function HomeScreen({
                 </form>
 
                 <div className="relative flex items-center py-1">
-                  <div className="flex-grow border-t border-slate-800" />
-                  <span className="mx-3 text-xs font-medium uppercase tracking-wider text-slate-500">
+                  <div className="flex-grow border-t border-white/12" />
+                  <span className="mx-3 text-xs font-medium text-[#C5C0E0]/75">
                     oder eigenen Raum starten
                   </span>
-                  <div className="flex-grow border-t border-slate-800" />
+                  <div className="flex-grow border-t border-white/12" />
                 </div>
 
                 <button
                   type="button"
                   disabled={!connected || name.trim().length < 2}
                   onClick={() => onCreateRoom(name.trim())}
-                  className="nb-btn nb-btn-dark flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-bold text-white transition hover:border-indigo-500/60 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="nb-btn nb-btn-dark w-full py-3 text-sm"
                 >
-                  <PlusCircle className="h-5 w-5" />
+                  <PlusCircle className="h-4 w-4 text-[#54C6BE]" />
                   <span>Neuen Raum erstellen</span>
                 </button>
               </>
@@ -165,28 +169,28 @@ export function HomeScreen({
                   type="button"
                   disabled={!connected || name.trim().length < 2}
                   onClick={() => onCreateRoom(name.trim())}
-                  className="nb-btn nb-btn-lime flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="nb-btn nb-btn-coral w-full py-3.5 text-sm font-extrabold"
                 >
                   <PlusCircle className="h-5 w-5" />
                   <span>Neuen Raum erstellen</span>
                 </button>
 
                 <div className="relative flex items-center py-1">
-                  <div className="flex-grow border-t border-slate-800" />
-                  <span className="mx-3 text-xs font-medium uppercase tracking-wider text-slate-500">
-                    oder beitreten
+                  <div className="flex-grow border-t border-white/12" />
+                  <span className="mx-3 text-xs font-medium text-[#C5C0E0]/75">
+                    oder per Code beitreten
                   </span>
-                  <div className="flex-grow border-t border-slate-800" />
+                  <div className="flex-grow border-t border-white/12" />
                 </div>
 
-                <form onSubmit={handleJoinSubmit} className="flex gap-2">
+                <form onSubmit={handleJoinSubmit} className="flex gap-2.5">
                   <input
                     type="text"
                     maxLength={4}
                     placeholder="CODE"
                     value={roomCode}
                     onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-                    className="nb-input w-32 rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-center font-mono text-lg font-bold tracking-widest text-white placeholder-slate-600 uppercase outline-none transition focus:border-indigo-500"
+                    className="nb-input w-28 py-3 text-center font-mono text-lg font-bold tracking-widest uppercase sm:w-32"
                   />
                   <button
                     type="submit"
@@ -195,7 +199,7 @@ export function HomeScreen({
                       name.trim().length < 2 ||
                       roomCode.trim().length !== 4
                     }
-                    className="nb-btn nb-btn-lime flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-bold text-white transition hover:border-indigo-500/60 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="nb-btn nb-btn-cyan flex-1 py-3 text-sm font-extrabold"
                   >
                     <DoorOpen className="h-4 w-4" />
                     <span>Beitreten</span>
@@ -205,8 +209,11 @@ export function HomeScreen({
             )}
           </div>
         </div>
+
+        <div className="flex items-center justify-center">
+          <SoloWarmupButton variant="floating" />
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
-
