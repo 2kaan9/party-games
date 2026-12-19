@@ -1,7 +1,490 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @layer base {
   body {
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 }
+
+/* === DARK NEO-BRUTALISM START === */
+:root {
+  --nb-bg: #0b0d12;
+  --nb-surface: #141925;
+  --nb-surface-alt: #1b2233;
+  --nb-border: #33405c;
+  --nb-border-strong: #000000;
+  --nb-text: #f3f6fc;
+  --nb-muted: #9aa7c2;
+  --nb-lime: #d4ff2a;
+  --nb-cyan: #22d3ee;
+  --nb-coral: #ff4d8d;
+  --nb-amber: #fbbf24;
+}
+
+html,
+body {
+  background-color: var(--nb-bg);
+  color: var(--nb-text);
+  background-image:
+    radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+    linear-gradient(to right, rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.035) 1px, transparent 1px);
+  background-size: 24px 24px, 96px 96px, 96px 96px;
+  background-position: 0 0, -1px -1px, -1px -1px;
+  background-attachment: fixed;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Layout-Basis in @layer components, damit Tailwind-Spacing/Width-Utilities Vorrang behalten */
+@layer components {
+  .nb-card {
+    border-radius: 1rem;
+    padding: 1.25rem;
+  }
+
+  .nb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: 0.65rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .nb-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 9999px;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+  }
+
+  .nb-input {
+    width: 100%;
+    border-radius: 0.7rem;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+}
+
+/* Neo-Brutalism Oberflaechen, scharfe Rahmen & harte Schlagschatten ohne Blur */
+.nb-card {
+  background-color: var(--nb-surface);
+  border: 2px solid var(--nb-border);
+  box-shadow: 5px 5px 0 #000000;
+}
+
+.nb-card-lime {
+  border-color: var(--nb-lime);
+  box-shadow: 5px 5px 0 var(--nb-lime);
+}
+
+.nb-card-cyan {
+  border-color: var(--nb-cyan);
+  box-shadow: 5px 5px 0 var(--nb-cyan);
+}
+
+.nb-card-coral {
+  border-color: var(--nb-coral);
+  box-shadow: 5px 5px 0 var(--nb-coral);
+}
+
+.nb-card-amber {
+  border-color: var(--nb-amber);
+  box-shadow: 5px 5px 0 var(--nb-amber);
+}
+
+.nb-btn {
+  border: 2px solid var(--nb-border-strong);
+  box-shadow: 3px 3px 0 #000000;
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.nb-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #000000;
+}
+
+.nb-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000000;
+}
+
+.nb-btn:focus-visible {
+  outline: 2px solid var(--nb-cyan);
+  outline-offset: 2px;
+}
+
+.nb-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.nb-btn-lime {
+  background-color: var(--nb-lime);
+  color: #0b0d12;
+  border-color: #000000;
+}
+
+.nb-btn-lime:hover:not(:disabled) {
+  background-color: #e2ff66;
+}
+
+.nb-btn-cyan {
+  background-color: var(--nb-cyan);
+  color: #0b0d12;
+  border-color: #000000;
+}
+
+.nb-btn-cyan:hover:not(:disabled) {
+  background-color: #5ee6fb;
+}
+
+.nb-btn-coral {
+  background-color: var(--nb-coral);
+  color: #0b0d12;
+  border-color: #000000;
+}
+
+.nb-btn-coral:hover:not(:disabled) {
+  background-color: #ff73a5;
+}
+
+.nb-btn-amber {
+  background-color: var(--nb-amber);
+  color: #0b0d12;
+  border-color: #000000;
+}
+
+.nb-btn-amber:hover:not(:disabled) {
+  background-color: #fcd34d;
+}
+
+.nb-btn-dark {
+  background-color: var(--nb-surface-alt);
+  color: var(--nb-text);
+  border-color: #465578;
+}
+
+.nb-btn-dark:hover:not(:disabled) {
+  background-color: #252f46;
+  border-color: var(--nb-cyan);
+}
+
+.nb-badge {
+  border: 2px solid #000000;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.nb-badge-lime {
+  background-color: var(--nb-lime);
+  color: #0b0d12;
+}
+
+.nb-badge-cyan {
+  background-color: var(--nb-cyan);
+  color: #0b0d12;
+}
+
+.nb-badge-coral {
+  background-color: var(--nb-coral);
+  color: #0b0d12;
+}
+
+.nb-badge-amber {
+  background-color: var(--nb-amber);
+  color: #0b0d12;
+}
+
+.nb-badge-dark {
+  background-color: var(--nb-surface-alt);
+  color: var(--nb-text);
+  border-color: #465578;
+}
+
+.nb-input {
+  background-color: #0f131d;
+  color: #ffffff;
+  border: 2px solid #3c4a69;
+  box-shadow: 3px 3px 0 #000000;
+  outline: none;
+  transition: border-color 110ms ease, box-shadow 110ms ease, background-color 110ms ease;
+}
+
+.nb-input::placeholder {
+  color: #6b7a99;
+}
+
+.nb-input:focus {
+  background-color: #131927;
+  border-color: var(--nb-cyan);
+  box-shadow: 4px 4px 0 var(--nb-cyan);
+}
+
+/* Hero-Ueberschrift & Einladungs-Hervorhebung fuer HomeScreen */
+.nb-home-shell {
+  background-color: transparent;
+}
+
+.nb-hero-title {
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  text-shadow: 3px 3px 0 #000000;
+}
+
+.nb-hero-title span {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0.05em 0.35em;
+  border: 2px solid #000000;
+  border-radius: 0.5rem;
+  background-color: var(--nb-lime);
+  color: #0b0d12;
+  text-shadow: none;
+  box-shadow: 4px 4px 0 #000000;
+}
+
+.nb-invite-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.85rem;
+  padding: 0.65rem 1rem;
+  border: 2px solid #000000;
+  background-color: var(--nb-cyan);
+  color: #0b0d12;
+  font-weight: 800;
+  box-shadow: 4px 4px 0 #000000;
+}
+
+.nb-invite-box strong,
+.nb-invite-box code,
+.nb-invite-box span {
+  color: #0b0d12;
+}
+
+.nb-alert-box {
+  border-radius: 0.85rem;
+  padding: 0.65rem 1rem;
+  border: 2px solid #000000;
+  background-color: var(--nb-coral);
+  color: #0b0d12;
+  font-weight: 800;
+  box-shadow: 4px 4px 0 #000000;
+}
+
+/* SoloWarmupButton in TopBar & HomeScreen nahtlos im Neo-Brutalism-Stil */
+.nb-topbar-warmup button,
+.nb-floating-warmup button {
+  background-color: var(--nb-coral);
+  color: #0b0d12;
+  border: 2px solid #000000;
+  border-radius: 0.65rem;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 #000000;
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
+}
+
+.nb-topbar-warmup button svg,
+.nb-floating-warmup button svg {
+  color: #0b0d12;
+}
+
+.nb-topbar-warmup button:hover,
+.nb-floating-warmup button:hover {
+  background-color: #ff73a5;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #000000;
+}
+
+.nb-topbar-warmup button:active,
+.nb-floating-warmup button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000000;
+}
+/* === DARK NEO-BRUTALISM END === */
+
+/* === DARK NEO-BRUTALISM D2 START === */
+:root {
+  --nb-violet: #a78bfa;
+}
+
+.nb-card-violet {
+  border-color: var(--nb-violet);
+  box-shadow: 5px 5px 0 var(--nb-violet);
+}
+
+.nb-btn-violet {
+  background-color: var(--nb-violet);
+  color: #0b0d12;
+  border-color: #000000;
+}
+
+.nb-btn-violet:hover:not(:disabled) {
+  background-color: #c4b5fd;
+}
+
+.nb-badge-violet {
+  background-color: var(--nb-violet);
+  color: #0b0d12;
+}
+
+/* RankingsModal Dark Neo-Brutalism Veredelung (ohne Logik-/Prop-Aenderung) */
+.nb-rankings-modal .nb-rankings-shell {
+  background-color: var(--nb-surface);
+  border: 3px solid #3c4a69;
+  box-shadow: 7px 7px 0 #000000;
+}
+
+.nb-rankings-modal .nb-rankings-subcard {
+  background-color: #101522;
+  border: 2px solid #33405c;
+  box-shadow: 4px 4px 0 #000000;
+}
+
+.nb-rankings-modal .nb-rankings-btn {
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0 #000000;
+  font-weight: 800;
+}
+
+.nb-rankings-modal .nb-rankings-btn[class*="bg-amber-500"]:not([class*="bg-amber-500/"]),
+.nb-rankings-modal .nb-rankings-btn[class*="bg-amber-400"]:not([class*="bg-amber-400/"]) {
+  background-color: var(--nb-amber);
+  color: #0b0d12;
+  border-color: #000000;
+}
+
+.nb-rankings-modal .nb-rankings-btn[class*="bg-indigo-600"]:not([class*="bg-indigo-600/"]),
+.nb-rankings-modal .nb-rankings-btn[class*="bg-indigo-500"]:not([class*="bg-indigo-500/"]) {
+  background-color: var(--nb-lime);
+  color: #0b0d12;
+  border-color: #000000;
+}
+
+.nb-rankings-modal .nb-rankings-btn[class*="bg-sky-500"]:not([class*="bg-sky-500/"]),
+.nb-rankings-modal .nb-rankings-btn[class*="bg-sky-600"]:not([class*="bg-sky-600/"]),
+.nb-rankings-modal .nb-rankings-btn[class*="bg-cyan-500"]:not([class*="bg-cyan-500/"]) {
+  background-color: var(--nb-cyan);
+  color: #0b0d12;
+  border-color: #000000;
+}
+
+.nb-rankings-modal .nb-rankings-btn[class*="bg-emerald-500"]:not([class*="bg-emerald-500/"]),
+.nb-rankings-modal .nb-rankings-btn[class*="bg-emerald-600"]:not([class*="bg-emerald-600/"]) {
+  background-color: var(--nb-lime);
+  color: #0b0d12;
+  border-color: #000000;
+}
+
+.nb-rankings-modal .nb-rankings-btn[class*="bg-slate-900"],
+.nb-rankings-modal .nb-rankings-btn[class*="bg-slate-800"],
+.nb-rankings-modal .nb-rankings-btn[class*="bg-slate-950"] {
+  background-color: var(--nb-surface-alt);
+  border-color: #465578;
+}
+
+.nb-rankings-modal .nb-rankings-btn[class*="bg-slate-"]:hover:not(:disabled) {
+  border-color: var(--nb-cyan);
+}
+
+/* Hoher Kontrast fuer Statistik-Badges & +/- Elo-Werte */
+.nb-rankings-modal .nb-rankings-pill {
+  font-weight: 900;
+}
+
+.nb-rankings-modal .nb-rankings-pill[class*="bg-emerald-"] {
+  background-color: var(--nb-lime);
+  color: #0b0d12;
+  border: 2px solid #000000;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.nb-rankings-modal .nb-rankings-pill[class*="bg-rose-"] {
+  background-color: var(--nb-coral);
+  color: #0b0d12;
+  border: 2px solid #000000;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.nb-rankings-modal .nb-rankings-pill[class*="bg-amber-"] {
+  background-color: var(--nb-amber);
+  color: #0b0d12;
+  border: 2px solid #000000;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.nb-rankings-modal .nb-rankings-pill[class*="bg-sky-"],
+.nb-rankings-modal .nb-rankings-pill[class*="bg-cyan-"],
+.nb-rankings-modal .nb-rankings-pill[class*="bg-indigo-"] {
+  background-color: var(--nb-cyan);
+  color: #0b0d12;
+  border: 2px solid #000000;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.nb-rankings-modal .nb-rankings-pill[class*="text-emerald-"]:not([class*="bg-"]) {
+  color: var(--nb-lime);
+}
+
+.nb-rankings-modal .nb-rankings-pill[class*="text-rose-"]:not([class*="bg-"]) {
+  color: #ff6b9d;
+}
+
+.nb-rankings-modal .nb-rankings-pill[class*="text-amber-"]:not([class*="bg-"]) {
+  color: var(--nb-amber);
+}
+
+/* Sauberes horizontales Scrollen fuer Tabellen & Match-Verlauf auf schmalen Screens */
+.nb-rankings-modal .nb-table-wrap {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  border: 2px solid #33405c;
+  box-shadow: 4px 4px 0 #000000;
+  background-color: #0f131d;
+}
+
+.nb-rankings-modal .nb-rankings-table {
+  width: 100%;
+  min-width: 500px;
+  border-collapse: collapse;
+}
+
+.nb-rankings-modal .nb-rankings-table thead {
+  background-color: #161d2e;
+  border-bottom: 2px solid #33405c;
+}
+
+.nb-rankings-modal .nb-rankings-table tbody tr {
+  border-bottom: 1px solid #263149;
+}
+
+.nb-rankings-modal .nb-rankings-table tbody tr:hover {
+  background-color: rgba(34, 211, 238, 0.08);
+}
+
+.nb-rankings-modal .nb-history-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* === DARK NEO-BRUTALISM D2 END === */
+

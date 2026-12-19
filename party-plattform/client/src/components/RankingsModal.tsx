@@ -180,15 +180,15 @@ export function RankingsModal({
   const renderTeamTable = (teams: TeamRankingEntry[], emptyText: string) => {
     if (teams.length === 0) {
       return (
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-6 text-center text-sm text-slate-400">
+        <div className="nb-rankings-subcard rounded-xl border border-slate-800 bg-slate-950/60 p-6 text-center text-sm text-slate-400">
           {emptyText}
         </div>
       );
     }
 
     return (
-      <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60">
-        <table className="w-full min-w-[520px] text-left text-sm">
+      <div className="overflow-x-auto nb-table-wrap overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60">
+        <table className="nb-rankings-table w-full min-w-[520px] text-left text-sm">
           <thead>
             <tr className="border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
               <th className="px-4 py-3">#</th>
@@ -244,11 +244,11 @@ export function RankingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-6"
+      className="nb-rankings-modal fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-6"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-amber-500/30 bg-slate-900 shadow-2xl"
+        className="nb-card nb-rankings-shell flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-amber-500/30 bg-slate-900 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal-Header */}
@@ -273,7 +273,7 @@ export function RankingsModal({
               onClick={() => fetchRankings(gameFilter)}
               disabled={loading}
               title="Aktualisieren"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
+              className="nb-btn nb-rankings-btn inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -285,7 +285,7 @@ export function RankingsModal({
               type="button"
               onClick={onClose}
               aria-label="Schließen"
-              className="rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-300 transition hover:border-rose-500/50 hover:text-white"
+              className="nb-btn nb-rankings-btn rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-300 transition hover:border-rose-500/50 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -306,7 +306,7 @@ export function RankingsModal({
                 {rankings.titles.map((award) => (
                   <div
                     key={award.id}
-                    className="flex items-center gap-3 rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/10 to-slate-950/80 p-3"
+                    className="nb-rankings-subcard flex items-center gap-3 rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/10 to-slate-950/80 p-3"
                   >
                     <PlayerAvatar
                       name={award.playerName}
@@ -334,7 +334,7 @@ export function RankingsModal({
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-xs text-slate-400">
+              <div className="nb-rankings-subcard rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-xs text-slate-400">
                 Noch keine Titel vergeben – spielt gewertete Wettkampf-Runden für
                 Scharfschütze, Speedrunner, Lügner des Abends & Pechvogel!
               </div>
@@ -359,7 +359,7 @@ export function RankingsModal({
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                    className={`nb-btn nb-rankings-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                       active
                         ? 'bg-amber-500 text-slate-950 shadow'
                         : 'border border-slate-800 bg-slate-950/70 text-slate-300 hover:bg-slate-800'
@@ -383,7 +383,7 @@ export function RankingsModal({
                 id="ranking-game-filter"
                 value={gameFilter}
                 onChange={(e) => setGameFilter(e.target.value as GameId | '')}
-                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-400"
+                className="nb-input rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-400"
               >
                 <option value="">Alle Spiele</option>
                 {availableGames
@@ -398,7 +398,7 @@ export function RankingsModal({
           </div>
 
           {loadError && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+            <div className="nb-rankings-subcard rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
               {loadError}
             </div>
           )}
@@ -407,8 +407,8 @@ export function RankingsModal({
           {activeTab === 'solo' && (
             <div>
               {rankings && rankings.solo.length > 0 ? (
-                <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60">
-                  <table className="w-full min-w-[540px] text-left text-sm">
+                <div className="overflow-x-auto nb-table-wrap overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60">
+                  <table className="nb-rankings-table w-full min-w-[540px] text-left text-sm">
                     <thead>
                       <tr className="border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         <th className="px-4 py-3">#</th>
@@ -452,7 +452,7 @@ export function RankingsModal({
                                   {player.name}
                                 </span>
                                 {player.isSoloCrown && (
-                                  <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-300">
+                                  <span className="nb-rankings-pill ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-300">
                                     Nr. 1 Solo
                                   </span>
                                 )}
@@ -483,7 +483,7 @@ export function RankingsModal({
                   </table>
                 </div>
               ) : (
-                <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-6 text-center text-sm text-slate-400">
+                <div className="nb-rankings-subcard rounded-xl border border-slate-800 bg-slate-950/60 p-6 text-center text-sm text-slate-400">
                   Noch keine gewerteten Solo-Matches vorhanden.
                 </div>
               )}
@@ -524,16 +524,16 @@ export function RankingsModal({
 
           {/* TAB 4: LETZTE MATCHES */}
           {activeTab === 'history' && (
-            <div className="space-y-2.5">
+            <div className="nb-history-scroll space-y-2.5">
               {rankings && rankings.history.length > 0 ? (
                 rankings.history.map((match) => (
                   <div
                     key={match.id}
-                    className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4"
+                    className="nb-rankings-subcard rounded-2xl border border-slate-800 bg-slate-950/70 p-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-md bg-indigo-500/20 px-2 py-0.5 text-xs font-bold text-indigo-300">
+                        <span className="nb-rankings-pill rounded-md bg-indigo-500/20 px-2 py-0.5 text-xs font-bold text-indigo-300">
                           {getGameName(match.gameId)}
                         </span>
                         <span className="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-slate-300">
@@ -564,7 +564,7 @@ export function RankingsModal({
                       {Object.entries(match.eloDelta).map(([label, delta]) => (
                         <span
                           key={label}
-                          className={`rounded-lg border px-2 py-0.5 font-mono text-[11px] font-bold ${
+                          className={`nb-rankings-pill rounded-lg border px-2 py-0.5 font-mono text-[11px] font-bold ${
                             delta > 0
                               ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
                               : delta < 0
@@ -579,7 +579,7 @@ export function RankingsModal({
                   </div>
                 ))
               ) : (
-                <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-6 text-center text-sm text-slate-400">
+                <div className="nb-rankings-subcard rounded-xl border border-slate-800 bg-slate-950/60 p-6 text-center text-sm text-slate-400">
                   Noch keine abgeschlossenen Wettkampf-Matches im Verlauf.
                 </div>
               )}
@@ -587,7 +587,7 @@ export function RankingsModal({
           )}
 
           {/* OVERLAY-WECHSEL FÜR VERIFIZIERTE SPIELER */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
+          <div className="nb-rankings-subcard rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-amber-400" />
@@ -596,7 +596,7 @@ export function RankingsModal({
                 </h3>
               </div>
               {myRankedVerified ? (
-                <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                <span className="nb-rankings-pill rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
                   PIN verifiziert
                 </span>
               ) : (
@@ -620,7 +620,7 @@ export function RankingsModal({
                       setOverlayMessage(null);
                       setOverlayError(null);
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                    className={`nb-btn nb-rankings-btn inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                       selectedOverlay === opt.value
                         ? 'border-amber-400 bg-amber-500/20 text-white'
                         : 'border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800'
@@ -645,7 +645,7 @@ export function RankingsModal({
                       onChange={(e) =>
                         setOverlayPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))
                       }
-                      className="w-24 rounded-xl border border-slate-700 bg-slate-900 py-2 pr-2.5 pl-8 text-center font-mono text-xs font-bold tracking-widest text-white placeholder-slate-500 outline-none focus:border-amber-400"
+                      className="nb-input w-24 rounded-xl border border-slate-700 bg-slate-900 py-2 pr-2.5 pl-8 text-center font-mono text-xs font-bold tracking-widest text-white placeholder-slate-500 outline-none focus:border-amber-400"
                     />
                   </div>
                 )}
@@ -653,7 +653,7 @@ export function RankingsModal({
                 <button
                   type="submit"
                   disabled={savingOverlay}
-                  className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
+                  className="nb-btn nb-rankings-btn rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
                 >
                   {savingOverlay ? 'Speichert…' : 'Speichern'}
                 </button>
@@ -676,3 +676,4 @@ export function RankingsModal({
     </div>
   );
 }
+

@@ -71,25 +71,25 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0d12]/85 p-3 backdrop-blur-sm sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
         }
       }}
     >
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-slate-700/80 bg-slate-900 shadow-2xl">
+      <div className="nb-card flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden border-[3px] border-[#3c4a69] bg-[#141925] p-0 shadow-[7px_7px_0_#000]">
         {/* Kopfzeile */}
-        <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-orange-500/40 bg-orange-500/15 text-orange-300">
+        <div className="flex items-center justify-between gap-3 border-b-2 border-[#33405c] bg-[#0f131d] px-4 py-3.5 sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-black bg-[#ff4d8d] text-[#0b0d12] shadow-[3px_3px_0_#000]">
               <Flame className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-base font-extrabold text-white sm:text-lg">
+            <div className="min-w-0">
+              <h2 className="truncate text-base font-black tracking-tight text-white sm:text-lg">
                 Solo &amp; Warm-Up
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-300">
                 Lokale Mini-Spiele zum Aufw&auml;rmen &ndash; komplett ohne
                 Server und ohne Elo.
               </p>
@@ -100,36 +100,36 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Warm-Up schliessen"
-            className="rounded-xl border border-slate-700 bg-slate-800/80 p-2 text-slate-300 transition hover:border-slate-500 hover:text-white"
+            className="nb-btn nb-btn-dark shrink-0 p-2"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Kompakte Bestwert-Leiste */}
-        <div className="border-b border-slate-800 bg-slate-950/85 px-5 py-3">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
-              <Trophy className="h-3.5 w-3.5 text-amber-400" />
+        {/* Kompakte Bestwert-Leiste im Neo-Brutalism-Stil */}
+        <div className="border-b-2 border-[#33405c] bg-[#101522] px-4 py-3 sm:px-5">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="nb-badge nb-badge-amber uppercase">
+              <Trophy className="h-3 w-3" />
               <span>Pers&ouml;nliche Bestwerte</span>
             </span>
 
             {confirmReset ? (
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-semibold text-rose-300">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-extrabold text-[#ff73a5]">
                   Wirklich l&ouml;schen?
                 </span>
                 <button
                   type="button"
                   onClick={handleConfirmReset}
-                  className="rounded-md border border-rose-500/60 bg-rose-500/20 px-2 py-0.5 text-[11px] font-bold text-rose-200 transition hover:bg-rose-500/30"
+                  className="nb-btn nb-btn-coral px-2.5 py-1 text-[11px]"
                 >
                   Ja
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-semibold text-slate-300 transition hover:text-white"
+                  className="nb-btn nb-btn-dark px-2.5 py-1 text-[11px]"
                 >
                   Abbrechen
                 </button>
@@ -139,45 +139,45 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
                 type="button"
                 disabled={!hasAnyBest}
                 onClick={() => setConfirmReset(true)}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-800 bg-slate-900/90 px-2 py-0.5 text-[11px] font-semibold text-slate-400 transition hover:border-rose-500/40 hover:text-rose-200 disabled:cursor-not-allowed disabled:opacity-40"
+                className="nb-btn nb-btn-dark px-2.5 py-1 text-[11px]"
               >
-                <RotateCcw className="h-3 w-3" />
+                <RotateCcw className="h-3 w-3 text-[#ff4d8d]" />
                 <span>Bestwerte zur&uuml;cksetzen</span>
               </button>
             )}
           </div>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-1.5 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-300">
-                <Zap className="h-3.5 w-3.5 text-sky-400" />
-                <span>Reaktionstest:</span>
+            <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#33405c] bg-[#141925] px-3 py-2 shadow-[3px_3px_0_#000]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-200">
+                <Zap className="h-3.5 w-3.5 text-[#22d3ee]" />
+                <span>Reaktionstest</span>
               </span>
-              <span className="font-mono font-extrabold text-sky-200">
+              <span className="nb-badge nb-badge-cyan font-mono text-[11px]">
                 {scores.reactionBestMs !== null
                   ? `${scores.reactionBestMs} ms`
                   : '--'}
               </span>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-1.5 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-300">
-                <Brain className="h-3.5 w-3.5 text-violet-400" />
-                <span>Chimp-Test:</span>
+            <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#33405c] bg-[#141925] px-3 py-2 shadow-[3px_3px_0_#000]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-200">
+                <Brain className="h-3.5 w-3.5 text-[#a78bfa]" />
+                <span>Chimp-Test</span>
               </span>
-              <span className="font-mono font-extrabold text-violet-200">
+              <span className="nb-badge nb-badge-violet font-mono text-[11px]">
                 {scores.chimpBestLevel !== null
                   ? `Level ${scores.chimpBestLevel}`
                   : '--'}
               </span>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-1.5 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-300">
-                <Calculator className="h-3.5 w-3.5 text-amber-400" />
-                <span>Kopfrechnen:</span>
+            <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#33405c] bg-[#141925] px-3 py-2 shadow-[3px_3px_0_#000]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-200">
+                <Calculator className="h-3.5 w-3.5 text-[#fbbf24]" />
+                <span>Kopfrechnen</span>
               </span>
-              <span className="font-mono font-extrabold text-amber-200">
+              <span className="nb-badge nb-badge-amber font-mono text-[11px]">
                 {scores.mathBestScore !== null
                   ? `${scores.mathBestScore} Punkte`
                   : '--'}
@@ -186,22 +186,20 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
           </div>
         </div>
 
-        {/* Tab-Leiste */}
-        <div className="grid grid-cols-3 gap-2 border-b border-slate-800 bg-slate-950/60 px-5 py-3">
+        {/* Tab-Leiste als Neo-Brutalism Buttons */}
+        <div className="grid grid-cols-1 gap-2 border-b-2 border-[#33405c] bg-[#0f131d] px-4 py-3 sm:grid-cols-3 sm:px-5">
           <button
             type="button"
             onClick={() => setActiveTab('reaction')}
-            className={`flex flex-col items-start justify-between gap-1 rounded-xl border px-3 py-2 text-left transition sm:flex-row sm:items-center ${
-              activeTab === 'reaction'
-                ? 'border-sky-400/70 bg-sky-500/15 text-white'
-                : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+            className={`nb-btn justify-between px-3 py-2 text-xs sm:text-sm ${
+              activeTab === 'reaction' ? 'nb-btn-cyan' : 'nb-btn-dark'
             }`}
           >
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold sm:text-sm">
-              <Zap className="h-4 w-4 text-sky-400" />
+            <span className="inline-flex items-center gap-1.5">
+              <Zap className="h-4 w-4" />
               <span>Reaktionstest</span>
             </span>
-            <span className="font-mono text-[11px] font-bold text-sky-300">
+            <span className="font-mono text-[11px] opacity-90">
               {scores.reactionBestMs !== null
                 ? `${scores.reactionBestMs} ms`
                 : 'Neu'}
@@ -211,17 +209,15 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
           <button
             type="button"
             onClick={() => setActiveTab('chimp')}
-            className={`flex flex-col items-start justify-between gap-1 rounded-xl border px-3 py-2 text-left transition sm:flex-row sm:items-center ${
-              activeTab === 'chimp'
-                ? 'border-violet-400/70 bg-violet-500/15 text-white'
-                : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+            className={`nb-btn justify-between px-3 py-2 text-xs sm:text-sm ${
+              activeTab === 'chimp' ? 'nb-btn-violet' : 'nb-btn-dark'
             }`}
           >
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold sm:text-sm">
-              <Brain className="h-4 w-4 text-violet-400" />
+            <span className="inline-flex items-center gap-1.5">
+              <Brain className="h-4 w-4" />
               <span>Chimp-Test</span>
             </span>
-            <span className="font-mono text-[11px] font-bold text-violet-300">
+            <span className="font-mono text-[11px] opacity-90">
               {scores.chimpBestLevel !== null
                 ? `Lvl ${scores.chimpBestLevel}`
                 : 'Neu'}
@@ -231,17 +227,15 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
           <button
             type="button"
             onClick={() => setActiveTab('math')}
-            className={`flex flex-col items-start justify-between gap-1 rounded-xl border px-3 py-2 text-left transition sm:flex-row sm:items-center ${
-              activeTab === 'math'
-                ? 'border-amber-400/70 bg-amber-500/15 text-white'
-                : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+            className={`nb-btn justify-between px-3 py-2 text-xs sm:text-sm ${
+              activeTab === 'math' ? 'nb-btn-amber' : 'nb-btn-dark'
             }`}
           >
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold sm:text-sm">
-              <Calculator className="h-4 w-4 text-amber-400" />
+            <span className="inline-flex items-center gap-1.5">
+              <Calculator className="h-4 w-4" />
               <span>Kopfrechnen</span>
             </span>
-            <span className="font-mono text-[11px] font-bold text-amber-300">
+            <span className="font-mono text-[11px] opacity-90">
               {scores.mathBestScore !== null
                 ? `${scores.mathBestScore} Pkt.`
                 : 'Neu'}
@@ -250,7 +244,7 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
         </div>
 
         {/* Inhalt */}
-        <div className="overflow-y-auto px-5 py-5">
+        <div className="overflow-y-auto px-4 py-4 sm:px-5 sm:py-5">
           {activeTab === 'reaction' && (
             <ReactionTest
               bestMs={scores.reactionBestMs}
@@ -274,12 +268,12 @@ export function SoloWarmupModal({ onClose }: SoloWarmupModalProps) {
         </div>
 
         {/* Fusszeile */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-950/70 px-5 py-3 text-xs text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#33405c] bg-[#0f131d] px-4 py-3 text-xs text-slate-300 sm:px-5">
           <span>
             Bestwerte werden lokal im Browser (localStorage) gespeichert.
           </span>
-          <span className="text-[11px] text-slate-500">
-            ESC schlie&szlig;t das Fenster
+          <span className="nb-badge nb-badge-dark text-[10px]">
+            ESC schlie&szlig;t
           </span>
         </div>
       </div>
@@ -298,8 +292,8 @@ export function SoloWarmupButton({
 
   const buttonClass =
     variant === 'floating'
-      ? 'flex items-center gap-1.5 rounded-xl border border-orange-500/50 bg-slate-900/95 px-3.5 py-2 text-xs font-extrabold text-orange-200 shadow-lg backdrop-blur transition hover:border-orange-400 hover:bg-orange-500/20'
-      : 'flex items-center gap-1.5 rounded-lg border border-orange-500/40 bg-orange-500/15 px-3 py-1.5 text-xs font-bold text-orange-200 transition hover:bg-orange-500/25';
+      ? 'nb-btn nb-btn-coral px-3.5 py-2 text-xs'
+      : 'nb-btn nb-btn-coral px-2.5 py-1.5 text-xs sm:px-3';
 
   return (
     <>
@@ -309,7 +303,7 @@ export function SoloWarmupButton({
         title={'Solo-Warm-Up \u00f6ffnen'}
         className={buttonClass}
       >
-        <Flame className="h-3.5 w-3.5 text-orange-400" />
+        <Flame className="h-3.5 w-3.5" />
         <span>Warm-Up</span>
       </button>
 
