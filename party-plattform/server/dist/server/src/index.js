@@ -70,6 +70,9 @@ io.on('connection', (socket) => {
     socket.on('room:updateTabuSettings', (payload, callback) => {
         callback?.(roomManager.updateTabuSettings(socket.id, payload));
     });
+    socket.on('room:updateJustOneSettings', (payload, callback) => {
+        callback?.(roomManager.updateJustOneSettings(socket.id, payload));
+    });
     socket.on('room:setCodenamesAssignment', (payload, callback) => {
         callback?.(roomManager.setCodenamesAssignment(socket.id, payload));
     });

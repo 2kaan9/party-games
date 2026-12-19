@@ -10,6 +10,7 @@ import {
   CodenamesTeam,
   GameId,
   HigherLowerSettings,
+  JustOneSettings,
   PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
@@ -164,6 +165,13 @@ io.on('connection', (socket) => {
     'room:updateTabuSettings',
     (payload: Partial<TabuSettings>, callback?: (res: ActionResult) => void) => {
       callback?.(roomManager.updateTabuSettings(socket.id, payload));
+    }
+  );
+
+  socket.on(
+    'room:updateJustOneSettings',
+    (payload: Partial<JustOneSettings>, callback?: (res: ActionResult) => void) => {
+      callback?.(roomManager.updateJustOneSettings(socket.id, payload));
     }
   );
 

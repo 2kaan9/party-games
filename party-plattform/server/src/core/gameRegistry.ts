@@ -5,6 +5,7 @@
   GameId,
   GameMetadata,
   HigherLowerSettings,
+  JustOneSettings,
   PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
@@ -25,6 +26,7 @@ import { HigherLowerGame } from '../games/higherLower/HigherLowerGame';
 import { WorldleGame } from '../games/worldle/WorldleGame';
 import { StadtLandFlussGame } from '../games/stadtLandFluss/StadtLandFlussGame';
 import { TabuGame } from '../games/tabu/TabuGame';
+import { JustOneGame } from '../games/justOne/JustOneGame';
 
 export interface GameStartOptions {
   chameleonSettings?: ChameleonSettings;
@@ -38,6 +40,7 @@ export interface GameStartOptions {
   worldleSettings?: WorldleSettings;
   stadtLandFlussSettings?: StadtLandFlussSettings;
   tabuSettings?: TabuSettings;
+  justOneSettings?: JustOneSettings;
 }
 
 export const AVAILABLE_GAMES: GameMetadata[] = [
@@ -129,6 +132,14 @@ export const AVAILABLE_GAMES: GameMetadata[] = [
     maxPlayers: 10,
     implemented: true,
   },
+  {
+    id: 'just-one',
+    name: 'Just One',
+    tagline: 'Alle geben geheim einen Ein-Wort-Hinweis – doppelte Hinweise fliegen raus!',
+    minPlayers: 3,
+    maxPlayers: 10,
+    implemented: true,
+  },
 ];
 
 export function createGameInstance(
@@ -163,6 +174,8 @@ export function createGameInstance(
       return new StadtLandFlussGame(ctx, options?.stadtLandFlussSettings);
     case 'tabu':
       return new TabuGame(ctx, options?.tabuSettings);
+    case 'just-one':
+      return new JustOneGame(ctx, options?.justOneSettings);
     default:
       return null;
   }

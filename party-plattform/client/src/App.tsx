@@ -8,6 +8,7 @@ import {
   CodenamesTeam,
   GameId,
   HigherLowerSettings,
+  JustOneSettings,
   PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
@@ -246,6 +247,9 @@ export default function App() {
           ) => emitSettingUpdate('room:updateStadtLandFlussSettings', p)}
           onUpdateTabuSettings={(p: Partial<TabuSettings>) =>
             emitSettingUpdate('room:updateTabuSettings', p)
+          }
+          onUpdateJustOneSettings={(p: Partial<JustOneSettings>) =>
+            emitSettingUpdate('room:updateJustOneSettings', p)
           }
           onSetCodenamesAssignment={handleSetCodenamesAssignment}
           onRandomizeCodenamesTeams={handleRandomizeCodenamesTeams}

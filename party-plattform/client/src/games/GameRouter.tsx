@@ -5,6 +5,7 @@
   ClientRoomState,
   CodenamesClientState,
   HigherLowerClientState,
+  JustOneClientState,
   PantomimeClientState,
   QuestionImposterClientState,
   QuizDuellClientState,
@@ -24,6 +25,7 @@ import { HigherLowerView } from './higherLower/HigherLowerView';
 import { WorldleView } from './worldle/WorldleView';
 import { StadtLandFlussView } from './stadtLandFluss/StadtLandFlussView';
 import { TabuView } from './tabu/TabuView';
+import { JustOneView } from './justOne/JustOneView';
 
 interface GameRouterProps {
   roomState: ClientRoomState;
@@ -136,6 +138,15 @@ export function GameRouter({
         <TabuView
           roomState={roomState}
           gameState={roomState.gameState as TabuClientState}
+          onGameAction={onGameAction}
+          onEndGame={onEndGame}
+        />
+      );
+    case 'just-one':
+      return (
+        <JustOneView
+          roomState={roomState}
+          gameState={roomState.gameState as JustOneClientState}
           onGameAction={onGameAction}
           onEndGame={onEndGame}
         />

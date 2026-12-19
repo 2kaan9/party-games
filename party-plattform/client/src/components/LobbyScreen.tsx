@@ -19,6 +19,7 @@ import {
   CodenamesTeam,
   GameId,
   HigherLowerSettings,
+  JustOneSettings,
   PantomimeSettings,
   QuestionImposterSettings,
   QuizDuellSettings,
@@ -48,6 +49,7 @@ interface LobbyScreenProps {
     partial: Partial<StadtLandFlussSettings>
   ) => void;
   onUpdateTabuSettings: (partial: Partial<TabuSettings>) => void;
+  onUpdateJustOneSettings: (partial: Partial<JustOneSettings>) => void;
   onSetCodenamesAssignment: (
     team: CodenamesTeam,
     role: CodenamesRole,
@@ -68,6 +70,7 @@ const SECONDS_OPTIONS = [45, 60, 90] as const;
 const PANTOMIME_SKIP_OPTIONS = [1, 2, 3] as const;
 const HIGHER_LOWER_ROUND_OPTIONS = [8, 12, 16] as const;
 const ROUNDS_3_5_8 = [3, 5, 8] as const;
+const JUST_ONE_ROUND_OPTIONS = [6, 8, 10, 13] as const;
 const WORLDLE_DIFFICULTY_OPTIONS: { value: WorldleDifficulty; label: string }[] = [
   { value: 'easy', label: 'Bekannte' },
   { value: 'mixed', label: 'Alle Länder' },
@@ -120,6 +123,7 @@ export function LobbyScreen({
   onUpdateWorldleSettings,
   onUpdateStadtLandFlussSettings,
   onUpdateTabuSettings,
+  onUpdateJustOneSettings,
   onSetCodenamesAssignment,
   onRandomizeCodenamesTeams,
 }: LobbyScreenProps) {
@@ -138,6 +142,7 @@ export function LobbyScreen({
   const wdSettings = roomState.worldleSettings;
   const slfSettings = roomState.stadtLandFlussSettings;
   const tbSettings = roomState.tabuSettings;
+  const joSettings = roomState.justOneSettings;
   const cnAssignments = roomState.codenamesAssignments;
   const myCnAssign = cnAssignments[roomState.myPlayerId];
 
@@ -668,6 +673,46 @@ export function LobbyScreen({
                                 } disabled:cursor-default`}
                               >
                                 {sec}s
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Lobby-Einstellungen: Just One */}
+                    {game.id === 'just-one' && (
+                      <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <SlidersHorizontal className="h-3.5 w-3.5 text-lime-400" />
+                          <span>Einstellungen</span>
+                        </div>
+                        <ThemeSelector
+                          value={joSettings.theme}
+                          disabled={!isHost}
+                          activeClass="bg-lime-600 text-slate-950"
+                          onChange={(theme) => onUpdateJustOneSettings({ theme })}
+                        />
+                        <div>
+                          <span className="mb-1.5 block text-xs text-slate-400">
+                            Anzahl Karten
+                          </span>
+                          <div className="grid grid-cols-4 gap-1.5">
+                            {JUST_ONE_ROUND_OPTIONS.map((count) => (
+                              <button
+                                key={count}
+                                type="button"
+                                disabled={!isHost}
+                                onClick={() =>
+                                  onUpdateJustOneSettings({ rounds: count })
+                                }
+                                className={`rounded-lg px-2 py-1.5 font-mono text-xs font-bold transition ${
+                                  joSettings.rounds === count
+                                    ? 'bg-lime-600 text-slate-950'
+                                    : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
+                                } disabled:cursor-default`}
+                              >
+                                {count}
                               </button>
                             ))}
                           </div>

@@ -13,6 +13,7 @@ const HigherLowerGame_1 = require("../games/higherLower/HigherLowerGame");
 const WorldleGame_1 = require("../games/worldle/WorldleGame");
 const StadtLandFlussGame_1 = require("../games/stadtLandFluss/StadtLandFlussGame");
 const TabuGame_1 = require("../games/tabu/TabuGame");
+const JustOneGame_1 = require("../games/justOne/JustOneGame");
 exports.AVAILABLE_GAMES = [
     {
         id: 'bluff-pool',
@@ -102,6 +103,14 @@ exports.AVAILABLE_GAMES = [
         maxPlayers: 10,
         implemented: true,
     },
+    {
+        id: 'just-one',
+        name: 'Just One',
+        tagline: 'Alle geben geheim einen Ein-Wort-Hinweis – doppelte Hinweise fliegen raus!',
+        minPlayers: 3,
+        maxPlayers: 10,
+        implemented: true,
+    },
 ];
 function createGameInstance(gameId, ctx, options) {
     switch (gameId) {
@@ -127,6 +136,8 @@ function createGameInstance(gameId, ctx, options) {
             return new StadtLandFlussGame_1.StadtLandFlussGame(ctx, options?.stadtLandFlussSettings);
         case 'tabu':
             return new TabuGame_1.TabuGame(ctx, options?.tabuSettings);
+        case 'just-one':
+            return new JustOneGame_1.JustOneGame(ctx, options?.justOneSettings);
         default:
             return null;
     }

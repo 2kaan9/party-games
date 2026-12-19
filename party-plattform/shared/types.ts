@@ -12,7 +12,8 @@ export type GameId =
   | 'higher-lower'
   | 'worldle'
   | 'stadt-land-fluss'
-  | 'tabu';
+  | 'tabu'
+  | 'just-one';
 
 export interface GameMetadata {
   id: GameId;
@@ -697,7 +698,7 @@ export interface TabuClientState {
   watchdogId: string;
   watchdogName: string;
   myRole: TabuRole;
-  currentCard: TabuCard | null; // ANTI-CHEAT: In PLAYING nur für Erklärer & Wächter!
+  currentCard: TabuCard | null;
   roundDurationMs: number;
   endsAt: number | null;
   turnScore: number;
@@ -708,6 +709,64 @@ export interface TabuClientState {
   lastEventText: string | null;
   liveGuesses: TabuGuessEntry[];
   leaderboard: TabuPlayerSummary[];
+}
+
+// ==========================================
+// SPIEL 12: JUST ONE
+// ==========================================
+
+export type JustOneTheme = 'normal' | 'anime' | 'gemischt';
+export type JustOnePhase = 'CLUE' | 'FILTER' | 'GUESS' | 'REVEAL' | 'RESULT';
+export type JustOneRole = 'guesser' | 'clueGiver';
+export type JustOneCancelReason = 'DUPLICATE' | 'MATCHES_WORD' | 'MANUAL';
+
+export interface JustOneSettings {
+  theme: JustOneTheme;
+  rounds: 6 | 8 | 10 | 13;
+}
+
+export interface JustOneClueItem {
+  playerId: string;
+  playerName: string;
+  text: string;
+  isCancelled: boolean;
+  autoCancelled: boolean;
+  cancelReason: JustOneCancelReason | null;
+}
+
+export interface JustOnePlayerSummary {
+  playerId: string;
+  name: string;
+  roundDelta: number;
+  matchScore: number;
+  validCluesCount: number;
+  guessedCorrectCount: number;
+}
+
+export interface JustOneClientState {
+  phase: JustOnePhase;
+  round: number;
+  totalRounds: number;
+  settings: JustOneSettings;
+  guesserId: string;
+  guesserName: string;
+  myRole: JustOneRole;
+  secretWord: string | null; // ANTI-CHEAT: Für Rater bis REVEAL strikt null!
+  clueDurationMs: number;
+  endsAt: number | null;
+  expectedClueGiverIds: string[];
+  submittedCluePlayerIds: string[];
+  hasSubmittedClue: boolean;
+  myClueText: string | null;
+  clues: JustOneClueItem[];
+  totalSubmittedClues: number;
+  cancelledCluesCount: number;
+  guesserInput: string | null;
+  didPass: boolean;
+  wasCorrect: boolean;
+  overriddenByHost: boolean;
+  teamScore: number;
+  leaderboard: JustOnePlayerSummary[];
 }
 
 export type ActiveGameClientState =
@@ -721,7 +780,8 @@ export type ActiveGameClientState =
   | HigherLowerClientState
   | WorldleClientState
   | StadtLandFlussClientState
-  | TabuClientState;
+  | TabuClientState
+  | JustOneClientState;
 
 export interface ClientRoomState {
   roomCode: string;
@@ -740,6 +800,7 @@ export interface ClientRoomState {
   worldleSettings: WorldleSettings;
   stadtLandFlussSettings: StadtLandFlussSettings;
   tabuSettings: TabuSettings;
+  justOneSettings: JustOneSettings;
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }

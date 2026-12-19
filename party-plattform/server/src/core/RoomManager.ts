@@ -10,6 +10,7 @@ import {
   CodenamesTeam,
   GameId,
   HigherLowerSettings,
+  JustOneSettings,
   PantomimeSettings,
   PublicPlayer,
   QuestionImposterSettings,
@@ -37,6 +38,7 @@ interface Room {
   worldleSettings: WorldleSettings;
   stadtLandFlussSettings: StadtLandFlussSettings;
   tabuSettings: TabuSettings;
+  justOneSettings: JustOneSettings;
   activeGameId: GameId | null;
   activeGame: GameModule | null;
   cleanupTimer: NodeJS.Timeout | null;
@@ -52,6 +54,7 @@ const VALID_SECONDS_45_60_90 = [45, 60, 90] as const;
 const VALID_PANTOMIME_SKIPS = [1, 2, 3] as const;
 const VALID_HIGHER_LOWER_ROUNDS = [8, 12, 16] as const;
 const VALID_ROUNDS_3_5_8 = [3, 5, 8] as const;
+const VALID_JUST_ONE_ROUNDS = [6, 8, 10, 13] as const;
 const VALID_WORLDLE_DIFFICULTIES = ['easy', 'mixed'] as const;
 const VALID_TEAMS: CodenamesTeam[] = ['red', 'blue'];
 const VALID_ROLES: CodenamesRole[] = ['spymaster', 'operative'];
@@ -139,6 +142,7 @@ export class RoomManager {
       worldleSettings: { rounds: 5, difficulty: 'mixed' },
       stadtLandFlussSettings: { theme: 'normal', rounds: 5, roundSeconds: 60 },
       tabuSettings: { theme: 'normal', roundSeconds: 60 },
+      justOneSettings: { theme: 'normal', rounds: 8 },
       activeGameId: null,
       activeGame: null,
       cleanupTimer: null,
@@ -556,6 +560,32 @@ export class RoomManager {
     return { ok: true };
   }
 
+  public updateJustOneSettings(
+    socketId: string,
+    partial: Partial<JustOneSettings>
+  ): ActionResult {
+    const ctx = this.getHostSession(socketId);
+    if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
+
+    const { room } = ctx.data;
+    if (partial.theme !== undefined) {
+      if (!VALID_THEMES.includes(partial.theme)) {
+        return { ok: false, error: 'Ungültiges Theme ausgewählt.' };
+      }
+      room.justOneSettings.theme = partial.theme;
+    }
+    if (partial.rounds !== undefined) {
+      const rounds = Number(partial.rounds);
+      if (!VALID_JUST_ONE_ROUNDS.includes(rounds as 6 | 8 | 10 | 13)) {
+        return { ok: false, error: 'Ungültige Kartenanzahl ausgewählt.' };
+      }
+      room.justOneSettings.rounds = rounds as 6 | 8 | 10 | 13;
+    }
+
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
   public setCodenamesAssignment(
     socketId: string,
     payload: { targetPlayerId?: string; team: CodenamesTeam; role: CodenamesRole }
@@ -724,6 +754,7 @@ export class RoomManager {
       worldleSettings: { ...room.worldleSettings },
       stadtLandFlussSettings: { ...room.stadtLandFlussSettings },
       tabuSettings: { ...room.tabuSettings },
+      justOneSettings: { ...room.justOneSettings },
     });
     if (!instance) {
       return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
@@ -800,6 +831,7 @@ export class RoomManager {
         worldleSettings: { ...room.worldleSettings },
         stadtLandFlussSettings: { ...room.stadtLandFlussSettings },
         tabuSettings: { ...room.tabuSettings },
+        justOneSettings: { ...room.justOneSettings },
         activeGameId: room.activeGameId,
         gameState: personalizedGameState,
       };
