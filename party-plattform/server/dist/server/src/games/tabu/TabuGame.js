@@ -236,7 +236,7 @@ class TabuGame {
         this.lastEventText = null;
         const totalMs = this.settings.roundSeconds * 1000;
         this.endsAt = Date.now() + totalMs;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'PLAYING') {
                 this.finishTurn();
             }
@@ -414,7 +414,7 @@ class TabuGame {
     }
     clearTimer() {
         if (this.phaseTimer) {
-            clearTimeout(this.phaseTimer);
+            this.ctx.cancelTimer(this.phaseTimer);
             this.phaseTimer = null;
         }
     }

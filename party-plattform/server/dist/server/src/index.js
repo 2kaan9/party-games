@@ -44,6 +44,23 @@ io.on('connection', (socket) => {
         callback?.(roomManager.resetScores(socket.id));
     });
     // ==========================================================
+    // ZUSCHAUER- / NACHJOIN-MODUS & KOMFORT-UPGRADE B1
+    // ==========================================================
+    socket.on('room:toggleSpectator', (payloadOrCallback, maybeCallback) => {
+        const callback = typeof payloadOrCallback === 'function' ? payloadOrCallback : maybeCallback;
+        callback?.(roomManager.toggleSpectator(socket.id));
+    });
+    socket.on('room:togglePause', (callback) => {
+        callback?.(roomManager.togglePause(socket.id));
+    });
+    socket.on('room:rematch', (payloadOrCallback, maybeCallback) => {
+        const callback = typeof payloadOrCallback === 'function' ? payloadOrCallback : maybeCallback;
+        const swapTeams = typeof payloadOrCallback === 'object' && payloadOrCallback !== null
+            ? Boolean(payloadOrCallback.swapTeams)
+            : false;
+        callback?.(roomManager.rematch(socket.id, swapTeams));
+    });
+    // ==========================================================
     // WETTKAMPF- & RANKING-EVENTS
     // ==========================================================
     socket.on('room:setMatchMode', (payload, callback) => {

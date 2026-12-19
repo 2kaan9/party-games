@@ -329,7 +329,7 @@ export class ChameleonGame implements GameModule {
     this.currentTurnIndex = 0;
 
     this.endsAt = Date.now() + REVEAL_DURATION_MS;
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'REVEAL') {
         this.startCluesPhase();
       }
@@ -436,7 +436,7 @@ export class ChameleonGame implements GameModule {
     this.votes.clear();
     this.endsAt = Date.now() + VOTING_DURATION_MS;
 
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'VOTING') {
         this.resolveVoting();
       }
@@ -536,7 +536,7 @@ export class ChameleonGame implements GameModule {
     this.phase = 'LAST_CHANCE';
     this.endsAt = Date.now() + LAST_CHANCE_DURATION_MS;
 
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'LAST_CHANCE') {
         this.chameleonGuess = '(Zeit abgelaufen)';
         this.finalizeRound('PLAYERS_WIN');
@@ -624,8 +624,9 @@ export class ChameleonGame implements GameModule {
 
   private clearTimer(): void {
     if (this.phaseTimer) {
-      clearTimeout(this.phaseTimer);
+      this.ctx.cancelTimer(this.phaseTimer);
       this.phaseTimer = null;
     }
   }
 }
+

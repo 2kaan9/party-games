@@ -262,7 +262,7 @@ class JustOneGame {
             this.roundDeltas.set(p.id, 0);
         }
         this.endsAt = Date.now() + CLUE_DURATION_MS;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'CLUE') {
                 this.transitionToFilter();
             }
@@ -531,7 +531,7 @@ class JustOneGame {
     }
     clearTimer() {
         if (this.phaseTimer) {
-            clearTimeout(this.phaseTimer);
+            this.ctx.cancelTimer(this.phaseTimer);
             this.phaseTimer = null;
         }
     }

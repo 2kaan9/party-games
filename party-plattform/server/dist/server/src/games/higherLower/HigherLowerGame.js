@@ -259,7 +259,7 @@ class HigherLowerGame {
             this.roundDeltas.set(p.id, 0);
         }
         this.endsAt = Date.now() + GUESS_DURATION_MS;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'GUESS') {
                 this.transitionToReveal();
             }
@@ -346,7 +346,7 @@ class HigherLowerGame {
         this.lastRoundReveals = reveals;
         // Automatisch nach 4 Sekunden zur nächsten Karte (Host kann jederzeit überspringen)
         this.endsAt = Date.now() + REVEAL_DURATION_MS;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'REVEAL') {
                 this.advanceAfterReveal();
             }
@@ -387,7 +387,7 @@ class HigherLowerGame {
     }
     clearTimer() {
         if (this.phaseTimer) {
-            clearTimeout(this.phaseTimer);
+            this.ctx.cancelTimer(this.phaseTimer);
             this.phaseTimer = null;
         }
     }

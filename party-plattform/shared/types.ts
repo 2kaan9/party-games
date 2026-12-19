@@ -139,6 +139,8 @@ export interface PublicPlayer {
   overlay: AvatarOverlay;
   isSoloCrown: boolean;
   soloElo: number | null;
+  isSpectator?: boolean;
+  joinNextRound?: boolean;
 }
 
 // ==========================================
@@ -941,7 +943,7 @@ export interface WordleClientState {
   leaderboard: WordlePlayerSummary[];
 }
 
-export type ActiveGameClientState =
+export type ActiveGameClientState = (
   | BluffPoolClientState
   | ChameleonClientState
   | QuestionImposterClientState
@@ -954,13 +956,22 @@ export type ActiveGameClientState =
   | StadtLandFlussClientState
   | TabuClientState
   | JustOneClientState
-  | WordleClientState;
+  | WordleClientState
+) & {
+  isPaused?: boolean;
+  isSpectator?: boolean;
+};
+
+export type RoomStatus = 'LOBBY' | 'IN_GAME';
 
 export interface ClientRoomState {
   roomCode: string;
+  status?: RoomStatus;
   hostId: string;
   myPlayerId: string;
   matchMode: MatchMode;
+  isPaused?: boolean;
+  pausedRemainingMs?: number | null;
   lastRankedMatch: MatchHistoryEntry | null;
   players: PublicPlayer[];
   availableGames: GameMetadata[];
@@ -980,3 +991,4 @@ export interface ClientRoomState {
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }
+

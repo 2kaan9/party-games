@@ -1,9 +1,11 @@
 ﻿import { FormEvent, useState } from 'react';
 import {
+  Check,
   CheckCircle2,
   Crown,
   Eye,
   KeyRound,
+  Link2,
   Lock,
   Play,
   RotateCcw,
@@ -45,6 +47,7 @@ interface LobbyScreenProps {
   error: string | null;
   onStartGame: (gameId: GameId) => void;
   onResetScores: () => void;
+  onToggleSpectator?: () => void;
   onSetMatchMode: (mode: MatchMode) => void;
   onRankingAuth: (
     name: string,
@@ -138,6 +141,7 @@ export function LobbyScreen({
   error,
   onStartGame,
   onResetScores,
+  onToggleSpectator,
   onSetMatchMode,
   onRankingAuth,
   onUpdateChameleonSettings,
@@ -159,14 +163,21 @@ export function LobbyScreen({
   const [pinError, setPinError] = useState<string | null>(null);
   const [pinSuccess, setPinSuccess] = useState<string | null>(null);
   const [pinSubmitting, setPinSubmitting] = useState(false);
+  const [inviteCopied, setInviteCopied] = useState(false);
 
   const isHost = roomState.hostId === roomState.myPlayerId;
   const isRanked = roomState.matchMode === 'ranked';
   const myPlayer = roomState.players.find((p) => p.id === roomState.myPlayerId);
+  const isMySpectator = Boolean(myPlayer?.isSpectator);
 
-  const connectedPlayers = roomState.players.filter((p) => p.connected);
-  const connectedCount = connectedPlayers.length;
-  const unverifiedConnected = connectedPlayers.filter((p) => !p.rankedVerified);
+  const activeConnectedPlayers = roomState.players.filter(
+    (p) => p.connected && !p.isSpectator
+  );
+  const connectedCount = activeConnectedPlayers.length;
+  const spectatorCount = roomState.players.filter((p) => p.isSpectator).length;
+  const unverifiedConnected = activeConnectedPlayers.filter(
+    (p) => !p.rankedVerified
+  );
   const allRankedReady =
     !isRanked || (connectedCount >= 2 && unverifiedConnected.length === 0);
 
@@ -189,11 +200,36 @@ export function LobbyScreen({
   const myCnAssign = cnAssignments[roomState.myPlayerId];
 
   const redMembers = roomState.players.filter(
-    (p) => cnAssignments[p.id]?.team === 'red'
+    (p) => !p.isSpectator && cnAssignments[p.id]?.team === 'red'
   );
   const blueMembers = roomState.players.filter(
-    (p) => cnAssignments[p.id]?.team === 'blue'
+    (p) => !p.isSpectator && cnAssignments[p.id]?.team === 'blue'
   );
+
+  const handleCopyInviteLink = async () => {
+    const inviteUrl = `${window.location.origin}?room=${roomState.roomCode}`;
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setInviteCopied(true);
+      setTimeout(() => setInviteCopied(false), 1800);
+    } catch {
+      // Fallback für ältere Browser / unsichere HTTP-Kontexte im lokalen WLAN
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = inviteUrl;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        setInviteCopied(true);
+        setTimeout(() => setInviteCopied(false), 1800);
+      } catch {
+        // Ignorieren
+      }
+    }
+  };
 
   const handlePinSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -295,12 +331,21 @@ export function LobbyScreen({
         {isRanked && myPlayer && (
           <div
             className={`mb-6 rounded-2xl border p-4 ${
-              myPlayer.rankedVerified
+              isMySpectator
+                ? 'border-sky-500/40 bg-sky-500/10'
+                : myPlayer.rankedVerified
                 ? 'border-emerald-500/40 bg-emerald-500/10'
                 : 'border-amber-500/50 bg-slate-900/95'
             }`}
           >
-            {myPlayer.rankedVerified ? (
+            {isMySpectator ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-sky-200">
+                <span>
+                  👁 Du bist als Zuschauer dabei – für Zuschauer ist keine
+                  Wettkampf-PIN erforderlich.
+                </span>
+              </div>
+            ) : myPlayer.rankedVerified ? (
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <div className="flex items-center gap-2 font-bold text-emerald-300">
                   <ShieldCheck className="h-5 w-5" />
@@ -379,19 +424,58 @@ export function LobbyScreen({
         )}
 
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Linke Spalte: Spielerliste & Globales Scoreboard */}
+          {/* Linke Spalte: Spielerliste, Raum-Einladung & Globales Scoreboard */}
           <section className="space-y-4 lg:col-span-4">
             <div
               className={`rounded-2xl border bg-slate-900/90 p-5 ${
                 isRanked ? 'border-amber-500/35' : 'border-slate-800'
               }`}
             >
-              <div className="mb-4 flex items-center justify-between">
+              {/* Einladungs-Zeile: Raumcode + Ein-Klick-Link kopieren */}
+              <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2.5">
+                <div>
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-indigo-300">
+                    Raum-Code
+                  </span>
+                  <span className="font-mono text-base font-black tracking-widest text-white">
+                    {roomState.roomCode}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCopyInviteLink}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
+                    inviteCopied
+                      ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
+                      : 'border-indigo-400/40 bg-indigo-600/80 text-white hover:bg-indigo-500'
+                  }`}
+                >
+                  {inviteCopied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" />
+                      <span>Kopiert!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Link2 className="h-3.5 w-3.5" />
+                      <span>Link kopieren</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Users className="h-5 w-5 text-indigo-400" />
                   <h2 className="font-bold text-white">
                     Spieler ({roomState.players.length}/10)
                   </h2>
+                  {spectatorCount > 0 && (
+                    <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-300">
+                      👁 {spectatorCount}
+                    </span>
+                  )}
                 </div>
 
                 {isHost && hasAnyScore && (
@@ -406,6 +490,26 @@ export function LobbyScreen({
                 )}
               </div>
 
+              {myPlayer && (
+                <button
+                  type="button"
+                  disabled={!onToggleSpectator}
+                  onClick={() => onToggleSpectator?.()}
+                  className={`mb-4 flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-extrabold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                    isMySpectator
+                      ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+                      : 'border-sky-500/40 bg-sky-500/10 text-sky-200 hover:bg-sky-500/20'
+                  }`}
+                >
+                  <span>{isMySpectator ? '▶' : '👁'}</span>
+                  <span>
+                    {isMySpectator
+                      ? 'Mitspielen (Zuschauen beenden)'
+                      : 'Zuschauen'}
+                  </span>
+                </button>
+              )}
+
               <ul className="space-y-2.5">
                 {sortedPlayers.map((player, idx) => {
                   const isMe = player.id === roomState.myPlayerId;
@@ -416,7 +520,7 @@ export function LobbyScreen({
                         isMe
                           ? 'border-indigo-500/50 bg-indigo-500/10'
                           : 'border-slate-800 bg-slate-950/70'
-                      }`}
+                      } ${player.isSpectator ? 'opacity-85' : ''}`}
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <PlayerAvatar
@@ -453,7 +557,13 @@ export function LobbyScreen({
                                 Host
                               </span>
                             )}
-                            {isRanked && (
+                            {player.isSpectator && (
+                              <span className="inline-flex items-center gap-1 rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">
+                                <span>👁</span>
+                                <span>Zuschauer</span>
+                              </span>
+                            )}
+                            {isRanked && !player.isSpectator && (
                               <span
                                 className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-bold ${
                                   player.rankedVerified
@@ -495,11 +605,8 @@ export function LobbyScreen({
               </ul>
 
               <p className="mt-4 text-xs text-slate-500">
-                Teile den Code{' '}
-                <span className="font-mono font-bold text-slate-300">
-                  {roomState.roomCode}
-                </span>{' '}
-                im Discord-Call. Punkte werden über alle Minispiele gesammelt.
+                Schicke den Einladungslink einfach in den Discord-Chat. Punkte
+                werden über alle Minispiele gesammelt.
               </p>
             </div>
           </section>
@@ -1185,10 +1292,11 @@ export function LobbyScreen({
                               <div className="grid grid-cols-2 gap-1.5 pt-1">
                                 <button
                                   type="button"
+                                  disabled={isMySpectator}
                                   onClick={() =>
                                     onSetCodenamesAssignment('red', 'spymaster')
                                   }
-                                  className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
+                                  className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40 ${
                                     myCnAssign?.team === 'red' &&
                                     myCnAssign?.role === 'spymaster'
                                       ? 'bg-rose-600 text-white'
@@ -1199,10 +1307,11 @@ export function LobbyScreen({
                                 </button>
                                 <button
                                   type="button"
+                                  disabled={isMySpectator}
                                   onClick={() =>
                                     onSetCodenamesAssignment('red', 'operative')
                                   }
-                                  className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
+                                  className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40 ${
                                     myCnAssign?.team === 'red' &&
                                     myCnAssign?.role === 'operative'
                                       ? 'bg-rose-600 text-white'
@@ -1260,10 +1369,11 @@ export function LobbyScreen({
                               <div className="grid grid-cols-2 gap-1.5 pt-1">
                                 <button
                                   type="button"
+                                  disabled={isMySpectator}
                                   onClick={() =>
                                     onSetCodenamesAssignment('blue', 'spymaster')
                                   }
-                                  className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
+                                  className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40 ${
                                     myCnAssign?.team === 'blue' &&
                                     myCnAssign?.role === 'spymaster'
                                       ? 'bg-sky-600 text-white'
@@ -1274,10 +1384,11 @@ export function LobbyScreen({
                                 </button>
                                 <button
                                   type="button"
+                                  disabled={isMySpectator}
                                   onClick={() =>
                                     onSetCodenamesAssignment('blue', 'operative')
                                   }
-                                  className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
+                                  className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40 ${
                                     myCnAssign?.team === 'blue' &&
                                     myCnAssign?.role === 'operative'
                                       ? 'bg-sky-600 text-white'
@@ -1327,3 +1438,4 @@ export function LobbyScreen({
     </main>
   );
 }
+

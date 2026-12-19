@@ -292,7 +292,7 @@ export class TabuGame implements GameModule {
     const totalMs = this.settings.roundSeconds * 1000;
     this.endsAt = Date.now() + totalMs;
 
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'PLAYING') {
         this.finishTurn();
       }
@@ -516,8 +516,9 @@ export class TabuGame implements GameModule {
 
   private clearTimer(): void {
     if (this.phaseTimer) {
-      clearTimeout(this.phaseTimer);
+      this.ctx.cancelTimer(this.phaseTimer);
       this.phaseTimer = null;
     }
   }
 }
+

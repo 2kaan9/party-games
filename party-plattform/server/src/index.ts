@@ -101,6 +101,54 @@ io.on('connection', (socket) => {
   });
 
   // ==========================================================
+  // ZUSCHAUER- / NACHJOIN-MODUS & KOMFORT-UPGRADE B1
+  // ==========================================================
+
+  socket.on(
+    'room:toggleSpectator',
+    (
+      payloadOrCallback?:
+        | unknown
+        | ((
+            res: ActionResult<{ isSpectator: boolean; joinNextRound: boolean }>
+          ) => void),
+      maybeCallback?: (
+        res: ActionResult<{ isSpectator: boolean; joinNextRound: boolean }>
+      ) => void
+    ) => {
+      const callback =
+        typeof payloadOrCallback === 'function' ? payloadOrCallback : maybeCallback;
+      callback?.(roomManager.toggleSpectator(socket.id));
+    }
+  );
+
+  socket.on(
+    'room:togglePause',
+    (callback?: (res: ActionResult<{ isPaused: boolean }>) => void) => {
+      callback?.(roomManager.togglePause(socket.id));
+    }
+  );
+
+  socket.on(
+    'room:rematch',
+    (
+      payloadOrCallback?:
+        | { swapTeams?: boolean }
+        | ((res: ActionResult) => void),
+      maybeCallback?: (res: ActionResult) => void
+    ) => {
+      const callback =
+        typeof payloadOrCallback === 'function' ? payloadOrCallback : maybeCallback;
+      const swapTeams =
+        typeof payloadOrCallback === 'object' && payloadOrCallback !== null
+          ? Boolean(payloadOrCallback.swapTeams)
+          : false;
+
+      callback?.(roomManager.rematch(socket.id, swapTeams));
+    }
+  );
+
+  // ==========================================================
   // WETTKAMPF- & RANKING-EVENTS
   // ==========================================================
 

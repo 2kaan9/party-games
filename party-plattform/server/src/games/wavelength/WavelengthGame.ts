@@ -295,7 +295,7 @@ export class WavelengthGame implements GameModule {
     this.guesses.clear();
     this.endsAt = Date.now() + GUESS_DURATION_MS;
 
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'GUESS') {
         this.transitionToReveal();
       }
@@ -442,8 +442,9 @@ export class WavelengthGame implements GameModule {
 
   private clearTimer(): void {
     if (this.phaseTimer) {
-      clearTimeout(this.phaseTimer);
+      this.ctx.cancelTimer(this.phaseTimer);
       this.phaseTimer = null;
     }
   }
 }
+

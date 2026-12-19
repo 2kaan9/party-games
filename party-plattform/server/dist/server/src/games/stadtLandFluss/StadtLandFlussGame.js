@@ -220,7 +220,7 @@ class StadtLandFlussGame {
         }
         const durationMs = this.settings.roundSeconds * 1000;
         this.endsAt = Date.now() + durationMs;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'FILL') {
                 this.transitionToReview();
             }
@@ -292,7 +292,7 @@ class StadtLandFlussGame {
             if (remainingMs > STOP_GRACE_MS) {
                 this.clearTimer();
                 this.endsAt = now + STOP_GRACE_MS;
-                this.phaseTimer = setTimeout(() => {
+                this.phaseTimer = this.ctx.scheduleTimer(() => {
                     if (this.phase === 'FILL') {
                         this.transitionToReview();
                     }
@@ -491,7 +491,7 @@ class StadtLandFlussGame {
     }
     clearTimer() {
         if (this.phaseTimer) {
-            clearTimeout(this.phaseTimer);
+            this.ctx.cancelTimer(this.phaseTimer);
             this.phaseTimer = null;
         }
     }

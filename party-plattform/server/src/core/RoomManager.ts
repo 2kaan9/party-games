@@ -25,6 +25,7 @@ import {
   QuestionImposterSettings,
   QuizDuellClientState,
   QuizDuellSettings,
+  RoomStatus,
   StadtLandFlussSettings,
   TabuSettings,
   TeamModeCategory,
@@ -44,11 +45,30 @@ import {
   RecordSoloParticipant,
 } from './RankingStore';
 
+interface RoomPlayer extends InternalPlayer {
+  isSpectator?: boolean;
+  joinNextRound?: boolean;
+}
+
+interface ManagedTimer {
+  initialHandle: NodeJS.Timeout;
+  currentHandle: NodeJS.Timeout | null;
+  callback: () => void;
+  firesAt: number;
+  remainingMs: number | null;
+  cancelled: boolean;
+}
+
 interface Room {
   code: string;
+  status: RoomStatus;
   hostId: string;
   matchMode: MatchMode;
-  players: Map<string, InternalPlayer>;
+  isPaused: boolean;
+  pausedAt: number | null;
+  pausedRemainingMs: number | null;
+  managedTimers: Map<NodeJS.Timeout, ManagedTimer>;
+  players: Map<string, RoomPlayer>;
   // Verifizierte Spieler im Raum: playerId -> kanonischer Profilname aus RankingStore
   verifiedPlayers: Map<string, string>;
   // Schutz gegen Doppel-Einträge (z. B. bei Reconnect in RESULT/FINISHED)
@@ -159,6 +179,363 @@ export class RoomManager {
     });
   }
 
+  private getActivePlayers(room: Room): RoomPlayer[] {
+    return Array.from(room.players.values()).filter((p) => !p.isSpectator);
+  }
+
+  private getActiveConnectedPlayers(room: Room): RoomPlayer[] {
+    return Array.from(room.players.values()).filter(
+      (p) => p.connected && !p.isSpectator
+    );
+  }
+
+  private getSampleActivePlayerId(room: Room): string {
+    const host = room.players.get(room.hostId);
+    if (host && !host.isSpectator) return host.id;
+    const firstActive = this.getActivePlayers(room)[0];
+    return firstActive?.id ?? room.hostId ?? Array.from(room.players.keys())[0] ?? '';
+  }
+
+  private promoteWaitingSpectators(room: Room): boolean {
+    let promoted = false;
+    for (const player of room.players.values()) {
+      if (player.joinNextRound) {
+        player.isSpectator = false;
+        player.joinNextRound = false;
+        if (!room.codenamesAssignments.has(player.id)) {
+          this.autoAssignPlayerToCodenames(room, player.id);
+        }
+        promoted = true;
+      }
+    }
+    return promoted;
+  }
+
+  private sanitizeSpectatorGameState(
+    gameId: GameId,
+    raw: Record<string, unknown>
+  ): Record<string, unknown> {
+    const s: Record<string, unknown> = { ...raw, isSpectator: true };
+    const phase = typeof s.phase === 'string' ? s.phase : '';
+
+    // Persönliche Eingabe-/Aktions-Flags neutralisieren
+    const falseFields = [
+      'hasSubmitted',
+      'hasVoted',
+      'hasAnswered',
+      'hasGuessed',
+      'hasAcknowledged',
+      'hasSubmittedClue',
+      'mySolved',
+      'myExhausted',
+      'isChameleon',
+      'isClueGiver',
+      'isActor',
+    ];
+    for (const field of falseFields) {
+      if (field in s) s[field] = false;
+    }
+
+    const nullFields = [
+      'myVoteOptionId',
+      'myVoteTargetId',
+      'myOptionIndex',
+      'myGuess',
+      'myAnswer',
+      'myClueText',
+    ];
+    for (const field of nullFields) {
+      if (field in s) s[field] = null;
+    }
+
+    if ('myGuesses' in s) s.myGuesses = [];
+    if ('myAnswers' in s) s.myAnswers = [];
+
+    // Spielspezifischer Anti-Spoiler (keine geheimen Rollen, Zielwörter oder privaten Hinweise)
+    switch (gameId) {
+      case 'bluff-pool': {
+        if (Array.isArray(s.voteOptions)) {
+          s.voteOptions = s.voteOptions.map((opt) =>
+            opt && typeof opt === 'object'
+              ? { ...(opt as Record<string, unknown>), isOwn: false }
+              : opt
+          );
+        }
+        break;
+      }
+      case 'chameleon': {
+        s.isChameleon = false;
+        if (phase !== 'RESULT') {
+          s.secretWord = null;
+          s.chameleonId = null;
+          s.chameleonName = null;
+        }
+        break;
+      }
+      case 'question-imposter': {
+        if (phase !== 'RESULT') {
+          s.myQuestion =
+            'Zuschauer-Modus: Geheime Fragen werden erst bei der Auflösung sichtbar.';
+          s.normalQuestion = null;
+          s.imposterQuestion = null;
+          s.imposterId = null;
+          s.imposterName = null;
+        }
+        break;
+      }
+      case 'wavelength': {
+        s.isClueGiver = false;
+        if (phase !== 'REVEAL' && phase !== 'FINISHED') {
+          s.target = null;
+        }
+        break;
+      }
+      case 'codenames': {
+        s.myRole = 'operative';
+        if (s.myTeam !== 'red' && s.myTeam !== 'blue') {
+          s.myTeam = 'red';
+        }
+        if (phase !== 'RESULT' && Array.isArray(s.board)) {
+          s.board = s.board.map((card) => {
+            if (!card || typeof card !== 'object') return card;
+            const c = card as Record<string, unknown>;
+            return c.revealed ? c : { ...c, color: null };
+          });
+        }
+        break;
+      }
+      case 'quiz-duell': {
+        if (phase === 'QUESTION') {
+          s.correctIndex = null;
+        }
+        break;
+      }
+      case 'pantomime': {
+        s.isActor = false;
+        if (phase !== 'REVEAL' && phase !== 'RESULT') {
+          s.secretWord = null;
+        }
+        break;
+      }
+      case 'higher-lower': {
+        if (phase === 'GUESS') {
+          s.correctChoice = null;
+          if (s.rightCard && typeof s.rightCard === 'object') {
+            s.rightCard = {
+              ...(s.rightCard as Record<string, unknown>),
+              value: null,
+            };
+          }
+        }
+        break;
+      }
+      case 'worldle': {
+        if (phase === 'GUESS') {
+          s.revealedCountry = null;
+        }
+        break;
+      }
+      case 'tabu': {
+        s.myRole = 'guesser';
+        if (phase !== 'TURN_END' && phase !== 'RESULT') {
+          s.currentCard = null;
+        }
+        break;
+      }
+      case 'just-one': {
+        s.myRole = 'guesser';
+        if (phase !== 'REVEAL' && phase !== 'RESULT') {
+          s.secretWord = null;
+        }
+        if (phase === 'CLUE' || phase === 'FILTER') {
+          s.clues = [];
+        }
+        break;
+      }
+      case 'wordle': {
+        if (phase === 'GUESS') {
+          s.revealedWord = null;
+        }
+        break;
+      }
+      default:
+        break;
+    }
+
+    return s;
+  }
+
+  // ==========================================================================
+  // PAUSIERBARE TIMER-VERWALTUNG PRO RAUM
+  // ==========================================================================
+
+  private scheduleRoomTimer(
+    room: Room,
+    callback: () => void,
+    delayMs: number
+  ): NodeJS.Timeout {
+    const safeDelay = Math.max(50, Math.round(delayMs));
+    const entry: ManagedTimer = {
+      initialHandle: null as unknown as NodeJS.Timeout,
+      currentHandle: null,
+      callback,
+      firesAt: Date.now() + safeDelay,
+      remainingMs: room.isPaused ? safeDelay : null,
+      cancelled: false,
+    };
+
+    if (room.isPaused) {
+      // Platzhalter-Handle anlegen und sofort stoppen; startet automatisch bei Resume
+      const placeholder = setTimeout(() => {}, 0);
+      clearTimeout(placeholder);
+      entry.initialHandle = placeholder;
+      entry.currentHandle = null;
+      room.managedTimers.set(placeholder, entry);
+      return placeholder;
+    }
+
+    const handle = setTimeout(() => {
+      if (entry.cancelled) return;
+      room.managedTimers.delete(entry.initialHandle);
+      entry.currentHandle = null;
+      entry.callback();
+    }, safeDelay);
+
+    entry.initialHandle = handle;
+    entry.currentHandle = handle;
+    room.managedTimers.set(handle, entry);
+    return handle;
+  }
+
+  private cancelRoomTimer(room: Room, timer: NodeJS.Timeout | null): void {
+    if (!timer) return;
+    const entry = room.managedTimers.get(timer);
+    if (entry) {
+      entry.cancelled = true;
+      if (entry.currentHandle) {
+        clearTimeout(entry.currentHandle);
+      }
+      entry.currentHandle = null;
+      room.managedTimers.delete(timer);
+      return;
+    }
+    clearTimeout(timer);
+  }
+
+  private clearAllRoomTimers(room: Room): void {
+    for (const entry of room.managedTimers.values()) {
+      entry.cancelled = true;
+      if (entry.currentHandle) {
+        clearTimeout(entry.currentHandle);
+      }
+      entry.currentHandle = null;
+    }
+    room.managedTimers.clear();
+    room.isPaused = false;
+    room.pausedAt = null;
+    room.pausedRemainingMs = null;
+  }
+
+  private shiftGameTimestamps(game: GameModule, deltaMs: number): void {
+    if (deltaMs <= 0) return;
+    const target = game as unknown as Record<string, unknown>;
+    const timestampFields = [
+      'endsAt',
+      'questionStartedAt',
+      'questionEndsAt',
+      'actingEndsAt',
+      'roundStartedAt',
+      'roundEndsAt',
+    ];
+    for (const field of timestampFields) {
+      if (typeof target[field] === 'number') {
+        target[field] = (target[field] as number) + deltaMs;
+      }
+    }
+  }
+
+  public togglePause(socketId: string): ActionResult<{ isPaused: boolean }> {
+    const ctx = this.getHostSession(socketId);
+    if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
+
+    const { room } = ctx.data;
+    if (!room.activeGame || !room.activeGameId) {
+      return { ok: false, error: 'Es läuft aktuell kein Spiel zum Pausieren.' };
+    }
+
+    const sampleState = room.activeGame.getClientState(
+      this.getSampleActivePlayerId(room)
+    ) as {
+      phase?: string;
+      endsAt?: number | null;
+    } | null;
+
+    if (sampleState?.phase === 'RESULT' || sampleState?.phase === 'FINISHED') {
+      return {
+        ok: false,
+        error: 'In der Ergebnisansicht kann das Spiel nicht pausiert werden.',
+      };
+    }
+
+    const now = Date.now();
+
+    if (!room.isPaused) {
+      // PAUSIEREN: alle aktiven Server-Timer einfrieren & Restzeit sichern
+      let maxRemaining = 0;
+
+      for (const entry of room.managedTimers.values()) {
+        if (!entry.cancelled && entry.currentHandle) {
+          clearTimeout(entry.currentHandle);
+          entry.currentHandle = null;
+          const remaining = Math.max(250, entry.firesAt - now);
+          entry.remainingMs = remaining;
+          if (remaining > maxRemaining) {
+            maxRemaining = remaining;
+          }
+        }
+      }
+
+      if (maxRemaining === 0 && typeof sampleState?.endsAt === 'number') {
+        maxRemaining = Math.max(0, sampleState.endsAt - now);
+      }
+
+      room.isPaused = true;
+      room.pausedAt = now;
+      room.pausedRemainingMs = maxRemaining > 0 ? maxRemaining : null;
+      this.broadcastRoomState(room);
+      return { ok: true, data: { isPaused: true } };
+    }
+
+    // FORTSETZEN: Timestamps um Pausendauer verschieben & Timer mit Restzeit neu starten
+    const pauseDuration = room.pausedAt ? Math.max(0, now - room.pausedAt) : 0;
+    this.shiftGameTimestamps(room.activeGame, pauseDuration);
+
+    room.isPaused = false;
+    room.pausedAt = null;
+    room.pausedRemainingMs = null;
+
+    for (const entry of Array.from(room.managedTimers.values())) {
+      if (!entry.cancelled && entry.remainingMs !== null) {
+        const delay = Math.max(200, entry.remainingMs);
+        entry.remainingMs = null;
+        entry.firesAt = now + delay;
+        entry.currentHandle = setTimeout(() => {
+          if (entry.cancelled) return;
+          room.managedTimers.delete(entry.initialHandle);
+          entry.currentHandle = null;
+          entry.callback();
+        }, delay);
+      }
+    }
+
+    this.broadcastRoomState(room);
+    return { ok: true, data: { isPaused: false } };
+  }
+
+  // ==========================================================================
+  // RAUM-VERWALTUNG
+  // ==========================================================================
+
   public createRoom(
     socket: Socket,
     playerId: string,
@@ -178,12 +555,14 @@ export class RoomManager {
         ? preVerified
         : name;
 
-    const player: InternalPlayer = {
+    const player: RoomPlayer = {
       id: playerId,
       name: displayName,
       socketId: socket.id,
       score: 0,
       connected: true,
+      isSpectator: false,
+      joinNextRound: false,
     };
 
     const verifiedPlayers = new Map<string, string>();
@@ -193,8 +572,13 @@ export class RoomManager {
 
     const room: Room = {
       code,
+      status: 'LOBBY',
       hostId: playerId,
       matchMode: 'locker',
+      isPaused: false,
+      pausedAt: null,
+      pausedRemainingMs: null,
+      managedTimers: new Map(),
       players: new Map([[playerId, player]]),
       verifiedPlayers,
       activeMatchRecorded: false,
@@ -253,12 +637,7 @@ export class RoomManager {
       return { ok: false, error: `Der Raum ist bereits voll (max. ${MAX_PLAYERS_PER_ROOM} Spieler).` };
     }
 
-    if (room.activeGame) {
-      return {
-        ok: false,
-        error: 'Es läuft gerade ein Spiel. Bitte warte bis zur nächsten Lobby-Pause.',
-      };
-    }
+    const joiningMidGame = room.status === 'IN_GAME' || Boolean(room.activeGame);
 
     const preVerified = this.socketVerifiedName.get(socket.id);
     const displayName =
@@ -282,11 +661,15 @@ export class RoomManager {
       socketId: socket.id,
       score: 0,
       connected: true,
+      isSpectator: joiningMidGame,
+      joinNextRound: joiningMidGame,
     });
     if (preVerified && preVerified.toLowerCase() === displayName.toLowerCase()) {
       room.verifiedPlayers.set(playerId, preVerified);
     }
-    this.autoAssignPlayerToCodenames(room, playerId);
+    if (!joiningMidGame) {
+      this.autoAssignPlayerToCodenames(room, playerId);
+    }
 
     this.socketToSession.set(socket.id, { roomCode: code, playerId });
     this.broadcastRoomState(room);
@@ -318,7 +701,6 @@ export class RoomManager {
     player.socketId = socket.id;
     player.connected = true;
 
-    // Nur bei unbestätigten Profilen darf Reconnect den Namen überschreiben
     if (rawName && !this.isPlayerVerifiedInRoom(room, player)) {
       const cleaned = this.sanitizeName(rawName);
       if (cleaned.length >= 2) player.name = cleaned;
@@ -331,7 +713,9 @@ export class RoomManager {
 
     this.cancelCleanupTimer(room);
     this.socketToSession.set(socket.id, { roomCode: code, playerId });
-    room.activeGame?.onPlayerReconnect?.(playerId);
+    if (!player.isSpectator) {
+      room.activeGame?.onPlayerReconnect?.(playerId);
+    }
     this.broadcastRoomState(room);
 
     return { ok: true, data: { roomCode: code } };
@@ -356,6 +740,7 @@ export class RoomManager {
 
     if (room.hostId === session.playerId) {
       const nextHost =
+        Array.from(room.players.values()).find((p) => p.connected && !p.isSpectator) ??
         Array.from(room.players.values()).find((p) => p.connected) ??
         Array.from(room.players.values())[0];
       room.hostId = nextHost.id;
@@ -379,13 +764,60 @@ export class RoomManager {
     player.connected = false;
     player.socketId = null;
 
-    room.activeGame?.onPlayerDisconnect?.(player.id);
+    if (!player.isSpectator) {
+      room.activeGame?.onPlayerDisconnect?.(player.id);
+    }
     this.broadcastRoomState(room);
 
     const anyConnected = Array.from(room.players.values()).some((p) => p.connected);
     if (!anyConnected) {
       this.scheduleCleanupTimer(room);
     }
+  }
+
+  public toggleSpectator(
+    socketId: string
+  ): ActionResult<{ isSpectator: boolean; joinNextRound: boolean }> {
+    const session = this.socketToSession.get(socketId);
+    if (!session) {
+      return { ok: false, error: 'Du bist mit keinem Raum verbunden.' };
+    }
+
+    const room = this.rooms.get(session.roomCode);
+    if (!room) {
+      return { ok: false, error: 'Raum existiert nicht mehr.' };
+    }
+
+    if (room.status === 'IN_GAME' || room.activeGame) {
+      return {
+        ok: false,
+        error: 'Der Zuschauer-Status kann nur in der Lobby gewechselt werden.',
+      };
+    }
+
+    const player = room.players.get(session.playerId);
+    if (!player) {
+      return { ok: false, error: 'Spieler nicht im Raum gefunden.' };
+    }
+
+    const nextSpectator = !Boolean(player.isSpectator);
+    player.isSpectator = nextSpectator;
+    player.joinNextRound = false;
+
+    if (nextSpectator) {
+      room.codenamesAssignments.delete(player.id);
+    } else if (!room.codenamesAssignments.has(player.id)) {
+      this.autoAssignPlayerToCodenames(room, player.id);
+    }
+
+    this.broadcastRoomState(room);
+    return {
+      ok: true,
+      data: {
+        isSpectator: nextSpectator,
+        joinNextRound: false,
+      },
+    };
   }
 
   // ==========================================================================
@@ -431,7 +863,6 @@ export class RoomManager {
       const player = room?.players.get(session.playerId);
 
       if (room && player) {
-        // Prüfen, ob der gewünschte Profilname bereits von einem anderen Spieler im Raum genutzt wird
         const takenByOther = Array.from(room.players.values()).some(
           (other) =>
             other.id !== player.id &&
@@ -460,7 +891,6 @@ export class RoomManager {
         this.broadcastRoomState(room);
       }
     } else {
-      // Vorab-Verifizierung vor Raumbeitritt merken
       this.socketVerifiedName.set(socketId, profile.name);
     }
 
@@ -478,7 +908,6 @@ export class RoomManager {
       return result;
     }
 
-    // Falls der Spieler aktuell in einem Raum ist, direkt für alle sichtbar machen
     const session = this.socketToSession.get(socketId);
     if (session) {
       const room = this.rooms.get(session.roomCode);
@@ -830,8 +1259,15 @@ export class RoomManager {
       return { ok: false, error: 'Nur der Host darf andere Spieler verschieben.' };
     }
 
-    if (!room.players.has(targetId)) {
+    const targetPlayer = room.players.get(targetId);
+    if (!targetPlayer) {
       return { ok: false, error: 'Spieler nicht im Raum gefunden.' };
+    }
+    if (targetPlayer.isSpectator) {
+      return {
+        ok: false,
+        error: 'Zuschauer können keinem Codenames-Team zugewiesen werden.',
+      };
     }
 
     if (!VALID_TEAMS.includes(payload.team) || !VALID_ROLES.includes(payload.role)) {
@@ -863,7 +1299,7 @@ export class RoomManager {
     if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
 
     const { room } = ctx.data;
-    const shuffled = shuffle(Array.from(room.players.values()));
+    const shuffled = shuffle(this.getActivePlayers(room));
     room.codenamesAssignments.clear();
 
     const half = Math.ceil(shuffled.length / 2);
@@ -902,33 +1338,113 @@ export class RoomManager {
   }
 
   // ==========================================================================
-  // SPIELSTART & RANKED-VERIFIZIERUNGSPFLICHT
+  // SPIELSTART, REMATCH (MIT ROLLEN-/TEAM-TAUSCH) & RANKED-CHECK
   // ==========================================================================
+
+  private swapCodenamesTeamsAndRoles(room: Room): void {
+    // 1. Teams tauschen (Rot <-> Blau)
+    for (const [pid, assign] of room.codenamesAssignments.entries()) {
+      room.codenamesAssignments.set(pid, {
+        team: assign.team === 'red' ? 'blue' : 'red',
+        role: assign.role,
+      });
+    }
+
+    // 2. Geheimdienstchef in jedem Team an den nächsten Spieler weitergeben
+    const players = this.getActivePlayers(room);
+    for (const team of ['red', 'blue'] as CodenamesTeam[]) {
+      const members = players.filter(
+        (p) => room.codenamesAssignments.get(p.id)?.team === team
+      );
+      if (members.length < 2) continue;
+
+      const currentChefIdx = members.findIndex(
+        (p) => room.codenamesAssignments.get(p.id)?.role === 'spymaster'
+      );
+      const nextChefIdx =
+        currentChefIdx >= 0 ? (currentChefIdx + 1) % members.length : 0;
+
+      members.forEach((member, idx) => {
+        room.codenamesAssignments.set(member.id, {
+          team,
+          role: idx === nextChefIdx ? 'spymaster' : 'operative',
+        });
+      });
+    }
+  }
+
+  private rotatePlayerOrder(room: Room): void {
+    const entries = Array.from(room.players.entries());
+    if (entries.length < 2) return;
+    const [first, ...rest] = entries;
+    room.players = new Map([...rest, first]);
+  }
 
   public startGame(socketId: string, gameId: GameId): ActionResult {
     const ctx = this.getHostSession(socketId);
     if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
 
+    return this.launchGame(ctx.data.room, gameId);
+  }
+
+  public rematch(socketId: string, swapTeams = false): ActionResult {
+    const ctx = this.getHostSession(socketId);
+    if (!ctx.ok || !ctx.data) return { ok: false, error: ctx.error };
+
     const { room } = ctx.data;
+    if (!room.activeGame || !room.activeGameId) {
+      return { ok: false, error: 'Es läuft aktuell kein Spiel für ein Rematch.' };
+    }
+
+    const sampleState = room.activeGame.getClientState(
+      this.getSampleActivePlayerId(room)
+    ) as {
+      phase?: string;
+    } | null;
+
+    if (sampleState?.phase !== 'RESULT' && sampleState?.phase !== 'FINISHED') {
+      return {
+        ok: false,
+        error: 'Ein Rematch ist erst in der Ergebnisansicht möglich.',
+      };
+    }
+
+    // Nachjoin-Zuschauer vor dem Rematch automatisch zu normalen Spielern machen
+    this.promoteWaitingSpectators(room);
+
+    const gameId = room.activeGameId;
+
+    if (swapTeams) {
+      if (gameId === 'codenames') {
+        this.swapCodenamesTeamsAndRoles(room);
+      } else {
+        this.rotatePlayerOrder(room);
+      }
+    }
+
+    return this.launchGame(room, gameId);
+  }
+
+  private launchGame(room: Room, gameId: GameId): ActionResult {
     const meta = AVAILABLE_GAMES.find((g) => g.id === gameId);
     if (!meta || !meta.implemented) {
       return { ok: false, error: 'Dieses Spiel ist noch nicht freigeschaltet.' };
     }
 
-    const connectedPlayers = Array.from(room.players.values()).filter((p) => p.connected);
+    // Zuschauer werden bei Spielerzahl, PIN-Prüfung und Teams ignoriert
+    const connectedPlayers = this.getActiveConnectedPlayers(room);
     if (connectedPlayers.length < meta.minPlayers) {
       return {
         ok: false,
-        error: `Für "${meta.name}" werden mindestens ${meta.minPlayers} verbundene Spieler benötigt.`,
+        error: `Für "${meta.name}" werden mindestens ${meta.minPlayers} aktive Spieler benötigt.`,
       };
     }
 
-    // Im Wettkampf-Modus müssen mindestens 2 Spieler dabei und ALLE per PIN verifiziert sein
     if (room.matchMode === 'ranked') {
       if (connectedPlayers.length < 2) {
         return {
           ok: false,
-          error: 'Für ein gewertetes Wettkampf-Match werden mindestens 2 Spieler benötigt.',
+          error: 'Für ein gewertetes Wettkampf-Match werden mindestens 2 aktive Spieler benötigt.',
         };
       }
 
@@ -974,24 +1490,31 @@ export class RoomManager {
     }
 
     room.activeGame?.destroy();
+    this.clearAllRoomTimers(room);
     room.activeMatchRecorded = false;
     room.lastRankedMatch = null;
 
     const gameContext: GameContext = {
       roomCode: room.code,
-      getPlayers: () => Array.from(room.players.values()),
+      getPlayers: () => this.getActivePlayers(room),
       getHostId: () => room.hostId,
       addScore: (playerId, delta) => {
         const p = room.players.get(playerId);
-        if (p) p.score += delta;
+        if (p && !p.isSpectator) p.score += delta;
       },
       broadcastState: () => this.broadcastRoomState(room),
       endGame: () => this.stopActiveGame(room),
+      scheduleTimer: (callback, delayMs) =>
+        this.scheduleRoomTimer(room, callback, delayMs),
+      cancelTimer: (timer) => this.cancelRoomTimer(room, timer),
     };
 
     const assignmentsRecord: Record<string, CodenamesPlayerAssignment> = {};
     for (const [pid, assign] of room.codenamesAssignments.entries()) {
-      assignmentsRecord[pid] = { ...assign };
+      const p = room.players.get(pid);
+      if (p && !p.isSpectator) {
+        assignmentsRecord[pid] = { ...assign };
+      }
     }
 
     const instance = createGameInstance(gameId, gameContext, {
@@ -1013,6 +1536,7 @@ export class RoomManager {
       return { ok: false, error: 'Spielmodul konnte nicht geladen werden.' };
     }
 
+    room.status = 'IN_GAME';
     room.activeGameId = gameId;
     room.activeGame = instance;
     instance.start();
@@ -1043,6 +1567,34 @@ export class RoomManager {
       return { ok: false, error: 'Es läuft aktuell kein Spiel.' };
     }
 
+    const player = room.players.get(session.playerId);
+    if (!player) {
+      return { ok: false, error: 'Spieler nicht im Raum gefunden.' };
+    }
+
+    if (player.isSpectator) {
+      return {
+        ok: false,
+        error: 'Als Zuschauer kannst du in dieser Runde keine Aktionen ausführen.',
+      };
+    }
+
+    if (room.isPaused) {
+      return {
+        ok: false,
+        error: 'Das Spiel ist aktuell durch den Host pausiert.',
+      };
+    }
+
+    // Falls aus RESULT/FINISHED eine neue Runde im Spielmodul gestartet wird,
+    // alle Nachjoin-Zuschauer vorher zu normalen Spielern hochstufen.
+    const currentState = room.activeGame.getClientState(
+      this.getSampleActivePlayerId(room)
+    ) as { phase?: string } | null;
+    if (currentState?.phase === 'RESULT' || currentState?.phase === 'FINISHED') {
+      this.promoteWaitingSpectators(room);
+    }
+
     return room.activeGame.handleAction(session.playerId, actionType, payload);
   }
 
@@ -1053,8 +1605,7 @@ export class RoomManager {
   private maybeRecordFinishedRankedMatch(room: Room): void {
     if (!room.activeGame || !room.activeGameId) return;
 
-    const samplePlayerId =
-      room.hostId || Array.from(room.players.keys())[0] || '';
+    const samplePlayerId = this.getSampleActivePlayerId(room);
     const sampleState = room.activeGame.getClientState(samplePlayerId) as {
       phase?: string;
     } | null;
@@ -1063,13 +1614,11 @@ export class RoomManager {
     const isTerminalPhase = phase === 'RESULT' || phase === 'FINISHED';
 
     if (!isTerminalPhase) {
-      // Neue Runde oder „Nochmal spielen“ gestartet -> Sperre für nächste Wertung zurücksetzen
       room.activeMatchRecorded = false;
       room.lastRankedMatch = null;
       return;
     }
 
-    // Im Locker-Modus oder bereits gewertet -> nichts eintragen
     if (room.matchMode !== 'ranked' || room.activeMatchRecorded) {
       return;
     }
@@ -1099,20 +1648,38 @@ export class RoomManager {
     gameId: GameId,
     state: ActiveGameClientState
   ): RecordMatchInput | null {
-    // 1. Team-Spiel: Codenames (2v2 / 3v3 / 4v4, bei ungleicher Teamgröße Fallback auf Solo)
+    const spectatorIds = new Set<string>();
+    const spectatorNames = new Set<string>();
+    for (const p of room.players.values()) {
+      if (p.isSpectator) {
+        spectatorIds.add(p.id);
+        spectatorNames.add(p.name.toLowerCase());
+      }
+    }
+    const isSpectatorEntry = (playerId?: string, name?: string): boolean => {
+      if (playerId && spectatorIds.has(playerId)) return true;
+      if (name && spectatorNames.has(name.toLowerCase())) return true;
+      return false;
+    };
+
     if (gameId === 'codenames') {
       const cn = state as CodenamesClientState;
       if (!cn.winnerTeam) return null;
 
-      const redNames = cn.players
+      const activeCnPlayers = cn.players.filter(
+        (p) => !isSpectatorEntry(p.playerId, p.name)
+      );
+      const redNames = activeCnPlayers
         .filter((p) => p.team === 'red')
         .map((p) => p.name);
-      const blueNames = cn.players
+      const blueNames = activeCnPlayers
         .filter((p) => p.team === 'blue')
         .map((p) => p.name);
 
       const winningTeam = cn.winnerTeam === 'red' ? redNames : blueNames;
       const losingTeam = cn.winnerTeam === 'red' ? blueNames : redNames;
+
+      if (winningTeam.length === 0 || losingTeam.length === 0) return null;
 
       if (
         winningTeam.length === losingTeam.length &&
@@ -1142,17 +1709,17 @@ export class RoomManager {
       };
     }
 
-    // 2. Alle übrigen Spiele -> Solo-Wertung (Jeder gegen jeden)
     const rawState = state as unknown as Record<string, unknown>;
-    const rawList: GenericStandingRow[] = Array.isArray(rawState.leaderboard)
-      ? (rawState.leaderboard as GenericStandingRow[])
-      : Array.isArray(rawState.roundSummary)
-      ? (rawState.roundSummary as GenericStandingRow[])
-      : [];
+    const rawList: GenericStandingRow[] = (
+      Array.isArray(rawState.leaderboard)
+        ? (rawState.leaderboard as GenericStandingRow[])
+        : Array.isArray(rawState.roundSummary)
+        ? (rawState.roundSummary as GenericStandingRow[])
+        : []
+    ).filter((row) => !isSpectatorEntry(row.playerId, row.name));
 
     if (rawList.length < 2) return null;
 
-    // Bei Einzelrunden-Spielen mit RESULT pro Runde (Imposter / Fragen-Imposter) zählt roundDelta
     const useRoundDelta =
       gameId === 'chameleon' || gameId === 'question-imposter';
 
@@ -1178,7 +1745,6 @@ export class RoomManager {
         ...(extraStatsByName.get(entry.name.toLowerCase()) ?? {}),
       };
 
-      // Trefferquote aus Spielen mit Genauigkeits-Metrik übernehmen
       if (typeof entry.row.accuracyPercent === 'number') {
         statDelta.accuracyPercent = entry.row.accuracyPercent;
       } else if (
@@ -1303,7 +1869,6 @@ export class RoomManager {
   // ==========================================================================
 
   public broadcastRoomState(room: Room): void {
-    // Vor dem Aussenden prüfen, ob das laufende Spiel gerade regulär beendet wurde
     this.maybeRecordFinishedRankedMatch(room);
 
     const publicPlayers: PublicPlayer[] = Array.from(room.players.values()).map((p) => {
@@ -1319,6 +1884,8 @@ export class RoomManager {
         overlay: profile?.overlay ?? 'none',
         isSoloCrown: profile?.isSoloCrown ?? false,
         soloElo: profile?.solo.elo ?? null,
+        isSpectator: Boolean(p.isSpectator),
+        joinNextRound: Boolean(p.joinNextRound),
       };
     });
 
@@ -1327,18 +1894,57 @@ export class RoomManager {
       assignmentsRecord[pid] = { ...assign };
     }
 
+    const sampleActiveId = this.getSampleActivePlayerId(room);
+
     for (const player of room.players.values()) {
       if (!player.connected || !player.socketId) continue;
 
-      const personalizedGameState = room.activeGame
-        ? (room.activeGame.getClientState(player.id) as ActiveGameClientState)
-        : null;
+      let personalizedGameState: ActiveGameClientState | null = null;
+      if (room.activeGame && room.activeGameId) {
+        let rawState: Record<string, unknown>;
+        if (player.isSpectator) {
+          try {
+            const candidate = room.activeGame.getClientState(player.id);
+            rawState = (candidate ??
+              room.activeGame.getClientState(sampleActiveId)) as Record<
+              string,
+              unknown
+            >;
+          } catch {
+            rawState = room.activeGame.getClientState(sampleActiveId) as Record<
+              string,
+              unknown
+            >;
+          }
+        } else {
+          rawState = room.activeGame.getClientState(player.id) as Record<
+            string,
+            unknown
+          >;
+        }
+
+        let patched: Record<string, unknown> = {
+          ...rawState,
+          isPaused: room.isPaused,
+          isSpectator: Boolean(player.isSpectator),
+        };
+        if (room.isPaused && 'endsAt' in patched) {
+          patched.endsAt = null;
+        }
+        if (player.isSpectator) {
+          patched = this.sanitizeSpectatorGameState(room.activeGameId, patched);
+        }
+        personalizedGameState = patched as unknown as ActiveGameClientState;
+      }
 
       const stateForSocket: ClientRoomState = {
         roomCode: room.code,
+        status: room.status,
         hostId: room.hostId,
         myPlayerId: player.id,
         matchMode: room.matchMode,
+        isPaused: room.isPaused,
+        pausedRemainingMs: room.pausedRemainingMs,
         lastRankedMatch: room.lastRankedMatch,
         players: publicPlayers,
         availableGames: AVAILABLE_GAMES,
@@ -1365,10 +1971,13 @@ export class RoomManager {
 
   private stopActiveGame(room: Room): void {
     room.activeGame?.destroy();
+    this.clearAllRoomTimers(room);
+    room.status = 'LOBBY';
     room.activeGame = null;
     room.activeGameId = null;
     room.activeMatchRecorded = false;
     room.lastRankedMatch = null;
+    this.promoteWaitingSpectators(room);
     this.broadcastRoomState(room);
   }
 
@@ -1415,6 +2024,8 @@ export class RoomManager {
   private destroyRoom(room: Room): void {
     this.cancelCleanupTimer(room);
     room.activeGame?.destroy();
+    this.clearAllRoomTimers(room);
     this.rooms.delete(room.code);
   }
 }
+

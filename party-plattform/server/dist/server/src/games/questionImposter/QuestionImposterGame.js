@@ -201,7 +201,7 @@ class QuestionImposterGame {
         // Reihenfolge der Antwortkarten zufällig mischen
         this.displayOrder = shuffle(activePool.map((p) => p.id));
         this.endsAt = Date.now() + ANSWER_DURATION_MS;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'ANSWER') {
                 this.transitionToRevealAndVote();
             }
@@ -247,7 +247,7 @@ class QuestionImposterGame {
         this.phase = 'REVEAL_AND_VOTE';
         this.votes.clear();
         this.endsAt = Date.now() + VOTE_DURATION_MS;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'REVEAL_AND_VOTE') {
                 this.resolveVoting();
             }
@@ -352,7 +352,7 @@ class QuestionImposterGame {
     }
     clearTimer() {
         if (this.phaseTimer) {
-            clearTimeout(this.phaseTimer);
+            this.ctx.cancelTimer(this.phaseTimer);
             this.phaseTimer = null;
         }
     }

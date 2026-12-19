@@ -270,7 +270,7 @@ class WordleGame {
         const now = Date.now();
         this.roundStartedAt = now;
         this.endsAt = now + GUESS_DURATION_MS;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'GUESS') {
                 this.transitionToReveal();
             }
@@ -432,7 +432,7 @@ class WordleGame {
     }
     clearTimer() {
         if (this.phaseTimer) {
-            clearTimeout(this.phaseTimer);
+            this.ctx.cancelTimer(this.phaseTimer);
             this.phaseTimer = null;
         }
     }

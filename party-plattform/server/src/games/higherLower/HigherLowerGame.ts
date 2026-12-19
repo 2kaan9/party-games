@@ -324,7 +324,7 @@ pairs.push({ left, right });
     }
 
     this.endsAt = Date.now() + GUESS_DURATION_MS;
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'GUESS') {
         this.transitionToReveal();
       }
@@ -434,7 +434,7 @@ pairs.push({ left, right });
 
     // Automatisch nach 4 Sekunden zur nächsten Karte (Host kann jederzeit überspringen)
     this.endsAt = Date.now() + REVEAL_DURATION_MS;
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'REVEAL') {
         this.advanceAfterReveal();
       }
@@ -482,9 +482,10 @@ pairs.push({ left, right });
 
   private clearTimer(): void {
     if (this.phaseTimer) {
-      clearTimeout(this.phaseTimer);
+      this.ctx.cancelTimer(this.phaseTimer);
       this.phaseTimer = null;
     }
   }
 }
+
 

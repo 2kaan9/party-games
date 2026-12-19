@@ -133,7 +133,7 @@ class BluffPoolGame {
         this.votes.clear();
         this.roundDeltas.clear();
         this.endsAt = Date.now() + SUBMIT_DURATION_MS;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             this.transitionToVote();
         }, SUBMIT_DURATION_MS);
         this.ctx.broadcastState();
@@ -221,7 +221,7 @@ class BluffPoolGame {
         }
         this.phase = 'VOTE';
         this.endsAt = Date.now() + VOTE_DURATION_MS;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             this.transitionToReveal();
         }, VOTE_DURATION_MS);
         this.ctx.broadcastState();
@@ -309,7 +309,7 @@ class BluffPoolGame {
     }
     clearTimer() {
         if (this.phaseTimer) {
-            clearTimeout(this.phaseTimer);
+            this.ctx.cancelTimer(this.phaseTimer);
             this.phaseTimer = null;
         }
     }

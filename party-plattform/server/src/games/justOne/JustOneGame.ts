@@ -318,7 +318,7 @@ export class JustOneGame implements GameModule {
     }
 
     this.endsAt = Date.now() + CLUE_DURATION_MS;
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'CLUE') {
         this.transitionToFilter();
       }
@@ -659,8 +659,9 @@ export class JustOneGame implements GameModule {
 
   private clearTimer(): void {
     if (this.phaseTimer) {
-      clearTimeout(this.phaseTimer);
+      this.ctx.cancelTimer(this.phaseTimer);
       this.phaseTimer = null;
     }
   }
 }
+

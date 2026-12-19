@@ -346,7 +346,7 @@ export class WorldleGame implements GameModule {
     this.roundEndsAt = now + GUESS_DURATION_MS;
     this.endsAt = this.roundEndsAt;
 
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'GUESS') {
         this.transitionToReveal();
       }
@@ -509,7 +509,7 @@ export class WorldleGame implements GameModule {
     this.lastRoundReveals = reveals;
 
     this.endsAt = Date.now() + REVEAL_DURATION_MS;
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'REVEAL') {
         this.advanceAfterReveal();
       }
@@ -557,8 +557,9 @@ export class WorldleGame implements GameModule {
 
   private clearTimer(): void {
     if (this.phaseTimer) {
-      clearTimeout(this.phaseTimer);
+      this.ctx.cancelTimer(this.phaseTimer);
       this.phaseTimer = null;
     }
   }
 }
+

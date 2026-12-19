@@ -264,7 +264,7 @@ class ChameleonGame {
         this.turnOrder = shuffle(activePool.map((p) => p.id));
         this.currentTurnIndex = 0;
         this.endsAt = Date.now() + REVEAL_DURATION_MS;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'REVEAL') {
                 this.startCluesPhase();
             }
@@ -348,7 +348,7 @@ class ChameleonGame {
         this.phase = 'VOTING';
         this.votes.clear();
         this.endsAt = Date.now() + VOTING_DURATION_MS;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'VOTING') {
                 this.resolveVoting();
             }
@@ -432,7 +432,7 @@ class ChameleonGame {
         this.clearTimer();
         this.phase = 'LAST_CHANCE';
         this.endsAt = Date.now() + LAST_CHANCE_DURATION_MS;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'LAST_CHANCE') {
                 this.chameleonGuess = '(Zeit abgelaufen)';
                 this.finalizeRound('PLAYERS_WIN');
@@ -504,7 +504,7 @@ class ChameleonGame {
     }
     clearTimer() {
         if (this.phaseTimer) {
-            clearTimeout(this.phaseTimer);
+            this.ctx.cancelTimer(this.phaseTimer);
             this.phaseTimer = null;
         }
     }

@@ -1,4 +1,4 @@
-import {
+﻿import {
   ActionResult,
   QuestionImposterAnswerEntry,
   QuestionImposterClientState,
@@ -251,7 +251,7 @@ export class QuestionImposterGame implements GameModule {
     this.displayOrder = shuffle(activePool.map((p) => p.id));
 
     this.endsAt = Date.now() + ANSWER_DURATION_MS;
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'ANSWER') {
         this.transitionToRevealAndVote();
       }
@@ -311,7 +311,7 @@ export class QuestionImposterGame implements GameModule {
     this.votes.clear();
     this.endsAt = Date.now() + VOTE_DURATION_MS;
 
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'REVEAL_AND_VOTE') {
         this.resolveVoting();
       }
@@ -441,7 +441,7 @@ export class QuestionImposterGame implements GameModule {
 
   private clearTimer(): void {
     if (this.phaseTimer) {
-      clearTimeout(this.phaseTimer);
+      this.ctx.cancelTimer(this.phaseTimer);
       this.phaseTimer = null;
     }
   }

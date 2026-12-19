@@ -211,7 +211,7 @@ class PantomimeGame {
         const totalMs = this.settings.roundSeconds * 1000;
         this.actingEndsAt = Date.now() + totalMs;
         this.endsAt = this.actingEndsAt;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'ACTING') {
                 this.finishTurn(null, true);
             }
@@ -373,7 +373,7 @@ class PantomimeGame {
     }
     clearTimer() {
         if (this.phaseTimer) {
-            clearTimeout(this.phaseTimer);
+            this.ctx.cancelTimer(this.phaseTimer);
             this.phaseTimer = null;
         }
     }

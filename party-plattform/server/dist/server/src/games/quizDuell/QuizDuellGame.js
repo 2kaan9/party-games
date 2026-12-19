@@ -174,7 +174,7 @@ class QuizDuellGame {
         this.questionStartedAt = now;
         this.questionEndsAt = now + QUESTION_DURATION_MS;
         this.endsAt = this.questionEndsAt;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'QUESTION') {
                 this.transitionToReveal();
             }
@@ -258,7 +258,7 @@ class QuizDuellGame {
         this.lastRoundReveals = reveals;
         // 5-Sekunden Auto-Countdown zur nächsten Frage (Host kann jederzeit überspringen)
         this.endsAt = Date.now() + REVEAL_DURATION_MS;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'REVEAL') {
                 this.advanceAfterReveal();
             }
@@ -299,7 +299,7 @@ class QuizDuellGame {
     }
     clearTimer() {
         if (this.phaseTimer) {
-            clearTimeout(this.phaseTimer);
+            this.ctx.cancelTimer(this.phaseTimer);
             this.phaseTimer = null;
         }
     }

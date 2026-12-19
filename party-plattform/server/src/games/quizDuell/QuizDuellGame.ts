@@ -218,7 +218,7 @@ export class QuizDuellGame implements GameModule {
     this.questionEndsAt = now + QUESTION_DURATION_MS;
     this.endsAt = this.questionEndsAt;
 
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'QUESTION') {
         this.transitionToReveal();
       }
@@ -328,7 +328,7 @@ export class QuizDuellGame implements GameModule {
 
     // 5-Sekunden Auto-Countdown zur nächsten Frage (Host kann jederzeit überspringen)
     this.endsAt = Date.now() + REVEAL_DURATION_MS;
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'REVEAL') {
         this.advanceAfterReveal();
       }
@@ -376,8 +376,9 @@ export class QuizDuellGame implements GameModule {
 
   private clearTimer(): void {
     if (this.phaseTimer) {
-      clearTimeout(this.phaseTimer);
+      this.ctx.cancelTimer(this.phaseTimer);
       this.phaseTimer = null;
     }
   }
 }
+

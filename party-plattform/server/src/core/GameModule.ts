@@ -1,4 +1,4 @@
-import { ActionResult, GameId } from '../../../shared/types';
+﻿import { ActionResult, GameId } from '../../../shared/types';
 
 export interface InternalPlayer {
   id: string;
@@ -16,9 +16,12 @@ export interface GameContext {
   addScore: (playerId: string, delta: number) => void;
   broadcastState: () => void;
   endGame: () => void;
+  // Pausierbare Server-Timer (werden bei Host-Pause eingefroren & mit Restzeit fortgesetzt)
+  scheduleTimer: (callback: () => void, delayMs: number) => NodeJS.Timeout;
+  cancelTimer: (timer: NodeJS.Timeout | null) => void;
 }
 
-// Jedes der 6 Minispiele implementiert exakt dieses Interface
+// Jedes der 13 Minispiele implementiert exakt dieses Interface
 export interface GameModule {
   readonly id: GameId;
   start(): void;

@@ -270,7 +270,7 @@ class WorldleGame {
         this.roundStartedAt = now;
         this.roundEndsAt = now + GUESS_DURATION_MS;
         this.endsAt = this.roundEndsAt;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'GUESS') {
                 this.transitionToReveal();
             }
@@ -391,7 +391,7 @@ class WorldleGame {
         });
         this.lastRoundReveals = reveals;
         this.endsAt = Date.now() + REVEAL_DURATION_MS;
-        this.phaseTimer = setTimeout(() => {
+        this.phaseTimer = this.ctx.scheduleTimer(() => {
             if (this.phase === 'REVEAL') {
                 this.advanceAfterReveal();
             }
@@ -432,7 +432,7 @@ class WorldleGame {
     }
     clearTimer() {
         if (this.phaseTimer) {
-            clearTimeout(this.phaseTimer);
+            this.ctx.cancelTimer(this.phaseTimer);
             this.phaseTimer = null;
         }
     }

@@ -325,7 +325,7 @@ export class WordleGame implements GameModule {
     this.roundStartedAt = now;
     this.endsAt = now + GUESS_DURATION_MS;
 
-    this.phaseTimer = setTimeout(() => {
+    this.phaseTimer = this.ctx.scheduleTimer(() => {
       if (this.phase === 'GUESS') {
         this.transitionToReveal();
       }
@@ -523,8 +523,9 @@ export class WordleGame implements GameModule {
 
   private clearTimer(): void {
     if (this.phaseTimer) {
-      clearTimeout(this.phaseTimer);
+      this.ctx.cancelTimer(this.phaseTimer);
       this.phaseTimer = null;
     }
   }
 }
+
