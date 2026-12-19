@@ -6,7 +6,7 @@ import {
   Compass,
   Globe,
   Home,
-  Lightbulb,
+  Lock,
   Medal,
   Search,
   Send,
@@ -50,7 +50,6 @@ export function WorldleView({
 }: WorldleViewProps) {
   const [searchText, setSearchText] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [showCapitalBonus, setShowCapitalBonus] = useState(false);
   const [remainingMs, setRemainingMs] = useState(0);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
 
@@ -61,7 +60,6 @@ export function WorldleView({
   useEffect(() => {
     setSearchText('');
     setDropdownOpen(false);
-    setShowCapitalBonus(false);
     setFeedbackError(null);
   }, [gameState.round, gameState.phase]);
 
@@ -173,6 +171,38 @@ export function WorldleView({
   const top2 = gameState.leaderboard[1];
   const top3 = gameState.leaderboard[2];
 
+  // Schrittweise Hinweis-Stufen für die Badge-Leiste
+  const hintBadges = [
+    {
+      key: 'population',
+      label: 'Einwohner',
+      value: gameState.populationHint,
+      unlockLabel: 'ab Versuch 2',
+      unlockedClass: 'border-sky-500/40 bg-sky-500/15 text-sky-200',
+    },
+    {
+      key: 'region',
+      label: 'Region',
+      value: gameState.regionHint,
+      unlockLabel: 'ab Versuch 3',
+      unlockedClass: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200',
+    },
+    {
+      key: 'firstLetter',
+      label: 'Anfangsbuchstabe',
+      value: gameState.firstLetterHint ? `Beginnt mit „${gameState.firstLetterHint}“` : null,
+      unlockLabel: 'ab Versuch 4',
+      unlockedClass: 'border-violet-500/40 bg-violet-500/15 text-violet-200',
+    },
+    {
+      key: 'capital',
+      label: 'Hauptstadt',
+      value: gameState.capitalHint,
+      unlockLabel: 'ab Versuch 5',
+      unlockedClass: 'border-amber-500/40 bg-amber-500/15 text-amber-200',
+    },
+  ];
+
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-6">
       {/* Kopfzeile */}
@@ -180,7 +210,7 @@ export function WorldleView({
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300">
             <Globe className="h-3.5 w-3.5" />
-            Worldle
+            Geo-Raten
           </span>
           {gameState.phase !== 'RESULT' && (
             <span className="text-sm font-semibold text-slate-300">
@@ -215,11 +245,11 @@ export function WorldleView({
       )}
 
       {/* ================================================= */}
-      {/* PHASE 1: GUESS (Hinweise + Autocomplete + Feed)   */}
+      {/* PHASE 1: GUESS (Stufen-Hinweise + Autocomplete)   */}
       {/* ================================================= */}
       {gameState.phase === 'GUESS' && (
         <div className="space-y-5">
-          {/* Timer-Balken + Start-Hinweise */}
+          {/* Timer + Schrittweise Hinweis-Badge-Leiste direkt über dem Eingabefeld */}
           <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/90 shadow-xl">
             <div className="h-2 w-full bg-slate-950">
               <div
@@ -234,205 +264,192 @@ export function WorldleView({
               />
             </div>
 
-            <div className="p-5">
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 text-center">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Kontinent
-                  </p>
-                  <p className="mt-1 text-lg font-black text-emerald-300">
-                    {gameState.continentHint}
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 text-center">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Einwohner
-                  </p>
-                  <p className="mt-1 text-lg font-black text-sky-300">
-                    {gameState.populationHint}
-                  </p>
-                </div>
-
-                <div className="flex flex-col items-center justify-center rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 text-center">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Bonus-Hinweis (ab Versuch 4)
-                  </p>
-                  {gameState.capitalHint ? (
-                    showCapitalBonus ? (
-                      <p className="mt-1 text-lg font-black text-amber-300">
-                        {gameState.capitalHint}
-                      </p>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setShowCapitalBonus(true)}
-                        className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300 transition hover:bg-amber-500/25"
+            <div className="space-y-4 p-5">
+              {/* Hinweis-Badge-Leiste */}
+              <div>
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Schrittweise Hinweise (schalten sich nach jedem Fehlversuch frei)
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {hintBadges.map((hint) =>
+                    hint.value ? (
+                      <span
+                        key={hint.key}
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold ${hint.unlockedClass}`}
                       >
-                        <Lightbulb className="h-3.5 w-3.5" />
-                        <span>Hauptstadt zeigen</span>
-                      </button>
+                        <span className="opacity-75">{hint.label}:</span>
+                        <span className="text-white">{hint.value}</span>
+                      </span>
+                    ) : (
+                      <span
+                        key={hint.key}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs font-semibold text-slate-500"
+                      >
+                        <Lock className="h-3 w-3" />
+                        <span>
+                          {hint.label} · {hint.unlockLabel}
+                        </span>
+                      </span>
                     )
-                  ) : (
-                    <p className="mt-1 text-xs font-semibold text-slate-500">
-                      Noch gesperrt ({Math.min(3, gameState.myGuesses.length)}/3)
-                    </p>
                   )}
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Autocomplete-Eingabe ODER Statuskarte */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5">
-            {canGuess ? (
-              <form onSubmit={handleFormSubmit} className="relative space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <label className="font-bold uppercase tracking-wider text-slate-400">
-                    Land suchen & einloggen (Versuch {gameState.myGuesses.length + 1}{' '}
-                    von {gameState.maxAttempts})
-                  </label>
-                </div>
+              {/* Autocomplete-Eingabe ODER Statuskarte */}
+              <div className="border-t border-slate-800 pt-4">
+                {canGuess ? (
+                  <form onSubmit={handleFormSubmit} className="relative space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <label className="font-bold uppercase tracking-wider text-slate-400">
+                        Land suchen & einloggen (Versuch{' '}
+                        {gameState.myGuesses.length + 1} von {gameState.maxAttempts})
+                      </label>
+                    </div>
 
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <div className="relative flex-1">
-                    <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                    <input
-                      type="text"
-                      autoFocus
-                      autoComplete="off"
-                      placeholder="Land eintippen (z. B. Japan, Brasilien, Norwegen)…"
-                      value={searchText}
-                      onFocus={() => setDropdownOpen(true)}
-                      onBlur={() => setTimeout(() => setDropdownOpen(false), 150)}
-                      onChange={(e) => {
-                        setSearchText(e.target.value);
-                        setDropdownOpen(true);
-                      }}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 py-3.5 pr-4 pl-10 text-base text-white placeholder-slate-500 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/25"
-                    />
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <div className="relative flex-1">
+                        <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                        <input
+                          type="text"
+                          autoFocus
+                          autoComplete="off"
+                          placeholder="Land eintippen (z. B. Japan, Brasilien, Norwegen)…"
+                          value={searchText}
+                          onFocus={() => setDropdownOpen(true)}
+                          onBlur={() =>
+                            setTimeout(() => setDropdownOpen(false), 150)
+                          }
+                          onChange={(e) => {
+                            setSearchText(e.target.value);
+                            setDropdownOpen(true);
+                          }}
+                          className="w-full rounded-xl border border-slate-700 bg-slate-950 py-3.5 pr-4 pl-10 text-base text-white placeholder-slate-500 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/25"
+                        />
 
-                    {/* Autocomplete-Dropdown */}
-                    {dropdownOpen && filteredCountries.length > 0 && (
-                      <div className="absolute right-0 left-0 z-20 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-slate-700 bg-slate-950 p-1.5 shadow-2xl">
-                        {filteredCountries.map((country) => (
-                          <button
-                            key={country.code}
-                            type="button"
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              submitCountry(country);
-                            }}
-                            className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-100 transition hover:bg-emerald-500/20 hover:text-white"
-                          >
-                            <span>{country.name}</span>
-                            <span className="font-mono text-xs text-slate-500">
-                              {country.code}
-                            </span>
-                          </button>
-                        ))}
+                        {dropdownOpen && filteredCountries.length > 0 && (
+                          <div className="absolute right-0 left-0 z-20 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-slate-700 bg-slate-950 p-1.5 shadow-2xl">
+                            {filteredCountries.map((country) => (
+                              <button
+                                key={country.code}
+                                type="button"
+                                onMouseDown={(e) => {
+                                  e.preventDefault();
+                                  submitCountry(country);
+                                }}
+                                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-100 transition hover:bg-emerald-500/20 hover:text-white"
+                              >
+                                <span>{country.name}</span>
+                                <span className="font-mono text-xs text-slate-500">
+                                  {country.code}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    )}
+
+                      <button
+                        type="submit"
+                        disabled={
+                          !searchText.trim() || filteredCountries.length === 0
+                        }
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Send className="h-4 w-4" />
+                        <span>Tippen</span>
+                      </button>
+                    </div>
+                  </form>
+                ) : gameState.mySolved ? (
+                  <div className="flex flex-col items-center gap-1.5 py-3 text-center">
+                    <CheckCircle2 className="h-10 w-10 text-emerald-400" />
+                    <h3 className="text-lg font-extrabold text-white">
+                      Erraten in {gameState.myGuesses.length} Versuch
+                      {gameState.myGuesses.length === 1 ? '' : 'en'}!
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Warte auf die anderen Spieler…
+                    </p>
                   </div>
+                ) : (
+                  <div className="flex flex-col items-center gap-1.5 py-3 text-center">
+                    <XCircle className="h-10 w-10 text-rose-400" />
+                    <h3 className="text-lg font-extrabold text-white">
+                      Alle {gameState.maxAttempts} Versuche aufgebraucht!
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Warte auf die Auflösung…
+                    </p>
+                  </div>
+                )}
+              </div>
 
-                  <button
-                    type="submit"
-                    disabled={!searchText.trim() || filteredCountries.length === 0}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Send className="h-4 w-4" />
-                    <span>Tippen</span>
-                  </button>
+              {/* Eigene Versuche (6 Slots) */}
+              <div className="space-y-2 border-t border-slate-800 pt-4">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <Compass className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Deine Versuche</span>
                 </div>
-              </form>
-            ) : gameState.mySolved ? (
-              <div className="flex flex-col items-center gap-1.5 py-3 text-center">
-                <CheckCircle2 className="h-10 w-10 text-emerald-400" />
-                <h3 className="text-lg font-extrabold text-white">
-                  Erraten in {gameState.myGuesses.length} Versuch
-                  {gameState.myGuesses.length === 1 ? '' : 'en'}!
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Warte auf die anderen Spieler…
-                </p>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center gap-1.5 py-3 text-center">
-                <XCircle className="h-10 w-10 text-rose-400" />
-                <h3 className="text-lg font-extrabold text-white">
-                  Alle {gameState.maxAttempts} Versuche aufgebraucht!
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Warte auf die Auflösung…
-                </p>
-              </div>
-            )}
 
-            {/* Eigene Versuche (6 Slots) */}
-            <div className="mt-5 space-y-2 border-t border-slate-800 pt-4">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
-                <Compass className="h-3.5 w-3.5 text-emerald-400" />
-                <span>Deine Versuche</span>
-              </div>
+                {Array.from({ length: gameState.maxAttempts }).map((_, idx) => {
+                  const guess = gameState.myGuesses[idx];
+                  if (!guess) {
+                    return (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between rounded-xl border border-dashed border-slate-800 bg-slate-950/40 px-4 py-2.5 text-xs text-slate-600"
+                      >
+                        <span>Versuch {idx + 1}</span>
+                        <span>–</span>
+                      </div>
+                    );
+                  }
 
-              {Array.from({ length: gameState.maxAttempts }).map((_, idx) => {
-                const guess = gameState.myGuesses[idx];
-                if (!guess) {
                   return (
                     <div
-                      key={idx}
-                      className="flex items-center justify-between rounded-xl border border-dashed border-slate-800 bg-slate-950/40 px-4 py-2.5 text-xs text-slate-600"
+                      key={guess.countryCode}
+                      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-sm ${
+                        guess.isCorrect
+                          ? 'border-emerald-400/70 bg-emerald-500/20 text-white'
+                          : 'border-slate-700 bg-slate-950/90 text-slate-100'
+                      }`}
                     >
-                      <span>Versuch {idx + 1}</span>
-                      <span>–</span>
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-mono text-xs text-slate-500">
+                          {idx + 1}.
+                        </span>
+                        <span className="font-bold">{guess.countryName}</span>
+                      </div>
+
+                      <div className="flex items-center gap-3 font-mono text-xs sm:text-sm">
+                        <span className="text-slate-300">
+                          {guess.distanceKm.toLocaleString('de-DE')} km
+                        </span>
+                        <span className="text-base" title="Richtung zum Zielland">
+                          {guess.directionArrow}
+                        </span>
+                        <span
+                          className={`rounded-md px-2 py-0.5 font-extrabold ${
+                            guess.proximityPercent === 100
+                              ? 'bg-emerald-500 text-slate-950'
+                              : guess.proximityPercent >= 80
+                              ? 'bg-emerald-500/20 text-emerald-300'
+                              : guess.proximityPercent >= 50
+                              ? 'bg-amber-500/20 text-amber-300'
+                              : 'bg-slate-800 text-slate-400'
+                          }`}
+                        >
+                          {guess.proximityPercent}%
+                        </span>
+                      </div>
                     </div>
                   );
-                }
-
-                return (
-                  <div
-                    key={guess.countryCode}
-                    className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-sm ${
-                      guess.isCorrect
-                        ? 'border-emerald-400/70 bg-emerald-500/20 text-white'
-                        : 'border-slate-700 bg-slate-950/90 text-slate-100'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-xs text-slate-500">
-                        {idx + 1}.
-                      </span>
-                      <span className="font-bold">{guess.countryName}</span>
-                    </div>
-
-                    <div className="flex items-center gap-3 font-mono text-xs sm:text-sm">
-                      <span className="text-slate-300">
-                        {guess.distanceKm.toLocaleString('de-DE')} km
-                      </span>
-                      <span className="text-base" title="Richtung zum Zielland">
-                        {guess.directionArrow}
-                      </span>
-                      <span
-                        className={`rounded-md px-2 py-0.5 font-extrabold ${
-                          guess.proximityPercent === 100
-                            ? 'bg-emerald-500 text-slate-950'
-                            : guess.proximityPercent >= 80
-                            ? 'bg-emerald-500/20 text-emerald-300'
-                            : guess.proximityPercent >= 50
-                            ? 'bg-amber-500/20 text-amber-300'
-                            : 'bg-slate-800 text-slate-400'
-                        }`}
-                      >
-                        {guess.proximityPercent}%
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
+                })}
+              </div>
             </div>
           </div>
 
-          {/* Fortschritt der anderen Spieler (ohne deren Tipps zu zeigen) */}
+          {/* Fortschritt der Gruppe */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
             <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-400">
               Live-Status der Gruppe
@@ -469,7 +486,6 @@ export function WorldleView({
       {/* ================================================= */}
       {gameState.phase === 'REVEAL' && gameState.revealedCountry && (
         <div className="space-y-5">
-          {/* Gesuchtes Land */}
           <div className="rounded-3xl border border-emerald-500/50 bg-gradient-to-b from-emerald-500/20 via-slate-900 to-slate-950 p-6 text-center shadow-xl">
             <Sparkles className="mx-auto mb-1.5 h-7 w-7 text-emerald-400" />
             <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">
@@ -490,7 +506,7 @@ export function WorldleView({
               </div>
               <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
                 <p className="text-[10px] font-bold uppercase text-slate-400">
-                  Kontinent
+                  Region
                 </p>
                 <p className="mt-0.5 text-sm font-bold text-white">
                   {gameState.revealedCountry.continent}
@@ -509,7 +525,6 @@ export function WorldleView({
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            {/* Rundenergebnis */}
             <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5">
               <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
                 Ergebnis dieser Runde
@@ -549,7 +564,6 @@ export function WorldleView({
               </div>
             </div>
 
-            {/* Zwischenrangliste */}
             <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5">
               <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
                 Aktuelle Rangliste
@@ -577,7 +591,6 @@ export function WorldleView({
             </div>
           </div>
 
-          {/* Auto-Countdown + Host-Button */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 px-5 py-3.5">
             <span className="text-xs font-semibold text-slate-300">
               {gameState.round < gameState.totalRounds
@@ -613,15 +626,13 @@ export function WorldleView({
               <Trophy className="h-8 w-8" />
             </div>
             <h2 className="text-2xl font-black text-white sm:text-3xl">
-              Worldle beendet!
+              Geo-Raten beendet!
             </h2>
             <p className="mt-1 text-sm text-slate-400">
               Alle Punkte wurden automatisch zur Gesamtrangliste addiert.
             </p>
 
-            {/* Siegerpodest Top 3 */}
             <div className="mx-auto mt-8 grid max-w-xl grid-cols-3 items-end gap-3">
-              {/* Platz 2 */}
               <div className="flex flex-col items-center">
                 {top2 ? (
                   <>
@@ -643,7 +654,6 @@ export function WorldleView({
                 )}
               </div>
 
-              {/* Platz 1 */}
               <div className="flex flex-col items-center">
                 {top1 && (
                   <>
@@ -663,7 +673,6 @@ export function WorldleView({
                 )}
               </div>
 
-              {/* Platz 3 */}
               <div className="flex flex-col items-center">
                 {top3 ? (
                   <>

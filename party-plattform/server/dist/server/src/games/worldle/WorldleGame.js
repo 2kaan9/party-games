@@ -32,7 +32,6 @@ function haversineKm(lat1, lon1, lat2, lon2) {
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return Math.round(R * c);
 }
-// Himmelsrichtung vom getippten Land zum gesuchten Zielland
 function bearingArrow(lat1, lon1, lat2, lon2) {
     const toRad = (deg) => (deg * Math.PI) / 180;
     const phi1 = toRad(lat1);
@@ -45,18 +44,24 @@ function bearingArrow(lat1, lon1, lat2, lon2) {
     const index = Math.round(deg / 45) % 8;
     return DIRECTION_ARROWS[index];
 }
+// Fasst Nord-, Süd- und Mittelamerika zur groben Region "Amerika" zusammen
+function toBroadRegion(continent) {
+    if (continent === 'Nordamerika' ||
+        continent === 'Südamerika' ||
+        continent === 'Mittelamerika') {
+        return 'Amerika';
+    }
+    return continent;
+}
+// Exakte Einwohner-Größenordnungen für Stufe 1
 function getPopulationBracket(popMio) {
-    if (popMio < 5)
-        return 'unter 5 Mio.';
     if (popMio < 15)
-        return '5 – 15 Mio.';
-    if (popMio < 50)
-        return '15 – 50 Mio.';
-    if (popMio < 100)
-        return '50 – 100 Mio.';
-    if (popMio < 250)
-        return '100 – 250 Mio.';
-    return 'über 250 Mio.';
+        return '< 15 Mio.';
+    if (popMio < 60)
+        return '15–60 Mio.';
+    if (popMio <= 150)
+        return '60–150 Mio.';
+    return '> 150 Mio.';
 }
 class WorldleGame {
     ctx;
@@ -74,7 +79,6 @@ class WorldleGame {
     roundEndsAt = 0;
     endsAt = null;
     phaseTimer = null;
-    // Strikt serverseitiger Runden- und Match-Zustand
     records = new Map();
     lastRoundReveals = [];
     roundDeltas = new Map();
@@ -86,9 +90,10 @@ class WorldleGame {
         const rounds = [3, 5, 8].includes(rawRounds)
             ? rawRounds
             : 5;
+        // Standard: 'easy' (bekannte Länder)
         this.settings = {
             rounds,
-            difficulty: settings?.difficulty === 'easy' ? 'easy' : 'mixed',
+            difficulty: settings?.difficulty === 'mixed' ? 'mixed' : 'easy',
         };
         this.allCountries = worldle_countries_json_1.default;
         this.countryByCode = new Map(this.allCountries.map((c) => [c.code.toUpperCase(), c]));
@@ -119,9 +124,12 @@ class WorldleGame {
     // =========================================================================
     // ANTI-CHEAT:
     // - In GUESS verlassen code, name, lat, lon des Ziellands NIEMALS den Server!
-    // - capitalHint wird erst ab Versuch 4 (nach 3 Fehlversuchen) individuell
-    //   für diesen Spieler freigeschaltet.
-    // - Spieler sehen nur ihre eigenen Tipps; von anderen nur Versuchsanzahl / ✅.
+    // - Jeder Hinweis wird individuell nach den eigenen Fehlversuchen freigeschaltet:
+    //   0 Fehlversuche -> alle Hinweise null
+    //   >= 1 -> Einwohner-Größenordnung
+    //   >= 2 -> Grobe Region (Amerika, Europa, Afrika, Asien, Ozeanien)
+    //   >= 3 -> Anfangsbuchstabe des Ziellands
+    //   >= 4 -> Hauptstadt des Ziellands
     // =========================================================================
     getClientState(playerId) {
         const players = this.ctx.getPlayers();
@@ -136,10 +144,17 @@ class WorldleGame {
             solveTimeMs: null,
             points: 0,
         };
-        // Hauptstadt-Bonus erst ab Versuch 4 (also nach 3 Fehlversuchen)
-        const unlockedCapital = target &&
-            !isResult &&
-            (isReveal || (!myRecord.solved && myRecord.guesses.length >= 3))
+        const wrongAttempts = myRecord.guesses.filter((g) => !g.isCorrect).length;
+        const populationHint = target && !isResult && (isReveal || wrongAttempts >= 1)
+            ? getPopulationBracket(target.populationMio)
+            : null;
+        const regionHint = target && !isResult && (isReveal || wrongAttempts >= 2)
+            ? toBroadRegion(target.continent)
+            : null;
+        const firstLetterHint = target && !isResult && (isReveal || wrongAttempts >= 3)
+            ? target.name.charAt(0).toUpperCase()
+            : null;
+        const capitalHint = target && !isResult && (isReveal || wrongAttempts >= 4)
             ? target.capital
             : null;
         const playerProgress = players.map((p) => {
@@ -177,9 +192,10 @@ class WorldleGame {
             maxAttempts: MAX_ATTEMPTS,
             guessDurationMs: GUESS_DURATION_MS,
             endsAt: this.endsAt,
-            continentHint: target && !isResult ? target.continent : '',
-            populationHint: target && !isResult ? getPopulationBracket(target.populationMio) : '',
-            capitalHint: unlockedCapital,
+            populationHint,
+            regionHint,
+            firstLetterHint,
+            capitalHint,
             countryChoices: this.countryChoices,
             myGuesses: myRecord.guesses,
             mySolved: myRecord.solved,
@@ -189,7 +205,7 @@ class WorldleGame {
                 ? {
                     code: target.code,
                     name: target.name,
-                    continent: target.continent,
+                    continent: toBroadRegion(target.continent),
                     capital: target.capital,
                     populationMio: target.populationMio,
                 }
@@ -325,7 +341,6 @@ class WorldleGame {
             const timeBonus = Math.min(MAX_TIME_BONUS, Math.max(0, Math.round(MAX_TIME_BONUS * (remainingMs / GUESS_DURATION_MS))));
             record.points = basePoints + timeBonus;
         }
-        // Prüfen, ob alle verbundenen Spieler fertig sind (erraten oder 6 Versuche verbraucht)
         const connectedIds = this.ctx
             .getPlayers()
             .filter((p) => p.connected)
@@ -375,7 +390,6 @@ class WorldleGame {
             return (a.solveTimeMs ?? Infinity) - (b.solveTimeMs ?? Infinity);
         });
         this.lastRoundReveals = reveals;
-        // 5-Sekunden Auto-Countdown (Host kann jederzeit überspringen)
         this.endsAt = Date.now() + REVEAL_DURATION_MS;
         this.phaseTimer = setTimeout(() => {
             if (this.phase === 'REVEAL') {

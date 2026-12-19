@@ -82,7 +82,7 @@ export interface BluffPoolClientState {
 }
 
 // ==========================================
-// SPIEL 2: DAS CHAMÄLEON / IMPOSTER
+// SPIEL 2: IMPOSTER (interne ID: 'chameleon')
 // ==========================================
 
 export type ChameleonTheme = 'normal' | 'anime' | 'gemischt';
@@ -499,7 +499,7 @@ export interface HigherLowerClientState {
 }
 
 // ==========================================
-// SPIEL 9: WORLDLE
+// SPIEL 9: GEO-RATEN (interne ID: 'worldle')
 // ==========================================
 
 export type WorldleDifficulty = 'easy' | 'mixed';
@@ -566,9 +566,11 @@ export interface WorldleClientState {
   maxAttempts: number;
   guessDurationMs: number;
   endsAt: number | null;
-  continentHint: string;
-  populationHint: string;
-  capitalHint: string | null;
+  // ANTI-CHEAT: Schrittweise Hinweise – bleiben strikt null, bis der jeweilige Spieler sie freischaltet!
+  populationHint: string | null;  // ab 1 Fehlversuch
+  regionHint: string | null;      // ab 2 Fehlversuchen (grobe Region: Amerika, Europa, ...)
+  firstLetterHint: string | null; // ab 3 Fehlversuchen
+  capitalHint: string | null;     // ab 4 Fehlversuchen
   countryChoices: WorldleCountryChoice[];
   myGuesses: WorldleGuessFeedback[];
   mySolved: boolean;
@@ -751,7 +753,7 @@ export interface JustOneClientState {
   guesserId: string;
   guesserName: string;
   myRole: JustOneRole;
-  secretWord: string | null; // ANTI-CHEAT: Für Rater bis REVEAL strikt null!
+  secretWord: string | null;
   clueDurationMs: number;
   endsAt: number | null;
   expectedClueGiverIds: string[];

@@ -25,7 +25,7 @@ exports.AVAILABLE_GAMES = [
     },
     {
         id: 'chameleon',
-        name: 'Das Chamäleon',
+        name: 'Imposter',
         tagline: 'Alle kennen das geheime Wort – bis auf einen. Enttarnt den Imposter.',
         minPlayers: 3,
         maxPlayers: 10,
@@ -81,8 +81,8 @@ exports.AVAILABLE_GAMES = [
     },
     {
         id: 'worldle',
-        name: 'Worldle',
-        tagline: 'Errate das geheime Land in 6 Versuchen anhand von Distanz, Himmelsrichtung und Hinweisen.',
+        name: 'Geo-Raten',
+        tagline: 'Errate das Land anhand von Entfernung, Richtungspfeil und schrittweisen Hinweisen.',
         minPlayers: 2,
         maxPlayers: 10,
         implemented: true,

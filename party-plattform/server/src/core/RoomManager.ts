@@ -139,7 +139,7 @@ export class RoomManager {
       quizDuellSettings: { theme: 'normal', rounds: 10 },
       pantomimeSettings: { theme: 'normal', roundSeconds: 60, skipsAllowed: 2 },
       higherLowerSettings: { theme: 'normal', rounds: 12 },
-      worldleSettings: { rounds: 5, difficulty: 'mixed' },
+      worldleSettings: { rounds: 5, difficulty: 'easy' },
       stadtLandFlussSettings: { theme: 'normal', rounds: 5, roundSeconds: 60 },
       tabuSettings: { theme: 'normal', roundSeconds: 60 },
       justOneSettings: { theme: 'normal', rounds: 8 },

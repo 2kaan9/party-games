@@ -71,8 +71,8 @@ const PANTOMIME_SKIP_OPTIONS = [1, 2, 3] as const;
 const HIGHER_LOWER_ROUND_OPTIONS = [8, 12, 16] as const;
 const ROUNDS_3_5_8 = [3, 5, 8] as const;
 const JUST_ONE_ROUND_OPTIONS = [6, 8, 10, 13] as const;
-const WORLDLE_DIFFICULTY_OPTIONS: { value: WorldleDifficulty; label: string }[] = [
-  { value: 'easy', label: 'Bekannte' },
+const GEO_DIFFICULTY_OPTIONS: { value: WorldleDifficulty; label: string }[] = [
+  { value: 'easy', label: 'Bekannte Länder' },
   { value: 'mixed', label: 'Alle Länder' },
 ];
 
@@ -284,7 +284,7 @@ export function LobbyScreen({
                     </div>
                     <p className="text-sm text-slate-400">{game.tagline}</p>
 
-                    {/* Lobby-Einstellungen: Das Chamäleon */}
+                    {/* Lobby-Einstellungen: Imposter */}
                     {game.id === 'chameleon' && (
                       <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
                         <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -522,7 +522,7 @@ export function LobbyScreen({
                       </div>
                     )}
 
-                    {/* Lobby-Einstellungen: Worldle */}
+                    {/* Lobby-Einstellungen: Geo-Raten */}
                     {game.id === 'worldle' && (
                       <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
                         <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -530,7 +530,7 @@ export function LobbyScreen({
                           <span>Einstellungen</span>
                         </div>
                         <div className="grid grid-cols-2 gap-1.5">
-                          {WORLDLE_DIFFICULTY_OPTIONS.map((opt) => (
+                          {GEO_DIFFICULTY_OPTIONS.map((opt) => (
                             <button
                               key={opt.value}
                               type="button"

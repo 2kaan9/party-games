@@ -1,4 +1,4 @@
-import {
+﻿import {
   ActionResult,
   ChameleonClientState,
   ChameleonClueEntry,
@@ -34,7 +34,6 @@ function shuffle<T>(items: T[]): T[] {
   return copy;
 }
 
-// Normalisiert Umlaute, ß, Artikel, Bindestriche & Satzzeichen für faires Fuzzy-Matching
 function normalizeForMatch(raw: string, expandUmlauts: boolean): string {
   let text = raw.trim().toLowerCase();
 
@@ -59,7 +58,6 @@ function normalizeForMatch(raw: string, expandUmlauts: boolean): string {
     .trim();
 }
 
-// Klassische Levenshtein-Distanz gegen Tippfehler
 function levenshtein(a: string, b: string): number {
   const m = a.length;
   const n = b.length;
@@ -100,7 +98,6 @@ function isFuzzyMatch(guess: string, entry: ChameleonWordEntry): boolean {
 
       if (normalizedGuess === normalizedTarget) return true;
 
-      // Fehlertoleranz abhängig von der Wortlänge
       const maxLen = Math.max(normalizedGuess.length, normalizedTarget.length);
       const allowedDistance = maxLen >= 8 ? 2 : maxLen >= 4 ? 1 : 0;
 
@@ -137,13 +134,12 @@ export class ChameleonGame implements GameModule {
   private chameleonId = '';
   private lastChameleonId: string | null = null;
 
-  // Phasen-Zustand
   private readyPlayerIds = new Set<string>();
   private turnOrder: string[] = [];
   private currentTurnIndex = 0;
   private clues: ChameleonClueEntry[] = [];
 
-  private votes = new Map<string, string>(); // voterId -> targetPlayerId
+  private votes = new Map<string, string>();
   private accusedPlayerId: string | null = null;
   private wasTie = false;
   private chameleonGuess: string | null = null;
@@ -200,9 +196,7 @@ export class ChameleonGame implements GameModule {
     }
   }
 
-  // =========================================================================
   // ANTI-CHEAT: Individuell gefilterter Client-State pro Socket
-  // =========================================================================
   public getClientState(playerId: string): ChameleonClientState {
     const players = this.ctx.getPlayers();
     const playerNameById = new Map(players.map((p) => [p.id, p.name]));
@@ -210,11 +204,9 @@ export class ChameleonGame implements GameModule {
     const isChameleon = playerId === this.chameleonId;
     const isResult = this.phase === 'RESULT';
 
-    // KRITISCH: Das geheime Wort verlässt für das Chamäleon NIEMALS vor RESULT den Server!
     const visibleSecretWord =
       isResult || !isChameleon ? this.currentEntry.word : null;
 
-    // Wer das Chamäleon ist, wird erst bei LAST_CHANCE (da enttarnt) oder RESULT sichtbar
     const visibleChameleonId =
       this.phase === 'LAST_CHANCE' || isResult ? this.chameleonId : null;
 
@@ -320,7 +312,6 @@ export class ChameleonGame implements GameModule {
     const connected = players.filter((p) => p.connected);
     const activePool = connected.length >= 3 ? connected : players;
 
-    // Sicherstellen, dass jeder Spieler einen Match-Score-Eintrag hat
     for (const p of players) {
       if (!this.matchScores.has(p.id)) {
         this.matchScores.set(p.id, 0);
@@ -329,7 +320,6 @@ export class ChameleonGame implements GameModule {
 
     this.currentEntry = this.drawNextWord();
 
-    // Chamäleon auslosen (möglichst nicht derselbe Spieler zweimal hintereinander)
     const candidates = activePool.filter((p) => p.id !== this.lastChameleonId);
     const pool = candidates.length > 0 ? candidates : activePool;
     this.chameleonId = pool[Math.floor(Math.random() * pool.length)].id;
@@ -338,7 +328,6 @@ export class ChameleonGame implements GameModule {
     this.turnOrder = shuffle(activePool.map((p) => p.id));
     this.currentTurnIndex = 0;
 
-    // Kurzer Reveal-Timer: Sobald alle auf „Verstanden“ klicken oder der Timer abläuft, starten die Hinweise
     this.endsAt = Date.now() + REVEAL_DURATION_MS;
     this.phaseTimer = setTimeout(() => {
       if (this.phase === 'REVEAL') {
@@ -409,8 +398,6 @@ export class ChameleonGame implements GameModule {
 
     const cleanClue = rawText.trim().replace(/\s+/g, ' ').slice(0, 40);
 
-    // Falls ein normaler Spieler im Textfeld aus Versehen das Lösungswort eintippt -> blockieren
-    // (Bewusst NICHT für das Chamäleon prüfen, um Brute-Force-Leaks auszuschließen!)
     if (
       cleanClue.length > 0 &&
       activePlayerId !== this.chameleonId &&
@@ -533,7 +520,6 @@ export class ChameleonGame implements GameModule {
       this.wasTie = true;
     }
 
-    // Wurde das Chamäleon eindeutig enttarnt?
     if (this.accusedPlayerId === this.chameleonId) {
       if (this.settings.lastChance) {
         this.startLastChancePhase();
@@ -566,7 +552,7 @@ export class ChameleonGame implements GameModule {
     }
 
     if (playerId !== this.chameleonId) {
-      return { ok: false, error: 'Nur das enttarnte Chamäleon darf raten.' };
+      return { ok: false, error: 'Nur der enttarnte Imposter darf raten.' };
     }
 
     const rawGuess =

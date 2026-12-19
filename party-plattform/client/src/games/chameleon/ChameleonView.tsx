@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+﻿import { FormEvent, useEffect, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -60,7 +60,6 @@ export function ChameleonView({
     (p) => p.id === gameState.currentTurnPlayerId
   );
 
-  // Reveal-Animation bei jeder neuen Runde sauber auslösen
   useEffect(() => {
     setCardFlipped(false);
     setHideSecret(false);
@@ -72,14 +71,12 @@ export function ChameleonView({
     return () => clearTimeout(t);
   }, [gameState.round]);
 
-  // Eingabefelder & Fehler bei Phasen-/Zugwechsel zurücksetzen
   useEffect(() => {
     setOptionalClue('');
     setGuessInput('');
     setFeedbackError(null);
   }, [gameState.phase, gameState.currentTurnPlayerId]);
 
-  // Live-Countdown
   useEffect(() => {
     if (!gameState.endsAt) {
       setSecondsLeft(0);
@@ -150,10 +147,10 @@ export function ChameleonView({
             {gameState.wasTie ? 'Gleichstand bei der Abstimmung!' : 'Falsche Fährte!'}
           </p>
           <h3 className="mt-1 text-2xl font-black text-white">
-            {gameState.chameleonName} entkommt! (+1000 Pkt.)
+            Imposter {gameState.chameleonName} entkommt! (+1000 Pkt.)
           </h3>
           <p className="mt-1 text-sm text-amber-200/80">
-            Die Gruppe konnte das Chamäleon nicht eindeutig enttarnen.
+            Die Gruppe konnte den Imposter nicht eindeutig enttarnen.
           </p>
         </div>
       );
@@ -163,7 +160,7 @@ export function ChameleonView({
       return (
         <div className="rounded-2xl border border-amber-500/50 bg-amber-500/15 p-5 text-center">
           <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
-            Enttarnt – aber Runde gestohlen!
+            Imposter gefunden – aber Runde gestohlen!
           </p>
           <h3 className="mt-1 text-2xl font-black text-white">
             {gameState.chameleonName} errät das Wort! (+1000 Pkt.)
@@ -178,7 +175,7 @@ export function ChameleonView({
     return (
       <div className="rounded-2xl border border-emerald-500/50 bg-emerald-500/15 p-5 text-center">
         <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-          Chamäleon überführt!
+          Imposter gefunden!
         </p>
         <h3 className="mt-1 text-2xl font-black text-white">
           Alle anderen erhalten +1000 Punkte!
@@ -186,7 +183,7 @@ export function ChameleonView({
         <p className="mt-1 text-sm text-emerald-200/80">
           {gameState.chameleonGuess
             ? `${gameState.chameleonName} tippte auf „${gameState.chameleonGuess}“ – daneben.`
-            : `${gameState.chameleonName} wurde erfolgreich enttarnt.`}
+            : `${gameState.chameleonName} wurde erfolgreich als Imposter enttarnt.`}
         </p>
       </div>
     );
@@ -198,7 +195,7 @@ export function ChameleonView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-lg bg-emerald-500/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300">
-            Das Chamäleon
+            Imposter
           </span>
           <span className="text-sm font-semibold text-slate-300">
             Runde {gameState.round}
@@ -252,7 +249,7 @@ export function ChameleonView({
                   Geheime Rolle
                 </span>
                 <h2 className="text-3xl font-black text-amber-300 sm:text-4xl">
-                  Du bist das Chamäleon!
+                  Du bist der Imposter!
                 </h2>
                 <p className="mx-auto max-w-md text-sm text-slate-300">
                   Du kennst das geheime Wort nicht. Hör genau auf die Hinweise im
@@ -270,7 +267,7 @@ export function ChameleonView({
                 </h2>
                 <p className="mx-auto max-w-md text-sm text-slate-300">
                   Gib gleich einen Hinweis, der beweist, dass du das Wort kennst –
-                  ohne es dem Chamäleon zu leicht zu machen.
+                  ohne es dem Imposter zu leicht zu machen.
                 </p>
               </div>
             )}
@@ -332,7 +329,7 @@ export function ChameleonView({
                 </p>
               ) : gameState.isChameleon ? (
                 <p className="mt-0.5 text-lg font-black text-amber-300">
-                  Du bist das Chamäleon (Wort unbekannt)
+                  Du bist der Imposter (Wort unbekannt)
                 </p>
               ) : (
                 <p className="mt-0.5 text-lg font-black text-white">
@@ -374,7 +371,6 @@ export function ChameleonView({
       {/* ================================================= */}
       {gameState.phase === 'CLUES' && (
         <div className="space-y-5">
-          {/* Aktiver Zug */}
           <div className="rounded-2xl border border-indigo-500/40 bg-slate-900/90 p-5 shadow-lg">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -422,7 +418,6 @@ export function ChameleonView({
             )}
           </div>
 
-          {/* Spielerliste mit Zugreihenfolge & aktivem Highlight */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
             <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
               <MessageSquare className="h-4 w-4 text-indigo-400" />
@@ -509,7 +504,7 @@ export function ChameleonView({
               <span>
                 {gameState.hasVoted
                   ? 'Deine geheime Stimme ist abgegeben. Warte auf den Rest…'
-                  : 'Wer ist das Chamäleon? Stimme geheim ab!'}
+                  : 'Wer ist der Imposter? Stimme geheim ab!'}
               </span>
             </div>
 
@@ -586,11 +581,11 @@ export function ChameleonView({
           <div className="rounded-2xl border border-rose-500/50 bg-rose-500/15 p-5 text-center">
             <ShieldAlert className="mx-auto mb-2 h-8 w-8 text-rose-400" />
             <h2 className="text-xl font-black text-white">
-              {gameState.chameleonName} wurde enttarnt!
+              Imposter gefunden: {gameState.chameleonName}!
             </h2>
             <p className="mt-1 text-sm text-rose-200/80">
-              Letzte Chance: Errät das Chamäleon jetzt das geheime Wort aus „
-              {gameState.category}“, stiehlt es die Runde (+1000 Pkt.).
+              Letzte Chance: Errät der Imposter jetzt das geheime Wort aus „
+              {gameState.category}“, stiehlt er die Runde (+1000 Pkt.).
             </p>
           </div>
 
@@ -647,7 +642,7 @@ export function ChameleonView({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Das Chamäleon war
+                Der Imposter war
               </p>
               <p className="mt-1 text-xl font-black text-amber-300">
                 {gameState.chameleonName}
@@ -664,7 +659,6 @@ export function ChameleonView({
             </div>
           </div>
 
-          {/* Stimmenübersicht */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
             <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
               Stimmenübersicht
@@ -679,7 +673,7 @@ export function ChameleonView({
                     {row.targetName}
                     {row.targetPlayerId === gameState.chameleonId && (
                       <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] text-amber-300">
-                        Chamäleon
+                        Imposter
                       </span>
                     )}
                   </span>
@@ -693,10 +687,9 @@ export function ChameleonView({
             </div>
           </div>
 
-          {/* Punkteübersicht */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
             <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
-              Punktestand (Chamäleon-Session)
+              Punktestand (Imposter-Session)
             </h3>
             <div className="space-y-2">
               {gameState.roundSummary.map((entry) => (
