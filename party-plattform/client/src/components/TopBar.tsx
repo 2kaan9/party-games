@@ -11,6 +11,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { ClientRoomState } from '../../../shared/types';
+import { SoloWarmupButton } from '../solo/SoloWarmupModal';
 
 interface TopBarProps {
   roomState: ClientRoomState;
@@ -131,6 +132,8 @@ export function TopBar({
         </div>
 
         <div className="flex items-center gap-2">
+          <SoloWarmupButton />
+
           <button
             type="button"
             onClick={onOpenRankings}
@@ -214,3 +217,4 @@ export function TopBar({
     </header>
   );
 }
+
