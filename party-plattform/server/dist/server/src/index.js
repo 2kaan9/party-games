@@ -4,24 +4,77 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
+const fs_1 = __importDefault(require("fs"));
 const http_1 = __importDefault(require("http"));
+const path_1 = __importDefault(require("path"));
 const cors_1 = __importDefault(require("cors"));
 const socket_io_1 = require("socket.io");
 const gameRegistry_1 = require("./core/gameRegistry");
 const RankingStore_1 = require("./core/RankingStore");
 const RoomManager_1 = require("./core/RoomManager");
 const PORT = Number(process.env.PORT) || 3001;
+const allowedOrigins = (process.env.CORS_ORIGIN ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+const corsOrigin = (origin, callback) => {
+    // Same-Origin-Anfragen, Health-Checks ohne Origin oder Default-Betrieb (Render + Lokal)
+    if (!origin || allowedOrigins.length === 0) {
+        callback(null, true);
+        return;
+    }
+    if (allowedOrigins.includes('*') ||
+        allowedOrigins.includes(origin) ||
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+        callback(null, true);
+        return;
+    }
+    callback(null, false);
+};
 const app = (0, express_1.default)();
-app.use((0, cors_1.default)());
+app.set('trust proxy', 1);
+app.use((0, cors_1.default)({
+    origin: corsOrigin,
+    methods: ['GET', 'POST'],
+    credentials: true,
+}));
 app.use(express_1.default.json());
 app.get('/health', (_req, res) => {
-    res.json({ status: 'ok', message: 'Party-Plattform Server läuft.' });
+    res.json({ status: 'ok', message: 'Party-Plattform Server l\u00e4uft.' });
 });
+// Gebauten Client (client/dist) fuer Single-URL-Deployment statisch ausliefern
+const clientDistCandidates = [
+    path_1.default.resolve(process.cwd(), 'client', 'dist'),
+    path_1.default.resolve(process.cwd(), '..', 'client', 'dist'),
+    path_1.default.resolve(__dirname, '../../client/dist'),
+    path_1.default.resolve(__dirname, '../../../client/dist'),
+    path_1.default.resolve(__dirname, '../../../../client/dist'),
+];
+const clientDistPath = clientDistCandidates.find((dir) => fs_1.default.existsSync(path_1.default.join(dir, 'index.html')));
+if (clientDistPath) {
+    const indexHtmlPath = path_1.default.join(clientDistPath, 'index.html');
+    console.log(`[Static] Liefere Client-Build aus: ${clientDistPath}`);
+    app.use(express_1.default.static(clientDistPath));
+    // SPA-Fallback fuer alle Nicht-API/Socket-Routen (Express 4 & 5 kompatibel)
+    app.use((req, res, next) => {
+        if (req.method !== 'GET' ||
+            req.path.startsWith('/socket.io') ||
+            req.path.startsWith('/api') ||
+            req.path === '/health') {
+            return next();
+        }
+        res.sendFile(indexHtmlPath);
+    });
+}
+else {
+    console.log('[Static] Kein client/dist gefunden (normal im lokalen Dev-Modus mit Vite).');
+}
 const httpServer = http_1.default.createServer(app);
 const io = new socket_io_1.Server(httpServer, {
     cors: {
-        origin: '*',
+        origin: corsOrigin,
         methods: ['GET', 'POST'],
+        credentials: true,
     },
 });
 const rankingStore = new RankingStore_1.RankingStore();
@@ -152,5 +205,5 @@ io.on('connection', (socket) => {
     });
 });
 httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`Party-Plattform Server aktiv auf http://localhost:${PORT}`);
+    console.log(`Party-Plattform Server aktiv auf Port ${PORT}`);
 });

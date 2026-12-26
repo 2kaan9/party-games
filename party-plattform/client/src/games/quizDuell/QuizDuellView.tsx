@@ -1,10 +1,15 @@
 ﻿import { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  Bell,
+  Check,
   CheckCircle2,
   Clock,
+  Crown,
+  Flag,
   Home,
   Medal,
+  Sparkles,
   Trophy,
   XCircle,
   Zap,
@@ -34,6 +39,34 @@ const THEME_LABELS = {
   gemischt: 'Gemischt',
 } as const;
 
+// 6 froehliche Pastell-Farbwelten fuer die 6 Jeopardy-Kategorien
+const COLUMN_PALETTES = [
+  {
+    header: 'border-sky-300 border-b-sky-400 bg-sky-100 text-sky-900',
+    tile: 'border-sky-200 border-b-sky-400 bg-sky-50 text-sky-900 hover:bg-sky-100 hover:border-sky-300',
+  },
+  {
+    header: 'border-amber-300 border-b-amber-400 bg-amber-100 text-amber-900',
+    tile: 'border-amber-200 border-b-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100 hover:border-amber-300',
+  },
+  {
+    header: 'border-rose-300 border-b-rose-400 bg-rose-100 text-rose-900',
+    tile: 'border-rose-200 border-b-rose-400 bg-rose-50 text-rose-900 hover:bg-rose-100 hover:border-rose-300',
+  },
+  {
+    header: 'border-teal-300 border-b-teal-400 bg-teal-100 text-teal-900',
+    tile: 'border-teal-200 border-b-teal-400 bg-teal-50 text-teal-900 hover:bg-teal-100 hover:border-teal-300',
+  },
+  {
+    header: 'border-violet-300 border-b-violet-400 bg-violet-100 text-violet-900',
+    tile: 'border-violet-200 border-b-violet-400 bg-violet-50 text-violet-900 hover:bg-violet-100 hover:border-violet-300',
+  },
+  {
+    header: 'border-orange-300 border-b-orange-400 bg-orange-100 text-orange-900',
+    tile: 'border-orange-200 border-b-orange-400 bg-orange-50 text-orange-900 hover:bg-orange-100 hover:border-orange-300',
+  },
+];
+
 export function QuizDuellView({
   roomState,
   gameState,
@@ -42,14 +75,34 @@ export function QuizDuellView({
 }: QuizDuellViewProps) {
   const [remainingMs, setRemainingMs] = useState(0);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [confirmFinish, setConfirmFinish] = useState(false);
 
-  const isHost = roomState.hostId === roomState.myPlayerId;
+  const myId = roomState.myPlayerId;
+  const isHost = roomState.hostId === myId;
+  const myPlayer = roomState.players.find((p) => p.id === myId);
+  const isSpectator = Boolean(myPlayer?.isSpectator);
+
+  const isMyTurn = myId === gameState.activePlayerId && !isSpectator;
+  const isMySteal = myId === gameState.stealPlayerId && !isSpectator;
+  const canBuzz =
+    gameState.phase === 'STEAL_BUZZ' &&
+    !isSpectator &&
+    myId !== gameState.activePlayerId;
+
+  const activePlayerObj = roomState.players.find(
+    (p) => p.id === gameState.activePlayerId
+  );
+  const canPickBoardCell =
+    gameState.phase === 'BOARD' &&
+    !isSpectator &&
+    (isMyTurn || (isHost && (!activePlayerObj || !activePlayerObj.connected)));
 
   useEffect(() => {
     setFeedbackError(null);
-  }, [gameState.round, gameState.phase]);
+    setConfirmFinish(false);
+  }, [gameState.phase, gameState.round, gameState.selectedCol, gameState.selectedRow]);
 
-  // Feiner 50ms-Tick für flüssigen Timer-Fortschrittsbalken
+  // Fluessiger 50ms-Countdown
   useEffect(() => {
     if (!gameState.endsAt) {
       setRemainingMs(0);
@@ -61,20 +114,66 @@ export function QuizDuellView({
     };
 
     update();
-    const interval = setInterval(update, 50);
-    return () => clearInterval(interval);
+    const interval = window.setInterval(update, 50);
+    return () => window.clearInterval(interval);
   }, [gameState.endsAt]);
 
+  const handleBuzzSteal = () => {
+    if (!canBuzz) return;
+    setFeedbackError(null);
+    onGameAction('buzz_steal', {}, (res) => {
+      if (!res.ok) {
+        setFeedbackError(res.error ?? 'Buzzer fehlgeschlagen.');
+      }
+    });
+  };
+
+  // Leertaste zum schnellen Buzzern waehrend STEAL_BUZZ
+  useEffect(() => {
+    if (!canBuzz) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && !e.repeat) {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        e.preventDefault();
+        handleBuzzSteal();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   const secondsLeft = Math.ceil(remainingMs / 1000);
+  const durationRef =
+    gameState.phaseDurationMs > 0
+      ? gameState.phaseDurationMs
+      : gameState.questionDurationMs;
   const progressPercent =
-    gameState.phase === 'QUESTION' && gameState.questionDurationMs > 0
-      ? Math.min(100, Math.max(0, (remainingMs / gameState.questionDurationMs) * 100))
+    gameState.endsAt && durationRef > 0
+      ? Math.min(100, Math.max(0, (remainingMs / durationRef) * 100))
       : 0;
 
-  const handleSelectOption = (optionIndex: number) => {
-    if (gameState.phase !== 'QUESTION' || gameState.hasAnswered) return;
+  const handleSelectCell = (col: number, row: number) => {
+    if (!canPickBoardCell) return;
     setFeedbackError(null);
+    onGameAction('select_cell', { col, row }, (res) => {
+      if (!res.ok) {
+        setFeedbackError(res.error ?? 'Feld konnte nicht gewählt werden.');
+      }
+    });
+  };
 
+  const handleSelectOption = (optionIndex: number) => {
+    const canAnswer =
+      (gameState.phase === 'QUESTION' && isMyTurn && !gameState.hasAnswered) ||
+      (gameState.phase === 'STEAL_ANSWER' &&
+        isMySteal &&
+        !gameState.hasAnswered);
+
+    if (!canAnswer) return;
+    if (gameState.eliminatedOptionIndices.includes(optionIndex)) return;
+
+    setFeedbackError(null);
     onGameAction('submit_answer', { optionIndex }, (res) => {
       if (!res.ok) {
         setFeedbackError(res.error ?? 'Antwort konnte nicht gesendet werden.');
@@ -82,11 +181,25 @@ export function QuizDuellView({
     });
   };
 
-  const handleNextQuestion = () => {
+  const handleNextTurn = () => {
     setFeedbackError(null);
     onGameAction('next_question', {}, (res) => {
       if (!res.ok) {
-        setFeedbackError(res.error ?? 'Weiter-Aktion fehlgeschlagen.');
+        setFeedbackError(res.error ?? 'Weiterschalten fehlgeschlagen.');
+      }
+    });
+  };
+
+  const handleFinishGame = () => {
+    if (!confirmFinish) {
+      setConfirmFinish(true);
+      return;
+    }
+    setFeedbackError(null);
+    setConfirmFinish(false);
+    onGameAction('finish_game', {}, (res) => {
+      if (!res.ok) {
+        setFeedbackError(res.error ?? 'Spiel konnte nicht beendet werden.');
       }
     });
   };
@@ -100,280 +213,544 @@ export function QuizDuellView({
     });
   };
 
-  // Top 3 für das Siegerpodest
   const top1 = gameState.leaderboard[0];
   const top2 = gameState.leaderboard[1];
   const top3 = gameState.leaderboard[2];
 
+  const isQuestionView =
+    gameState.phase === 'QUESTION' ||
+    gameState.phase === 'STEAL_BUZZ' ||
+    gameState.phase === 'STEAL_ANSWER' ||
+    gameState.phase === 'REVEAL';
+
+  const canAnswerNow =
+    (gameState.phase === 'QUESTION' && isMyTurn && !gameState.hasAnswered) ||
+    (gameState.phase === 'STEAL_ANSWER' && isMySteal && !gameState.hasAnswered);
+
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
-      {/* Kopfzeile */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-300">
+    <main className="mx-auto max-w-6xl space-y-5 px-4 py-6">
+      {/* Kopfzeile im hellen PartyBox-Look */}
+      <div className="nb-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="nb-badge nb-badge-amber px-3 py-1 text-xs uppercase tracking-wider">
             <Zap className="h-3.5 w-3.5" />
-            Quiz-Duell
+            <span>Quiz-Duell &middot; Jeopardy</span>
           </span>
-          {gameState.phase !== 'RESULT' && (
-            <span className="text-sm font-semibold text-slate-300">
-              Frage {gameState.round} von {gameState.totalRounds}
-            </span>
-          )}
-          <span className="rounded-md border border-slate-800 bg-slate-900 px-2 py-0.5 text-xs text-slate-400">
-            {gameState.phase !== 'RESULT' && gameState.category
-              ? `${gameState.category} · `
-              : ''}
+
+          <span className="nb-badge nb-badge-dark font-mono text-xs">
+            {gameState.round}/{gameState.totalRounds} Felder
+          </span>
+
+          <span className="nb-badge nb-badge-cyan text-xs">
             {THEME_LABELS[gameState.settings.theme]}
           </span>
         </div>
 
-        {gameState.endsAt && (
-          <div
-            className={`flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 font-mono text-sm font-bold ${
-              gameState.phase === 'QUESTION' && secondsLeft <= 5
-                ? 'border-rose-500/50 bg-rose-500/15 text-rose-300'
-                : 'border-slate-700 bg-slate-900 text-slate-200'
-            }`}
-          >
-            <Clock className="h-4 w-4" />
-            <span>{secondsLeft}s</span>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {gameState.endsAt && (
+            <div
+              className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 font-mono text-sm font-black ${
+                secondsLeft <= 4
+                  ? 'border-rose-400 bg-rose-100 text-rose-700'
+                  : 'border-sky-300 bg-sky-50 text-slate-800'
+              }`}
+            >
+              <Clock className="h-4 w-4" />
+              <span>{secondsLeft}s</span>
+            </div>
+          )}
+
+          {isHost && gameState.phase !== 'RESULT' && (
+            confirmFinish ? (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleFinishGame}
+                  className="nb-btn nb-btn-coral px-3 py-1.5 text-xs"
+                >
+                  <Flag className="h-3.5 w-3.5" />
+                  <span>Jetzt auswerten</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmFinish(false)}
+                  className="nb-btn nb-btn-dark px-2.5 py-1.5 text-xs"
+                >
+                  Abbrechen
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={handleFinishGame}
+                className="nb-btn nb-btn-dark px-3 py-1.5 text-xs"
+              >
+                <Flag className="h-3.5 w-3.5 text-rose-500" />
+                <span>Spiel beenden</span>
+              </button>
+            )
+          )}
+        </div>
       </div>
 
       {feedbackError && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-3 text-sm font-medium text-amber-200">
-          {feedbackError}
+        <div className="nb-alert-box text-sm shadow-sm">{feedbackError}</div>
+      )}
+
+      {/* Kompakte Live-Punkteleiste (in BOARD & Fragen-Phasen) */}
+      {gameState.phase !== 'RESULT' && gameState.leaderboard.length > 0 && (
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          {gameState.leaderboard.map((entry, idx) => {
+            const isActiveTurn = entry.playerId === gameState.activePlayerId;
+            const isStealing = entry.playerId === gameState.stealPlayerId;
+            const isMe = entry.playerId === myId;
+
+            return (
+              <div
+                key={entry.playerId}
+                className={`flex items-center justify-between gap-2 rounded-2xl border-2 border-b-4 px-3.5 py-2.5 shadow-xs transition ${
+                  isStealing
+                    ? 'border-orange-400 border-b-orange-500 bg-orange-50'
+                    : isActiveTurn
+                    ? 'border-amber-400 border-b-amber-500 bg-amber-50'
+                    : isMe
+                    ? 'border-sky-300 border-b-sky-400 bg-sky-50/90'
+                    : 'border-[#E2DCD0] border-b-[#CFC8BA] bg-[#F6F3EC]'
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    {idx === 0 && entry.matchScore > 0 ? (
+                      <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                    ) : (
+                      <span className="font-mono text-xs font-extrabold text-slate-400">
+                        #{idx + 1}
+                      </span>
+                    )}
+                    <span className="truncate text-sm font-extrabold text-slate-800">
+                      {entry.name}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                    {isStealing && (
+                      <span className="rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                        STEAL!
+                      </span>
+                    )}
+                    {isActiveTurn && !isStealing && (
+                      <span className="rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-extrabold text-slate-900">
+                        Am Zug
+                      </span>
+                    )}
+                    {!isActiveTurn && !isStealing && (
+                      <span className="text-[11px] font-semibold text-slate-500">
+                        {entry.correctCount} richtig
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="text-right">
+                  <span
+                    className={`font-mono text-base font-black ${
+                      entry.matchScore < 0 ? 'text-rose-600' : 'text-slate-900'
+                    }`}
+                  >
+                    {entry.matchScore}
+                  </span>
+                  <span className="block text-[10px] font-bold uppercase text-slate-500">
+                    Punkte
+                  </span>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
       {/* ================================================= */}
-      {/* PHASE 1 & 2: FRAGE & AUFLÖSUNG                    */}
+      {/* PHASE 1: JEOPARDY-BOARD (6 KATEGORIEN x 5 STUFEN) */}
       {/* ================================================= */}
-      {(gameState.phase === 'QUESTION' || gameState.phase === 'REVEAL') && (
-        <div className="space-y-5">
-          {/* Fragen-Karte + 15s-Fortschrittsbalken */}
-          <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/90 shadow-xl">
-            {gameState.phase === 'QUESTION' && (
-              <div className="h-2 w-full bg-slate-950">
+      {gameState.phase === 'BOARD' && (
+        <div className="nb-card space-y-4 rounded-2xl p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-xl font-bold text-slate-800 sm:text-2xl">
+                {canPickBoardCell ? (
+                  <>
+                    Du bist dran &ndash; w&auml;hle ein Feld!
+                  </>
+                ) : (
+                  <>
+                    <span className="text-indigo-600">
+                      {gameState.activePlayerName}
+                    </span>{' '}
+                    w&auml;hlt das n&auml;chste Feld&hellip;
+                  </>
+                )}
+              </h2>
+              <p className="text-xs font-semibold text-slate-500">
+                Richtig: volle Punkte &middot; Falsch: &minus;50 % &amp;
+                Steal-Buzzer f&uuml;r alle anderen (+50 % / &minus;50 %).
+              </p>
+            </div>
+
+            {canPickBoardCell && (
+              <span className="nb-badge nb-badge-amber px-3 py-1 text-xs">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Feld anklicken</span>
+              </span>
+            )}
+          </div>
+
+          {/* 6x5 Jeopardy-Raster (horizontal scrollbar auf sehr schmalen Handys) */}
+          <div className="overflow-x-auto pb-1">
+            <div className="grid min-w-[680px] grid-cols-6 gap-2.5">
+              {gameState.categories.map((catName, colIdx) => {
+                const palette = COLUMN_PALETTES[colIdx % COLUMN_PALETTES.length];
+                const colCells = gameState.board[colIdx] ?? [];
+
+                return (
+                  <div key={`${colIdx}-${catName}`} className="flex flex-col gap-2">
+                    {/* Kategorie-Kopf */}
+                    <div
+                      className={`flex min-h-[58px] items-center justify-center rounded-2xl border-2 border-b-4 px-2 py-2 text-center shadow-xs ${palette.header}`}
+                    >
+                      <span className="font-display text-xs font-bold leading-tight sm:text-sm">
+                        {catName}
+                      </span>
+                    </div>
+
+                    {/* 5 Stufen (200 - 1000) */}
+                    {colCells.map((cell) => {
+                      if (cell.used) {
+                        return (
+                          <div
+                            key={`${cell.col}-${cell.row}`}
+                            className="flex h-[68px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D8D0C2] bg-[#EFEAE0]/80 px-1.5 text-center"
+                          >
+                            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-slate-400">
+                              <Check className="h-3.5 w-3.5" />
+                              <span className="line-through font-mono">
+                                {cell.points}
+                              </span>
+                            </span>
+                            {cell.winnerName ? (
+                              <span className="mt-0.5 max-w-full truncate text-[10px] font-bold text-slate-500">
+                                {cell.wasSteal ? 'Steal: ' : ''}
+                                {cell.winnerName}
+                              </span>
+                            ) : (
+                              <span className="mt-0.5 text-[10px] font-semibold text-slate-400">
+                                Gel&ouml;st
+                              </span>
+                            )}
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <button
+                          key={`${cell.col}-${cell.row}`}
+                          type="button"
+                          disabled={!canPickBoardCell}
+                          onClick={() => handleSelectCell(cell.col, cell.row)}
+                          className={`font-display flex h-[68px] flex-col items-center justify-center rounded-2xl border-2 border-b-4 px-2 transition ${palette.tile} ${
+                            canPickBoardCell
+                              ? 'cursor-pointer hover:-translate-y-0.5 active:translate-y-0.5'
+                              : 'cursor-default opacity-90'
+                          }`}
+                        >
+                          <span className="font-mono text-lg font-black sm:text-xl">
+                            {cell.points}
+                          </span>
+                          <span className="text-[10px] font-bold opacity-75">
+                            Stufe {cell.difficulty}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================= */}
+      {/* PHASE 2-5: FRAGE, STEAL-BUZZER, STEAL & REVEAL    */}
+      {/* ================================================= */}
+      {isQuestionView && (
+        <div className="mx-auto max-w-3xl space-y-4">
+          {/* Fragen-Karte + Timer-Leiste */}
+          <div className="nb-card overflow-hidden rounded-2xl p-0">
+            {gameState.endsAt && (
+              <div className="h-2.5 w-full bg-[#E7E1D5]">
                 <div
                   className={`h-full transition-[width] duration-75 ease-linear ${
-                    secondsLeft <= 5
+                    gameState.phase === 'STEAL_BUZZ'
+                      ? 'bg-orange-500'
+                      : secondsLeft <= 4
                       ? 'bg-rose-500'
-                      : secondsLeft <= 10
-                      ? 'bg-amber-400'
-                      : 'bg-indigo-500'
+                      : 'bg-sky-500'
                   }`}
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
             )}
 
-            <div className="p-6 text-center">
-              <span className="inline-block rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-indigo-300">
-                {gameState.category}
-              </span>
-              <h2 className="mt-3 text-xl font-black leading-snug text-white sm:text-2xl">
+            <div className="space-y-3 p-6 text-center">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <span className="nb-badge nb-badge-cyan px-3 py-1 text-xs">
+                  {gameState.category}
+                </span>
+                <span className="nb-badge nb-badge-amber px-3 py-1 font-mono text-xs">
+                  {gameState.currentPoints} Pkt. (Stufe{' '}
+                  {gameState.currentDifficulty})
+                </span>
+                {gameState.phase === 'QUESTION' && (
+                  <span className="nb-badge nb-badge-dark text-xs">
+                    Am Zug: {gameState.activePlayerName}
+                  </span>
+                )}
+                {gameState.phase === 'STEAL_BUZZ' && (
+                  <span className="nb-badge nb-badge-coral text-xs uppercase">
+                    Steal-Buzzer offen (+{gameState.currentHalfPoints} / &minus;
+                    {gameState.currentHalfPoints})
+                  </span>
+                )}
+                {gameState.phase === 'STEAL_ANSWER' &&
+                  gameState.stealPlayerName && (
+                    <span className="nb-badge nb-badge-coral text-xs">
+                      Steal-Antwort: {gameState.stealPlayerName} (+
+                      {gameState.currentHalfPoints} / &minus;
+                      {gameState.currentHalfPoints})
+                    </span>
+                  )}
+              </div>
+
+              <h2 className="font-display text-xl font-bold leading-snug text-slate-800 sm:text-2xl">
                 {gameState.question}
               </h2>
+
+              {gameState.lastOutcomeText && (
+                <p
+                  className={`mx-auto inline-block rounded-xl border-2 px-3.5 py-1.5 text-xs font-extrabold sm:text-sm ${
+                    gameState.phase === 'STEAL_BUZZ' ||
+                    gameState.phase === 'STEAL_ANSWER'
+                      ? 'border-orange-300 bg-orange-50 text-orange-800'
+                      : 'border-sky-200 bg-sky-50 text-slate-800'
+                  }`}
+                >
+                  {gameState.lastOutcomeText}
+                </p>
+              )}
             </div>
           </div>
 
-          {/* 4 Antwortmöglichkeiten (A–D) */}
+          {/* Grosser BUZZER-Bereich waehrend STEAL_BUZZ */}
+          {gameState.phase === 'STEAL_BUZZ' && (
+            <div className="nb-card flex flex-col items-center justify-center gap-3 rounded-2xl border-orange-300 bg-orange-50 p-5 text-center">
+              {canBuzz ? (
+                <>
+                  <p className="text-sm font-extrabold text-orange-900">
+                    Schnell! Wer zuerst buzzert, darf f&uuml;r{' '}
+                    <span className="font-mono">
+                      +{gameState.currentHalfPoints} Pkt.
+                    </span>{' '}
+                    abstauben (bei Falschantwort{' '}
+                    <span className="font-mono">
+                      &minus;{gameState.currentHalfPoints} Pkt.
+                    </span>
+                    ).
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleBuzzSteal}
+                    className="nb-btn nb-btn-coral px-8 py-4 text-lg shadow-lg"
+                  >
+                    <Bell className="h-6 w-6" />
+                    <span>STEAL BUZZERN! (Leertaste)</span>
+                  </button>
+                </>
+              ) : (
+                <p className="text-sm font-bold text-slate-700">
+                  {myId === gameState.activePlayerId
+                    ? `Die anderen Spieler haben jetzt ${secondsLeft}s Zeit zum Buzzern…`
+                    : `Steal-Buzzer läuft (${secondsLeft}s)…`}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* 4 Antwortmoeglichkeiten (A-D) */}
           <div className="grid gap-3 sm:grid-cols-2">
             {gameState.options.map((optionText, idx) => {
-              const isSelected = gameState.myOptionIndex === idx;
               const isReveal = gameState.phase === 'REVEAL';
-              const isCorrectOption = isReveal && gameState.correctIndex === idx;
-              const isWrongChoice =
-                isReveal && isSelected && gameState.correctIndex !== idx;
-              const voteCount = isReveal ? gameState.optionVoteCounts[idx] ?? 0 : 0;
+              const isEliminated =
+                gameState.eliminatedOptionIndices.includes(idx);
+              const isCorrectOption =
+                isReveal && gameState.correctIndex === idx;
+              const isChosenActive = gameState.activeChosenIndex === idx;
+              const isChosenSteal = gameState.stealChosenIndex === idx;
+              const isWrongSelected =
+                (isEliminated && !isCorrectOption) ||
+                (isReveal &&
+                  (isChosenActive || isChosenSteal) &&
+                  !isCorrectOption);
 
               let cardStyle =
-                'border-slate-700 bg-slate-900 text-white hover:border-indigo-400 hover:bg-slate-800';
-              if (isReveal) {
-                if (isCorrectOption) {
-                  cardStyle =
-                    'border-emerald-400 bg-emerald-500/20 text-white ring-2 ring-emerald-500/40';
-                } else if (isWrongChoice) {
-                  cardStyle =
-                    'border-rose-500 bg-rose-500/20 text-rose-100 ring-2 ring-rose-500/40';
-                } else {
-                  cardStyle = 'border-slate-800 bg-slate-900/50 text-slate-400';
-                }
-              } else if (isSelected) {
+                'border-[#E2DCD0] border-b-[#CFC8BA] bg-white text-slate-800';
+              if (isReveal && isCorrectOption) {
                 cardStyle =
-                  'border-indigo-400 bg-indigo-500/20 text-white ring-2 ring-indigo-500/40';
-              } else if (gameState.hasAnswered) {
-                cardStyle = 'border-slate-800 bg-slate-900/50 text-slate-400';
+                  'border-emerald-500 border-b-emerald-600 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-300';
+              } else if (isWrongSelected) {
+                cardStyle =
+                  'border-rose-400 border-b-rose-500 bg-rose-50 text-rose-900 opacity-85';
+              } else if (canAnswerNow && !isEliminated) {
+                cardStyle =
+                  'border-sky-300 border-b-sky-400 bg-white text-slate-800 hover:-translate-y-0.5 hover:bg-sky-50 active:translate-y-0.5 cursor-pointer';
+              } else {
+                cardStyle =
+                  'border-[#E2DCD0] border-b-[#CFC8BA] bg-[#FAF7F1] text-slate-600';
               }
 
               return (
                 <button
                   key={idx}
                   type="button"
-                  disabled={gameState.phase !== 'QUESTION' || gameState.hasAnswered}
+                  disabled={!canAnswerNow || isEliminated}
                   onClick={() => handleSelectOption(idx)}
-                  className={`flex min-h-[76px] items-center justify-between gap-3 rounded-2xl border p-4 text-left transition ${cardStyle} disabled:cursor-default`}
+                  className={`flex min-h-[76px] items-center justify-between gap-3 rounded-2xl border-2 border-b-4 p-4 text-left transition disabled:cursor-default ${cardStyle}`}
                 >
                   <div className="flex items-center gap-3">
                     <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-black ${
-                        isCorrectOption
-                          ? 'bg-emerald-500 text-slate-950'
-                          : isWrongChoice
-                          ? 'bg-rose-500 text-white'
-                          : isSelected
-                          ? 'bg-indigo-500 text-white'
-                          : 'bg-slate-800 text-slate-300'
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 font-mono text-sm font-black ${
+                        isReveal && isCorrectOption
+                          ? 'border-emerald-600 bg-emerald-500 text-white'
+                          : isWrongSelected
+                          ? 'border-rose-500 bg-rose-500 text-white'
+                          : canAnswerNow
+                          ? 'border-sky-300 bg-sky-100 text-sky-900'
+                          : 'border-slate-300 bg-slate-100 text-slate-600'
                       }`}
                     >
                       {OPTION_LETTERS[idx]}
                     </span>
-                    <span className="text-base font-bold leading-snug">
+                    <span
+                      className={`text-base font-extrabold leading-snug ${
+                        isEliminated && !isReveal ? 'line-through opacity-60' : ''
+                      }`}
+                    >
                       {optionText}
                     </span>
                   </div>
 
-                  {isReveal && (
-                    <span className="shrink-0 rounded-lg bg-slate-950/70 px-2 py-1 font-mono text-xs font-bold text-slate-300">
-                      {voteCount}×
-                    </span>
+                  {isReveal && isCorrectOption && (
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                  )}
+                  {isWrongSelected && (
+                    <XCircle className="h-5 w-5 shrink-0 text-rose-500" />
                   )}
                 </button>
               );
             })}
           </div>
 
-          {/* Live-Antwortstatus während QUESTION */}
-          {gameState.phase === 'QUESTION' && (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-              <div className="mb-2.5 flex items-center justify-between text-xs">
-                <span className="font-bold uppercase tracking-wider text-slate-400">
-                  {gameState.hasAnswered
-                    ? 'Antwort eingeloggt! Warte auf die anderen…'
-                    : 'Je schneller du richtig klickst, desto mehr Bonuspunkte!'}
+          {/* Hinweiszeile waehrend QUESTION / STEAL_ANSWER */}
+          {(gameState.phase === 'QUESTION' ||
+            gameState.phase === 'STEAL_ANSWER') && (
+            <div className="nb-card flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs font-bold text-slate-600">
+              {gameState.phase === 'QUESTION' ? (
+                <span>
+                  {isMyTurn
+                    ? `Deine Frage! Richtig: +${gameState.currentPoints} Pkt. · Falsch: −${gameState.currentHalfPoints} Pkt.`
+                    : `Warte auf die Antwort von ${gameState.activePlayerName}… (Bei Fehler öffnet sich der Steal-Buzzer!)`}
                 </span>
-                <span className="font-mono font-bold text-indigo-300">
-                  {gameState.answeredPlayerIds.length}/{roomState.players.length}
+              ) : (
+                <span>
+                  {isMySteal
+                    ? `Dein Steal-Versuch! Richtig: +${gameState.currentHalfPoints} Pkt. · Falsch: −${gameState.currentHalfPoints} Pkt.`
+                    : `${gameState.stealPlayerName} antwortet gerade auf den Steal…`}
                 </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {roomState.players.map((p) => {
-                  const done = gameState.answeredPlayerIds.includes(p.id);
-                  return (
-                    <span
-                      key={p.id}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
-                        done
-                          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                          : 'border-slate-800 bg-slate-950 text-slate-500'
-                      }`}
-                    >
-                      <span
-                        className={`h-2 w-2 rounded-full ${
-                          done ? 'bg-emerald-400' : 'animate-pulse bg-slate-600'
-                        }`}
-                      />
-                      {p.name}
-                    </span>
-                  );
-                })}
-              </div>
+              )}
             </div>
           )}
 
-          {/* Rundenauswertung + Rangliste während REVEAL */}
+          {/* Rundenauswertung waehrend REVEAL */}
           {gameState.phase === 'REVEAL' && (
             <div className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
-                {/* Wer lag richtig? */}
-                <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5">
-                  <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Ergebnis dieser Frage
+              {gameState.playerReveals.length > 0 && (
+                <div className="nb-card rounded-2xl p-4 sm:p-5">
+                  <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                    Punktevergabe dieser Frage
                   </h3>
                   <div className="space-y-2">
-                    {gameState.playerReveals.map((entry) => (
+                    {gameState.playerReveals.map((entry, idx) => (
                       <div
-                        key={entry.playerId}
-                        className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-sm"
+                        key={`${entry.playerId}-${idx}`}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#E7E1D5] bg-white px-3.5 py-2.5 text-sm"
                       >
                         <div className="flex items-center gap-2">
                           {entry.isCorrect ? (
-                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                           ) : (
-                            <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                            <XCircle className="h-4 w-4 shrink-0 text-rose-500" />
                           )}
-                          <span className="font-semibold text-white">
+                          <span className="font-extrabold text-slate-800">
                             {entry.name}
                           </span>
+                          {entry.role === 'steal' && (
+                            <span className="nb-badge nb-badge-amber text-[10px]">
+                              Steal
+                            </span>
+                          )}
                           {entry.chosenIndex !== null ? (
-                            <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] text-slate-300">
+                            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-bold text-slate-700">
                               {OPTION_LETTERS[entry.chosenIndex]}
                             </span>
                           ) : (
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-xs font-semibold text-slate-400">
                               Zeit um
                             </span>
                           )}
                         </div>
+
                         <span
-                          className={`font-mono text-xs font-extrabold ${
-                            entry.points > 0 ? 'text-emerald-400' : 'text-slate-500'
+                          className={`font-mono text-sm font-black ${
+                            entry.points > 0
+                              ? 'text-emerald-600'
+                              : entry.points < 0
+                              ? 'text-rose-600'
+                              : 'text-slate-500'
                           }`}
                         >
-                          +{entry.points}
+                          {entry.points > 0 ? `+${entry.points}` : entry.points}{' '}
+                          Pkt.
                         </span>
                       </div>
                     ))}
                   </div>
                 </div>
+              )}
 
-                {/* Aktuelle Zwischenrangliste */}
-                <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5">
-                  <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Aktuelle Rangliste
-                  </h3>
-                  <div className="space-y-2">
-                    {gameState.leaderboard.map((entry, idx) => (
-                      <div
-                        key={entry.playerId}
-                        className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-sm"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <span className="w-5 font-mono text-xs font-bold text-slate-500">
-                            #{idx + 1}
-                          </span>
-                          <span className="font-semibold text-white">
-                            {entry.name}
-                          </span>
-                        </div>
-                        <span className="font-mono font-bold text-indigo-300">
-                          {entry.matchScore} Pkt.
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Auto-Countdown + Optionaler Host-Weiter-Button */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 px-5 py-3.5">
-                <span className="text-xs font-semibold text-slate-300">
+              <div className="nb-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3.5">
+                <span className="text-xs font-bold text-slate-600">
                   {gameState.round < gameState.totalRounds
-                    ? `Nächste Frage automatisch in ${secondsLeft}s…`
-                    : `Endergebnis automatisch in ${secondsLeft}s…`}
+                    ? `Zurück zum Board in ${secondsLeft}s…`
+                    : `Endergebnis in ${secondsLeft}s…`}
                 </span>
 
                 {isHost && (
                   <button
                     type="button"
-                    onClick={handleNextQuestion}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-indigo-500"
+                    onClick={handleNextTurn}
+                    className="nb-btn nb-btn-coral px-4 py-2 text-xs"
                   >
                     <span>
                       {gameState.round < gameState.totalRounds
-                        ? 'Sofort weiter'
+                        ? 'Weiter zum Board'
                         : 'Zum Podium'}
                     </span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -386,19 +763,20 @@ export function QuizDuellView({
       )}
 
       {/* ================================================= */}
-      {/* PHASE 3: END-RANGLISTE MIT PODIUM (TOP 3)         */}
+      {/* PHASE 6: END-RANGLISTE MIT PODIUM (TOP 3)         */}
       {/* ================================================= */}
       {gameState.phase === 'RESULT' && (
-        <div className="space-y-6">
-          <div className="rounded-3xl border border-slate-800 bg-gradient-to-b from-amber-500/15 via-slate-900 to-slate-950 p-6 text-center shadow-2xl">
-            <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-400">
+        <div className="mx-auto max-w-3xl space-y-5">
+          <div className="nb-card rounded-3xl p-6 text-center">
+            <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-amber-400 border-b-4 border-b-amber-500 bg-amber-300 text-slate-900 shadow-xs">
               <Trophy className="h-8 w-8" />
             </div>
-            <h2 className="text-2xl font-black text-white sm:text-3xl">
-              Quiz-Duell beendet!
+            <h2 className="font-display text-2xl font-bold text-slate-800 sm:text-3xl">
+              Jeopardy Quiz-Duell beendet!
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Alle Punkte wurden automatisch zur Gesamtrangliste addiert.
+            <p className="mt-1 text-sm font-semibold text-slate-500">
+              {gameState.round} von {gameState.totalRounds} Feldern gespielt
+              &middot; Punkte wurden ins Raum- &amp; Ranking-System &uuml;bernommen.
             </p>
 
             {/* Siegerpodest Top 3 */}
@@ -407,15 +785,15 @@ export function QuizDuellView({
               <div className="flex flex-col items-center">
                 {top2 ? (
                   <>
-                    <span className="max-w-full truncate text-sm font-extrabold text-slate-200">
+                    <span className="max-w-full truncate text-sm font-extrabold text-slate-800">
                       {top2.name}
                     </span>
-                    <span className="mt-0.5 font-mono text-xs font-bold text-slate-400">
+                    <span className="mt-0.5 font-mono text-xs font-bold text-slate-500">
                       {top2.matchScore} Pkt.
                     </span>
-                    <div className="mt-2 flex h-24 w-full flex-col items-center justify-center rounded-t-2xl border border-slate-600/60 bg-slate-800/90">
-                      <Medal className="h-6 w-6 text-slate-300" />
-                      <span className="mt-1 font-mono text-lg font-black text-slate-200">
+                    <div className="mt-2 flex h-24 w-full flex-col items-center justify-center rounded-t-2xl border-2 border-slate-300 bg-slate-100">
+                      <Medal className="h-6 w-6 text-slate-500" />
+                      <span className="mt-1 font-mono text-lg font-black text-slate-700">
                         2.
                       </span>
                     </div>
@@ -429,15 +807,15 @@ export function QuizDuellView({
               <div className="flex flex-col items-center">
                 {top1 && (
                   <>
-                    <span className="max-w-full truncate text-base font-black text-amber-300">
+                    <span className="max-w-full truncate text-base font-black text-amber-700">
                       {top1.name}
                     </span>
-                    <span className="mt-0.5 font-mono text-xs font-extrabold text-amber-200">
+                    <span className="mt-0.5 font-mono text-xs font-extrabold text-amber-600">
                       {top1.matchScore} Pkt.
                     </span>
-                    <div className="mt-2 flex h-32 w-full flex-col items-center justify-center rounded-t-2xl border border-amber-400/70 bg-amber-500/20">
-                      <Trophy className="h-7 w-7 text-amber-400" />
-                      <span className="mt-1 font-mono text-xl font-black text-amber-300">
+                    <div className="mt-2 flex h-32 w-full flex-col items-center justify-center rounded-t-2xl border-2 border-amber-400 bg-amber-100">
+                      <Trophy className="h-7 w-7 text-amber-600" />
+                      <span className="mt-1 font-mono text-xl font-black text-amber-800">
                         1.
                       </span>
                     </div>
@@ -449,54 +827,60 @@ export function QuizDuellView({
               <div className="flex flex-col items-center">
                 {top3 ? (
                   <>
-                    <span className="max-w-full truncate text-sm font-extrabold text-amber-600">
+                    <span className="max-w-full truncate text-sm font-extrabold text-orange-800">
                       {top3.name}
                     </span>
-                    <span className="mt-0.5 font-mono text-xs font-bold text-slate-400">
+                    <span className="mt-0.5 font-mono text-xs font-bold text-slate-500">
                       {top3.matchScore} Pkt.
                     </span>
-                    <div className="mt-2 flex h-18 w-full flex-col items-center justify-center rounded-t-2xl border border-amber-700/60 bg-amber-950/50 py-3">
-                      <Medal className="h-5 w-5 text-amber-600" />
-                      <span className="mt-0.5 font-mono text-base font-black text-amber-500">
+                    <div className="mt-2 flex h-20 w-full flex-col items-center justify-center rounded-t-2xl border-2 border-orange-300 bg-orange-100 py-3">
+                      <Medal className="h-5 w-5 text-orange-600" />
+                      <span className="mt-0.5 font-mono text-base font-black text-orange-800">
                         3.
                       </span>
                     </div>
                   </>
                 ) : (
-                  <div className="h-18 w-full" />
+                  <div className="h-20 w-full" />
                 )}
               </div>
             </div>
           </div>
 
-          {/* Vollständige Tabelle inkl. Trefferquote */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5">
-            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
-              Endstand & Trefferquote
+          {/* Vollstaendige Endtabelle */}
+          <div className="nb-card rounded-2xl p-5">
+            <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              Endstand &amp; Trefferquote
             </h3>
             <div className="space-y-2">
               {gameState.leaderboard.map((entry, idx) => (
                 <div
                   key={entry.playerId}
-                  className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 ${
+                  className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 px-4 py-3 ${
                     idx === 0
-                      ? 'border-amber-500/50 bg-amber-500/10'
-                      : 'border-slate-800 bg-slate-950/70'
+                      ? 'border-amber-300 bg-amber-50'
+                      : 'border-[#E7E1D5] bg-white'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="w-6 font-mono text-sm font-bold text-slate-400">
+                    <span className="w-6 font-mono text-sm font-black text-slate-500">
                       #{idx + 1}
                     </span>
-                    <span className="font-bold text-white">{entry.name}</span>
+                    <span className="font-extrabold text-slate-800">
+                      {entry.name}
+                    </span>
                   </div>
 
-                  <div className="flex items-center gap-4 text-xs sm:text-sm">
-                    <span className="rounded-lg bg-slate-900 px-2.5 py-1 font-mono text-slate-300">
+                  <div className="flex items-center gap-3 text-xs sm:text-sm">
+                    <span className="nb-badge nb-badge-dark font-mono">
                       {entry.correctCount}/{entry.totalQuestions} richtig (
                       {entry.accuracyPercent}%)
                     </span>
-                    <span className="font-mono text-base font-extrabold text-indigo-300">
+                    <span
+                      className={`font-mono text-base font-black ${
+                        entry.matchScore < 0 ? 'text-rose-600' : 'text-indigo-700'
+                      }`}
+                    >
                       {entry.matchScore} Pkt.
                     </span>
                   </div>
@@ -508,23 +892,26 @@ export function QuizDuellView({
           {isHost ? (
             <div className="grid gap-3 sm:grid-cols-2">
               <button
+                type="button"
                 onClick={handlePlayAgain}
-                className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-500"
+                className="nb-btn nb-btn-coral py-3.5 text-sm"
               >
-                <span>Nächste Runde</span>
+                <span>Neues 6&times;5 Board starten</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
               <button
+                type="button"
                 onClick={onEndGame}
-                className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-5 py-3.5 text-sm font-bold text-slate-200 transition hover:bg-slate-700"
+                className="nb-btn nb-btn-dark py-3.5 text-sm"
               >
                 <Home className="h-4 w-4" />
-                <span>Zurück zur Lobby</span>
+                <span>Zur&uuml;ck zur Lobby</span>
               </button>
             </div>
           ) : (
-            <p className="text-center text-sm text-slate-400">
-              Warte auf den Host für eine neue Runde oder Rückkehr zur Lobby…
+            <p className="text-center text-sm font-bold text-white drop-shadow-xs">
+              Warte auf den Host f&uuml;r eine neue Runde oder R&uuml;ckkehr zur
+              Lobby&hellip;
             </p>
           )}
         </div>

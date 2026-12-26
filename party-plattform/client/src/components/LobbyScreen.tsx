@@ -1058,24 +1058,15 @@ export function LobbyScreen({
                         }
                       />
                     </div>
-                    <div className="space-y-2">
-                      <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
-                        Anzahl Fragen
-                      </span>
-                      <div className="grid grid-cols-3 gap-2">
-                        {QUIZ_ROUND_OPTIONS.map((count) => (
-                          <OptionPillButton
-                            key={count}
-                            active={qdSettings.rounds === count}
-                            disabled={!isHost}
-                            onClick={() =>
-                              onUpdateQuizDuellSettings({ rounds: count })
-                            }
-                          >
-                            {count} Fragen
-                          </OptionPillButton>
-                        ))}
-                      </div>
+                    <div className="rounded-xl border-2 border-amber-200 bg-amber-50 p-3.5 text-xs font-semibold text-amber-900">
+                      <p className="font-extrabold text-amber-950">
+                        Jeopardy-Modus (6 Kategorien &times; 5 Stufen = 30 Felder)
+                      </p>
+                      <p className="mt-1 leading-relaxed text-amber-800">
+                        200 bis 1000 Punkte pro Feld. Bei falscher Antwort gibt
+                        es &minus;50 % und eine 9s-Steal-Buzzer-Chance f&uuml;r
+                        alle anderen (+50 % / &minus;50 %).
+                      </p>
                     </div>
                   </div>
                 )}
@@ -1662,3 +1653,4 @@ export function LobbyScreen({
     </main>
   );
 }
+

@@ -1,6 +1,8 @@
 ﻿import express from 'express';
+import fs from 'fs';
 import http from 'http';
-import cors from 'cors';
+import path from 'path';
+import cors, { CorsOptions } from 'cors';
 import { Server } from 'socket.io';
 import {
   ActionResult,
@@ -30,20 +32,88 @@ import { RoomManager } from './core/RoomManager';
 
 const PORT = Number(process.env.PORT) || 3001;
 
+const allowedOrigins = (process.env.CORS_ORIGIN ?? '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const corsOrigin: CorsOptions['origin'] = (origin, callback) => {
+  // Same-Origin-Anfragen, Health-Checks ohne Origin oder Default-Betrieb (Render + Lokal)
+  if (!origin || allowedOrigins.length === 0) {
+    callback(null, true);
+    return;
+  }
+
+  if (
+    allowedOrigins.includes('*') ||
+    allowedOrigins.includes(origin) ||
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
+  ) {
+    callback(null, true);
+    return;
+  }
+
+  callback(null, false);
+};
+
 const app = express();
-app.use(cors());
+app.set('trust proxy', 1);
+app.use(
+  cors({
+    origin: corsOrigin,
+    methods: ['GET', 'POST'],
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', message: 'Party-Plattform Server läuft.' });
+  res.json({ status: 'ok', message: 'Party-Plattform Server l\u00e4uft.' });
 });
+
+// Gebauten Client (client/dist) fuer Single-URL-Deployment statisch ausliefern
+const clientDistCandidates = [
+  path.resolve(process.cwd(), 'client', 'dist'),
+  path.resolve(process.cwd(), '..', 'client', 'dist'),
+  path.resolve(__dirname, '../../client/dist'),
+  path.resolve(__dirname, '../../../client/dist'),
+  path.resolve(__dirname, '../../../../client/dist'),
+];
+
+const clientDistPath = clientDistCandidates.find((dir) =>
+  fs.existsSync(path.join(dir, 'index.html'))
+);
+
+if (clientDistPath) {
+  const indexHtmlPath = path.join(clientDistPath, 'index.html');
+  console.log(`[Static] Liefere Client-Build aus: ${clientDistPath}`);
+  app.use(express.static(clientDistPath));
+
+  // SPA-Fallback fuer alle Nicht-API/Socket-Routen (Express 4 & 5 kompatibel)
+  app.use((req, res, next) => {
+    if (
+      req.method !== 'GET' ||
+      req.path.startsWith('/socket.io') ||
+      req.path.startsWith('/api') ||
+      req.path === '/health'
+    ) {
+      return next();
+    }
+    res.sendFile(indexHtmlPath);
+  });
+} else {
+  console.log(
+    '[Static] Kein client/dist gefunden (normal im lokalen Dev-Modus mit Vite).'
+  );
+}
 
 const httpServer = http.createServer(app);
 
 const io = new Server(httpServer, {
   cors: {
-    origin: '*',
+    origin: corsOrigin,
     methods: ['GET', 'POST'],
+    credentials: true,
   },
 });
 
@@ -360,5 +430,5 @@ io.on('connection', (socket) => {
 });
 
 httpServer.listen(PORT, '0.0.0.0', () => {
-  console.log(`Party-Plattform Server aktiv auf http://localhost:${PORT}`);
+  console.log(`Party-Plattform Server aktiv auf Port ${PORT}`);
 });

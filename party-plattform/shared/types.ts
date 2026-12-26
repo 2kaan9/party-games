@@ -446,11 +446,29 @@ export interface CodenamesClientState {
 // ==========================================
 
 export type QuizDuellTheme = 'normal' | 'anime' | 'gemischt';
-export type QuizDuellPhase = 'QUESTION' | 'REVEAL' | 'RESULT';
+export type QuizDuellPhase =
+  | 'BOARD'
+  | 'QUESTION'
+  | 'STEAL_BUZZ'
+  | 'STEAL_ANSWER'
+  | 'REVEAL'
+  | 'RESULT';
 
 export interface QuizDuellSettings {
   theme: QuizDuellTheme;
   rounds: number;
+}
+
+export interface QuizDuellBoardCell {
+  col: number;
+  row: number;
+  category: string;
+  difficulty: 1 | 2 | 3 | 4 | 5;
+  points: number;
+  used: boolean;
+  winnerId: string | null;
+  winnerName: string | null;
+  wasSteal: boolean;
 }
 
 export interface QuizDuellPlayerReveal {
@@ -460,6 +478,7 @@ export interface QuizDuellPlayerReveal {
   isCorrect: boolean;
   points: number;
   responseTimeMs: number | null;
+  role?: 'active' | 'steal';
 }
 
 export interface QuizDuellPlayerSummary {
@@ -477,10 +496,26 @@ export interface QuizDuellClientState {
   round: number;
   totalRounds: number;
   settings: QuizDuellSettings;
+  categories: string[];
+  board: QuizDuellBoardCell[][];
+  selectedCol: number | null;
+  selectedRow: number | null;
+  activePlayerId: string;
+  activePlayerName: string;
+  stealPlayerId: string | null;
+  stealPlayerName: string | null;
+  currentPoints: number;
+  currentHalfPoints: number;
+  currentDifficulty: number;
   category: string;
   question: string;
   options: string[];
+  eliminatedOptionIndices: number[];
+  activeChosenIndex: number | null;
+  stealChosenIndex: number | null;
+  lastOutcomeText: string | null;
   questionDurationMs: number;
+  phaseDurationMs: number;
   endsAt: number | null;
   hasAnswered: boolean;
   myOptionIndex: number | null;
@@ -991,4 +1026,5 @@ export interface ClientRoomState {
   activeGameId: GameId | null;
   gameState: ActiveGameClientState | null;
 }
+
 

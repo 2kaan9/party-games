@@ -305,7 +305,7 @@ export class RoomManager {
         break;
       }
       case 'quiz-duell': {
-        if (phase === 'QUESTION') {
+        if (phase !== 'REVEAL' && phase !== 'RESULT') {
           s.correctIndex = null;
         }
         break;
@@ -2028,4 +2028,5 @@ export class RoomManager {
     this.rooms.delete(room.code);
   }
 }
+
 
